@@ -2,12 +2,18 @@
 
 **第十一版 · 希干希纳与三重城墙**
 
-![从南门看三位巨人](previews/v11-101.png)
+[下载完整工程 ZIP · 326 MB](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v11/attack-on-titan-v11.zip)　·　[查看版本说明](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v11)
+
+![希干希纳全城与南郊](previews/v11-skyline.png)
+
+[全城俯视图 · 3200 × 1800](previews/v11-plan.png)　·　[斜向鸟瞰 · 2368 × 1332](previews/v11-skyline.png)
+
+北面主墙与南面的半圆城墙围出希干希纳。沿主街可以往返南北门，东侧运河上有四座石桥。整座城区已渲染远景，近景细化集中在主街、河港和山丘。两张鸟瞰图在整包上传后补充，单独放在仓库的 previews 目录。
 
 ## 换一台电脑打开
 
 1. 安装 [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/)。项目在 Blender 4.5.17 LTS 验证，渲染默认走 CPU。
-2. 登录有权限的 GitHub 账号，在 [私有仓库下载页](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v11) 选 **attack-on-titan-v11.zip**，完整解压。项目主页的 Source code 压缩包可能只含大文件指针。
+2. 在 [公开下载页](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v11) 选 **attack-on-titan-v11.zip**，完整解压。项目主页的 Source code 压缩包可能只含大文件指针。
 3. 第一次先打开 **models/shiganshina-walk-v11.blend**。打开即在南门外，按 **F12** 渲染完整材质及光照。需要看全图时再打开 **models/attack-on-titan-world-v11.blend**。为减少占用，建议一次只开一份。
 
 | 工程 | 范围 | 顶部标签 |
@@ -35,7 +41,11 @@ git lfs fsck
 
 **直接打开 .blend**　不用插件也能查看和编辑。鼠标放在三维画面里，按 Shift 与数字 1 左边的键，进入 Blender 原生导航。WASD 移动，Q 降低，E 升高，左键确认，Esc 取消。顶部标签用于切换视口，F12 使用时间线所选相机。
 
+整包内的说明记录了最初的私有仓库状态。仓库现已公开，下载无需登录。
+
 ## 看高清画面
+
+![从南门看三位巨人](previews/v11-101.png)
 
 将时间线当前帧设为下列数字，再按 **F12**。这些数字用于选择独立静帧机位。右上角集合 **28** 管理三位特殊巨人和蒸汽。关闭整个集合的视口及渲染可见性即可只保留无名巨人。
 
