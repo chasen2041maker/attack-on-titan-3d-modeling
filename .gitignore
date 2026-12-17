@@ -1,0 +1,19 @@
+# 本地白模、草稿和过去的预览仍在原目录保留
+/models/*
+!/models/*-v11.blend
+/previews/*
+!/previews/v11-*.png
+/docs/local-history/
+*.blend[0-9]*
+*.blend@
+*.lnk
+*.log
+*.tmp
+*.zip
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
