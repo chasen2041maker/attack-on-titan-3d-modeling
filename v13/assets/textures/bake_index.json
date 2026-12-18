@@ -1,4 +1,24 @@
 {
   "schema_version": 1,
-  "textures": []
+  "textures": [
+    {
+      "id": "T_WeatherMask",
+      "file": "T_WeatherMask.png",
+      "space": "Non-Color",
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "channels": [
+        "rain",
+        "macro",
+        "moss"
+      ],
+      "seed": 845,
+      "reference": "v13/tools/aotgen/materials/weather_bake.py",
+      "license": "Project-authored",
+      "bytes": 12585988,
+      "sha256": "cb756cd384024482086cf2f27c036a2a995385a39f25f8866abdb67fa6359eec"
+    }
+  ]
 }

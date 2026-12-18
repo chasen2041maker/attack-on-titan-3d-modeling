@@ -1,4 +1,383 @@
 {
   "schema_version": 1,
-  "textures": []
+  "textures": [
+    {
+      "id": "T_RoughWood_BaseColor",
+      "file": "T_RoughWood_BaseColor.jpg",
+      "surface": "RoughWood",
+      "channel": "BaseColor",
+      "source_width_m": 0.5,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/rough_wood",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg",
+      "bytes": 2223327,
+      "sha256": "0bd2b3195db9b54d55aa0f842801220ec5e1d389f5fc1e670b378bdaca3f8e7b"
+    },
+    {
+      "id": "T_RoughWood_ARM",
+      "file": "T_RoughWood_ARM.jpg",
+      "surface": "RoughWood",
+      "channel": "ARM",
+      "source_width_m": 0.5,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/rough_wood",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_arm_2k.jpg",
+      "bytes": 575486,
+      "sha256": "bd7597ff0d2d6682e6990a0204b67260c001cdffe01acf95e8f8b43881edb4af"
+    },
+    {
+      "id": "T_RoughWood_NormalGL",
+      "file": "T_RoughWood_NormalGL.jpg",
+      "surface": "RoughWood",
+      "channel": "NormalGL",
+      "source_width_m": 0.5,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/rough_wood",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_nor_gl_2k.jpg",
+      "bytes": 2520021,
+      "sha256": "b75cb1e989407e442c3255f3e05ea8c40162c0e5dc2efc9ef2515fce61319194"
+    },
+    {
+      "id": "T_FineWood_BaseColor",
+      "file": "T_FineWood_BaseColor.jpg",
+      "surface": "FineWood",
+      "channel": "BaseColor",
+      "source_width_m": 0.6,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/fine_grained_wood",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_col_2k.jpg",
+      "bytes": 1327517,
+      "sha256": "d97b1ab2c5206ac43bc0c42f21878da14f4d02497fd21396399406c03f3755a9"
+    },
+    {
+      "id": "T_FineWood_ARM",
+      "file": "T_FineWood_ARM.jpg",
+      "surface": "FineWood",
+      "channel": "ARM",
+      "source_width_m": 0.6,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/fine_grained_wood",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_arm_2k.jpg",
+      "bytes": 1073682,
+      "sha256": "69fa4899a24fe3383bd8573c3068b107b387a576ab44adcc6b3bda2bac1dd43f"
+    },
+    {
+      "id": "T_FineWood_NormalGL",
+      "file": "T_FineWood_NormalGL.jpg",
+      "surface": "FineWood",
+      "channel": "NormalGL",
+      "source_width_m": 0.6,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/fine_grained_wood",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_nor_gl_2k.jpg",
+      "bytes": 855682,
+      "sha256": "c76fcd29434978227db5a35b5b0238da1bee0fb5fa8cdfc6819a76c7ef723f3c"
+    },
+    {
+      "id": "T_Plaster_BaseColor",
+      "file": "T_Plaster_BaseColor.jpg",
+      "surface": "Plaster",
+      "channel": "BaseColor",
+      "source_width_m": 1.0,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/white_plaster_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg",
+      "bytes": 2568315,
+      "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e"
+    },
+    {
+      "id": "T_Plaster_ARM",
+      "file": "T_Plaster_ARM.jpg",
+      "surface": "Plaster",
+      "channel": "ARM",
+      "source_width_m": 1.0,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/white_plaster_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg",
+      "bytes": 894383,
+      "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4"
+    },
+    {
+      "id": "T_Plaster_NormalGL",
+      "file": "T_Plaster_NormalGL.jpg",
+      "surface": "Plaster",
+      "channel": "NormalGL",
+      "source_width_m": 1.0,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/white_plaster_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+      "bytes": 3379814,
+      "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9"
+    },
+    {
+      "id": "T_Stone_BaseColor",
+      "file": "T_Stone_BaseColor.jpg",
+      "surface": "Stone",
+      "channel": "BaseColor",
+      "source_width_m": 2.0,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/worn_rock_natural_01",
+      "author": "Dimitrios Savva, Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_rock_natural_01/worn_rock_natural_01_diff_2k.jpg",
+      "bytes": 3376056,
+      "sha256": "084e528a8b63684cf6cd9c9c1d44cef32a8f4c9e8404394a4a1a40c70cbf000d"
+    },
+    {
+      "id": "T_Stone_ARM",
+      "file": "T_Stone_ARM.jpg",
+      "surface": "Stone",
+      "channel": "ARM",
+      "source_width_m": 2.0,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/worn_rock_natural_01",
+      "author": "Dimitrios Savva, Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_rock_natural_01/worn_rock_natural_01_arm_2k.jpg",
+      "bytes": 2498156,
+      "sha256": "f45f946c6fab5feacef1e8aaf86011b93aab16c94a83416e988b946e507656ae"
+    },
+    {
+      "id": "T_Stone_NormalGL",
+      "file": "T_Stone_NormalGL.jpg",
+      "surface": "Stone",
+      "channel": "NormalGL",
+      "source_width_m": 2.0,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/worn_rock_natural_01",
+      "author": "Dimitrios Savva, Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_rock_natural_01/worn_rock_natural_01_nor_gl_2k.jpg",
+      "bytes": 3486332,
+      "sha256": "51fb7b64eda0d68babd621c43a06d89300d789f27fbe63d917cd7b6ab93365cb"
+    },
+    {
+      "id": "T_Iron_BaseColor",
+      "file": "T_Iron_BaseColor.jpg",
+      "surface": "Iron",
+      "channel": "BaseColor",
+      "source_width_m": 1.6,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/cast_iron_sheet",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cast_iron_sheet/cast_iron_sheet_diff_2k.jpg",
+      "bytes": 1953098,
+      "sha256": "0a43362e923c20de601814a8e057bbb4322646d10c83e0ef9c458ddb0ed14174"
+    },
+    {
+      "id": "T_Iron_ARM",
+      "file": "T_Iron_ARM.jpg",
+      "surface": "Iron",
+      "channel": "ARM",
+      "source_width_m": 1.6,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/cast_iron_sheet",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cast_iron_sheet/cast_iron_sheet_arm_2k.jpg",
+      "bytes": 3732615,
+      "sha256": "2f8415522770836538a3d0339e53224cca33ed9965e05dc21cc9dda3210355ef"
+    },
+    {
+      "id": "T_Iron_NormalGL",
+      "file": "T_Iron_NormalGL.jpg",
+      "surface": "Iron",
+      "channel": "NormalGL",
+      "source_width_m": 1.6,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/cast_iron_sheet",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cast_iron_sheet/cast_iron_sheet_nor_gl_2k.jpg",
+      "bytes": 1506736,
+      "sha256": "4507dd9a58fc84c4b3ab2b4aad655767a1c66a923eabb34c8dd282f35308756a"
+    },
+    {
+      "id": "T_Linen_BaseColor",
+      "file": "T_Linen_BaseColor.jpg",
+      "surface": "Linen",
+      "channel": "BaseColor",
+      "source_width_m": 0.3,
+      "dimensions_px": [
+        2048,
+        2052
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/rough_linen",
+      "author": "Rico Cilliers, colormass",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg",
+      "bytes": 3607181,
+      "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4"
+    },
+    {
+      "id": "T_Linen_ARM",
+      "file": "T_Linen_ARM.jpg",
+      "surface": "Linen",
+      "channel": "ARM",
+      "source_width_m": 0.3,
+      "dimensions_px": [
+        2048,
+        2052
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/rough_linen",
+      "author": "Rico Cilliers, colormass",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_arm_2k.jpg",
+      "bytes": 5194705,
+      "sha256": "c5f29705fc1843c15f48ca187bec1d8b61bccb5859cbbf9a8b793eb172f0593b"
+    },
+    {
+      "id": "T_Linen_NormalGL",
+      "file": "T_Linen_NormalGL.jpg",
+      "surface": "Linen",
+      "channel": "NormalGL",
+      "source_width_m": 0.3,
+      "dimensions_px": [
+        2048,
+        2052
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/rough_linen",
+      "author": "Rico Cilliers, colormass",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_nor_gl_2k.jpg",
+      "bytes": 3849356,
+      "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6"
+    },
+    {
+      "id": "T_Sky",
+      "file": "T_Sky.hdr",
+      "surface": "Sky",
+      "channel": "Environment",
+      "dimensions_px": [
+        4096,
+        2048
+      ],
+      "space": "Linear Rec.709",
+      "asset": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "author": "Greg Zaal, Jarod Guest",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloofendal_48d_partly_cloudy_puresky_4k.hdr",
+      "bytes": 20674857,
+      "sha256": "3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88"
+    },
+    {
+      "id": "T_Meadow",
+      "file": "T_Meadow.hdr",
+      "surface": "Meadow",
+      "channel": "Environment",
+      "dimensions_px": [
+        4096,
+        2048
+      ],
+      "space": "Linear Rec.709",
+      "asset": "https://polyhaven.com/a/meadow_2",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/meadow_2_4k.hdr",
+      "bytes": 25792146,
+      "sha256": "69d2ff4b090f0da4e4cd4b5a83ff7e898f085db8b18e1cbe9c624e5760fad964"
+    }
+  ]
 }
