@@ -1,12 +1,33 @@
 # 希干希纳 · 第十三版
 
-**M3 内门街区材质与光照，等待确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/shiganshina-v13-m3.zip) · [图集与实测](docs/reports/M3.md) · [材质来源](docs/materials_m3.md) · [双玫瑰特写](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/morning_Garrison.png)
+**M4 内门街区生活与同机位对照，等待确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m4/shiganshina-v13-m4.zip) · [制作与实测](docs/reports/M4.md) · [UE 样品](docs/export_m4.md) · [全部下载项](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v13-m4)
+
+1. **先看画面。** 解压主包，保留同级的 `M4/` 和 `对比/`。用浏览器打开 `对比/compare.html`，拖动竖线比较五组新旧画面。切到“新版图集”查看六张晨光原片。页面支持离线使用，`M4/map.html` 可按楼号定位 120 栋建筑。
+2. **走进街区。** 在 Windows 安装 Blender 4.5.17 LTS，双击 `M4/Start-Walk.cmd`，傍晚用 `Start-Walk-Evening.cmd`。鼠标放到三维视口，按 F6 开始。WASD 移动，鼠标转向，Shift 快走，1–4 跳到主街、石桥、背巷和集市。Esc 停下。顶栏的“旧机位”能切回原镜头，窄窗口可按 N 打开“街区”面板。
+3. **看近景。** 行走先用中档实体视图，停步切到“精”看完整几何。Z 菜单的“渲染”显示实际灯光，F12 渲染所选相机。直接打开 `shiganshina-m4.blend` 或 `shiganshina-m4-evening.blend` 也可编辑。贴图、外链库已在整包内。只在重建时才需要独立贴图镜像，FBX 试验包另下。
+
+## 从样板到全图
+
+第十三版的制作范围固定为希干希纳内门附近 200 × 200 m。[任务书第 11 节](../docs/v13_codex_brief.md)列出六个里程碑，完成一项后等待用户确认。
+
+| 里程碑 | 主要内容 | 状态 |
+|---|---|---|
+| [M0](docs/reports/M0.md) | 对照旧图选址，确定比例、画风和机位 | 已确认 |
+| [M1](docs/reports/M1.md) | 一栋三层店宅，检查门窗、木梁、屋顶和人体尺度 | 已确认 |
+| [M2](docs/reports/M2.md) | 整个样板的白模、城墙、街巷、运河和步行 | 已确认 |
+| [M3](docs/reports/M3.md) | 风化材质、晨昏光照、大气、内门双玫瑰 | 已确认 |
+| [M4](docs/reports/M4.md) | 街区生活细节、同机位对照、漫游测速和 FBX 样品 | 待确认 |
+| M5 | 按反馈调整样板，列出全区推广方案和工作量 | 未启动 |
+
+全区实施需用户另行批准。[技术评估第 10 节](../docs/aot_v12_technical_audit.md)给出的后续建议为 V14 希干希纳全城、V15 自然环境与村落、V16a 巨人、V16 实时漫游试验、V17 其他城区和三墙全境、V18 打包发布。这些版本的范围与排期尚未确定。
+
+**M3 内门街区材质与光照已确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/shiganshina-v13-m3.zip) · [图集与实测](docs/reports/M3.md) · [材质来源](docs/materials_m3.md) · [双玫瑰特写](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/morning_Garrison.png)
 
 1. **先看正式图。** 完整解压，用浏览器打开 `M3/index.html`，可断网使用。按 1–6 选机位，7 看双玫瑰。选择滑动对照，在同一构图内比较晨光和夕照。点图放大，材质板可在原片尺寸下看木纹、窗内陈设、水位线和陶瓦。
 2. **进入街区。** 安装 Blender 4.5.17 LTS。在 Windows 下双击 `Start-Walk.cmd` 看清晨，或 `Start-Walk-Evening.cmd` 看傍晚。鼠标放在视口上按 F6，用 WASD 和鼠标移动，Esc 退出步行。行走中的 1–4 跳转到四个地面位置。停止后可在视口顶栏点“双玫瑰”。
 3. **看材质和光。** 默认中档实体模式只显示材质底色，两份工程看起来相同。Z 菜单的“材质预览”使用工作室光，玻璃显示为带亚麻视差的不透明窗面。停步后按 Z 选择“渲染”查看真实透光与场景灯光，F12 渲染当前选定的相机，包含高度雾和调色。走动不会移动相机。用 `shiganshina-m3.blend` 或 `shiganshina-m3-evening.blend` 可直接检查模型，需保留整包相对路径。
 
-本轮保留 M2 的 120 栋建筑和街道。生活道具、炊烟和 v12 同机位对比在 M4，待 M3 确认。
+M3 保留 M2 的 120 栋建筑和街道，生活道具、炊烟和 v12 同机位对比见 M4。
 
 **M2 内门白模街区已确认**　[下载白模](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m2/shiganshina-v13-m2.zip) · [七张图和制作报告](docs/reports/M2.md) · [步行说明](tools/aotgen/walk/README.md)
 
@@ -25,6 +46,50 @@
 - [契约](docs/contracts.md)规定规格、资产、插槽、材质、碰撞和单元的接口。[决策记录](docs/decisions.md)区分设定、实测与提案。
 - [美术圣经](docs/art_bible.md)记录参考来源、光照、风化和验收方式。[镜头清单](docs/golden.md)列出六个新镜头和五个旧机位。
 - [任务书](../docs/v13_codex_brief.md)列出了各阶段的交付范围。样板街区与单栋打样使用独立目录。
+
+## 重建 M4 内门街区
+
+从仓库根目录启动 PowerShell。将 `$bl` 设为 Blender 4.5.17 LTS 的程序路径，系统 Python 依赖见下方说明。在仓库外准备两个新的构建目录，把 [M4 贴图镜像](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m4/textures-v13.zip) 分别解压，确认各自包含 `textures/`。在线重建可省去镜像并去掉 `--offline`。生成器从空文件开始，无需加载任何旧工程。
+
+```powershell
+$repo = (Get-Location).Path
+$root = Join-Path (Split-Path -Parent $repo) "m4-rebuild"
+$d = Join-Path $root "M4"
+$second = Join-Path $root "second"
+$base = @("-b","--factory-startup","--disable-autoexec","--python-exit-code","2")
+$task = @("-P","v13/build.py","--","--target","sample_block","--milestone","M4","--seed","845","--offline")
+& $bl @base @task --out $d --stage build
+& $bl @base @task --out $second --stage build
+& $bl @base -P v13/tools/aotgen/qa/verify_life.py -- $d $second
+& $bl @base @task --out $d --stage render
+```
+
+默认渲染六个新机位和五个原机位的晨间帧。需 CUDA。每帧附独立参数和文件摘要。补拍可在 `render` 阶段加 `--shots G1 v12_ref_10`，试拍傍晚可加 `--preset evening`。独立重排陈设按 `--stage dress`、`--stage assemble`、`--stage render` 顺序执行。改动后重新测速和打包。完整流程 `--stage all` 若找不到旧版帧，会报告对比页待生成，旧工程始终由独立流程读取。
+
+### 重拍旧版并生成对照
+
+也可直接从主包提取 `对比/` 中的五对 `v12_ref_*.png`、`v12_ref_*.json` 放到 `$root/对比/`，跳过下面的临时复制和旧版渲染。重拍需要已有 Git LFS 实体文件。请使用新目录，避免覆盖已有素材。原版只从临时副本读取，脚本检查源 SHA-256、程序版本、渲染设置和相机，绝不保存副本。对照工具另读仓库的 `景点/10.png` 和 `景点/20.png`。
+
+```powershell
+$scratch = New-Item -ItemType Directory -Path (Join-Path $root "scratch") -ErrorAction Stop
+$copy = Join-Path $scratch.FullName "v12_city_copy.blend"
+Copy-Item -LiteralPath "models/shiganshina-walk-v12.blend" -Destination $copy
+& $bl -b --disable-autoexec $copy --python-exit-code 2 -P v13/tools/aotgen/qa/compare/legacy.py -- "$root/对比" "$root/raw"
+```
+
+```powershell
+& $bl @base @task --out $d --stage report
+& $bl @base -P v13/tools/aotgen/export/trial.py -- $d
+& $bl @base -P v13/tools/aotgen/export/tests/blender_export.py -- $d
+```
+
+`report` 需要可用的 Windows 图形桌面。它依次启动独立 Blender 进程，记录加载时间、视口、步行与全部镜头的耗时，再制作对照页。发布前按本次实测在 `$d/M4.md` 写好本次报告。使用下方命令将主工程、贴图镜像、UE 样品放进空下载目录。源码的 [M4 报告](docs/reports/M4.md) 记录本次交付所用硬件和测量结果。
+
+```powershell
+Push-Location v13/tools
+python -B -m aotgen.qa.release_life "$d" "$root/对比" "$root/downloads"
+Pop-Location
+```
 
 ## 重建 M3 晨昏街区
 
