@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="452" viewBox="0 0 1280 452" role="img" aria-labelledby="title notes">
+  <title id="title">主墙与样板街区的透视取景验算</title>
+  <desc id="notes">G1 和 G5 画面中线上的五十米墙高约占画高百分之四十三和六十二。G6 的街区包围盒八角均在画内。</desc>
+  <rect width="1280" height="452" fill="#f7f3e9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#243e40" font-size="17">
+    <text x="40" y="48" font-size="27" font-weight="bold">50 m 主墙与街区的取景范围</text>
+    <text x="1240" y="47" text-anchor="end" fill="#556c70">M0　 几何投影　 /　 1920 × 1080 px</text>
+    <path d="M40 70H1240" stroke="#a4aca6"/>
+    <g font-size="20" font-weight="bold">
+      <text x="40" y="108">G1　街面　·　35 mm</text>
+      <text x="448" y="108">G5　屋顶　·　50 mm</text>
+      <text x="856" y="108">G6　斜俯视　·　50 mm</text>
+    </g>
+    <g transform="translate(40,130)">
+      <rect width="384" height="216" fill="#e0e7e5" stroke="#8ca09c"/>
+      <path d="M0 108H384M192 0V216" stroke="#8ca09c" stroke-dasharray="4 5"/>
+      <path d="M192 55.17V147.18" stroke="#9d4832" stroke-width="6"/>
+      <path d="M179 55.17H205M179 147.18H205" stroke="#9d4832" stroke-width="2"/>
+      <text x="215" y="61">墙顶</text>
+      <text x="215" y="153">墙脚</text>
+      <text x="172" y="97" text-anchor="end" font-size="23" font-weight="bold" fill="#8b402c">43%</text>
+      <text x="0" y="250">眼高 1.65 m</text>
+      <text x="384" y="250" text-anchor="end">投影高约 460 px</text>
+    </g>
+    <g transform="translate(448,130)">
+      <rect width="384" height="216" fill="#e0e7e5" stroke="#8ca09c"/>
+      <path d="M0 108H384M192 0V216" stroke="#8ca09c" stroke-dasharray="4 5"/>
+      <path d="M192 41.47V175.38" stroke="#9d4832" stroke-width="6"/>
+      <path d="M179 41.47H205M179 175.38H205" stroke="#9d4832" stroke-width="2"/>
+      <text x="215" y="47">墙顶</text>
+      <text x="215" y="181">墙脚</text>
+      <text x="172" y="97" text-anchor="end" font-size="23" font-weight="bold" fill="#8b402c">62%</text>
+      <text x="0" y="250">距街面 15 m</text>
+      <text x="384" y="250" text-anchor="end">投影高约 670 px</text>
+    </g>
+    <g transform="translate(856,130)">
+      <rect width="384" height="216" fill="#e0e7e5" stroke="#8ca09c"/>
+      <path d="M0 108H384M192 0V216" stroke="#8ca09c" stroke-dasharray="4 5"/>
+      <path d="M39.50 155.92L93.79 88.53H290.21L344.50 155.92Z" stroke="#2e6665" fill="#2e6665" fill-opacity=".13" stroke-width="2"/>
+      <path d="M39.50 155.92L37.23 126.72M93.79 88.53L92.85 69.18M290.21 88.53L291.15 69.18M344.50 155.92L346.77 126.72" stroke="#506d6c" stroke-dasharray="4 3"/>
+      <path d="M37.23 126.72L92.85 69.18H291.15L346.77 126.72Z" stroke="#9d4832" stroke-width="2" fill="#9d4832" fill-opacity=".08"/>
+      <g fill="#9d4832">
+        <circle cx="37.23" cy="126.72" r="4"/><circle cx="92.85" cy="69.18" r="4"/>
+        <circle cx="291.15" cy="69.18" r="4"/><circle cx="346.77" cy="126.72" r="4"/>
+        <text x="192" y="52" text-anchor="middle">屋顶上界　20 m</text>
+      </g>
+      <g fill="#2e6665">
+        <circle cx="39.50" cy="155.92" r="4"/><circle cx="93.79" cy="88.53" r="4"/>
+        <circle cx="290.21" cy="88.53" r="4"/><circle cx="344.50" cy="155.92" r="4"/>
+        <text x="192" y="188" text-anchor="middle">街面　0 m</text>
+      </g>
+      <text x="0" y="250">距街面 120 m</text>
+      <text x="384" y="250" text-anchor="end">左右各留约 186 px</text>
+    </g>
+    <text x="40" y="425" fill="#556c70">虚线标出画面中线。前两图测墙高，右图测 200 × 200 m 街区的包围盒。建筑遮挡需在实景中验证。</text>
+  </g>
+</svg>

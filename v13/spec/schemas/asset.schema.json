@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:asset:1",
+  "title": "v13 资产库记录",
+  "description": "示例只用于协议测试。组装、导出和打包只接受 record_type 为 asset 的真实记录。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_type", "version", "catalog", "aot_asset_id",
+    "aot_kind", "aot_cell", "aot_lod", "display_name_zh", "enabled_by_default",
+    "sources", "evidence", "material_slots", "blender_enhancement", "ue_export"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "record_type": { "enum": ["asset", "example"] },
+    "version": { "type": "integer", "minimum": 1 },
+    "catalog": { "enum": ["kits/building", "kits/wall", "props", "vegetation", "decals", "materials"] },
+    "aot_asset_id": {
+      "type": "string",
+      "pattern": "^(KB|KW|SM|PR|VG|M|MI)_[A-Za-z][A-Za-z0-9_]*$",
+      "not": { "pattern": "_(LOD[0-9]+|IMP)$" }
+    },
+    "aot_kind": {
+      "enum": ["building_module", "wall_module", "static_mesh", "prop", "vegetation", "decal", "material"]
+    },
+    "aot_cell": { "const": "LIBRARY" },
+    "aot_lod": { "const": "ROOT" },
+    "display_name_zh": { "type": "string", "pattern": "[\u3400-\u9fff]" },
+    "enabled_by_default": { "type": "boolean" },
+    "size_m": {
+      "description": "LOD0 的局部包围盒尺寸，顺序为 X、Y、Z。平面可有一个零厚度轴。",
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": { "type": "number", "minimum": 0 },
+      "contains": { "exclusiveMinimum": 0 }, "minContains": 2
+    },
+    "mount": {
+      "type": "object", "additionalProperties": false,
+      "required": ["width_m", "depth_m", "height_m", "bay_widths_m", "trim_m"],
+      "properties": {
+        "width_m": { "$ref": "#/$defs/grid_length" },
+        "depth_m": { "$ref": "#/$defs/grid_length" },
+        "height_m": { "$ref": "#/$defs/grid_length" },
+        "bay_widths_m": { "type": "array", "items": { "enum": [1.2, 2.4, 3.6] } },
+        "trim_m": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "sockets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/socket" }
+    },
+    "lods": {
+      "description": "各级纹素密度，以像素每米计。门、窗、招牌的局部密度另按预算逐面核对。",
+      "type": "object", "additionalProperties": false,
+      "required": ["LOD0", "LOD1", "LOD2"],
+      "properties": {
+        "LOD0": { "$ref": "#/$defs/density" },
+        "LOD1": { "$ref": "#/$defs/density" },
+        "LOD2": { "$ref": "#/$defs/density" },
+        "LOD3": { "$ref": "#/$defs/density" },
+        "IMP": { "$ref": "#/$defs/density" }
+      }
+    },
+    "collision": {
+      "description": "按凸包顺序声明用途，编号从 00 开始。纯装饰资产可用空数组。",
+      "type": "array", "items": { "enum": ["walkable", "blocker", "both"] }
+    },
+    "uv_sets": { "enum": [["UV0"], ["UV0", "UV1"]] },
+    "material_slots": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/master" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/master" },
+          { "type": "string", "pattern": "^MI_[A-Za-z][A-Za-z0-9_]*$" }
+        ]
+      }
+    },
+    "blender_enhancement": { "type": "boolean" },
+    "ue_export": { "type": "boolean" },
+    "sources": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/source" } },
+    "evidence": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["level", "claim", "reference"],
+        "properties": {
+          "level": { "enum": ["原作明确", "画面推断", "推断", "衍生", "未知"] },
+          "claim": { "$ref": "#/$defs/text" },
+          "reference": { "$ref": "#/$defs/text" }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "aot_kind": { "const": "building_module" },
+        "aot_asset_id": { "pattern": "^KB_" }, "catalog": { "const": "kits/building" }
+      }
+    },
+    {
+      "properties": {
+        "aot_kind": { "const": "wall_module" },
+        "aot_asset_id": { "pattern": "^KW_" }, "catalog": { "const": "kits/wall" }
+      }
+    },
+    {
+      "properties": {
+        "aot_kind": { "const": "prop" },
+        "aot_asset_id": { "pattern": "^PR_" }, "catalog": { "const": "props" }
+      }
+    },
+    {
+      "properties": {
+        "aot_kind": { "const": "vegetation" },
+        "aot_asset_id": { "pattern": "^VG_" }, "catalog": { "const": "vegetation" }
+      }
+    },
+    {
+      "properties": {
+        "aot_kind": { "const": "decal" },
+        "aot_asset_id": { "pattern": "^SM_" }, "catalog": { "const": "decals" }
+      }
+    },
+    {
+      "properties": {
+        "aot_kind": { "const": "static_mesh" },
+        "aot_asset_id": { "pattern": "^SM_" }, "catalog": { "enum": ["kits/building", "kits/wall", "props"] }
+      }
+    },
+    {
+      "properties": {
+        "aot_kind": { "const": "material" }, "catalog": { "const": "materials" },
+        "aot_asset_id": {
+          "oneOf": [{ "$ref": "#/$defs/master" }, { "pattern": "^MI_" }]
+        },
+        "material_slots": { "maxProperties": 1 },
+        "size_m": false, "mount": false, "sockets": false, "lods": false, "collision": false, "uv_sets": false
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": { "properties": { "record_type": { "const": "example" } } },
+      "then": {
+        "properties": {
+          "enabled_by_default": { "const": false },
+          "sources": { "items": { "properties": { "kind": { "const": "example" } } } }
+        }
+      },
+      "else": {
+        "properties": { "sources": { "items": { "properties": { "kind": { "enum": ["authored", "external"] } } } } }
+      }
+    },
+    {
+      "if": { "properties": { "aot_kind": { "enum": ["building_module", "wall_module"] } } },
+      "then": {
+        "required": ["mount", "sockets"],
+        "properties": {
+          "sockets": { "required": ["base", "top", "left", "right", "front", "rear"] },
+          "collision": { "minItems": 1 }
+        }
+      },
+      "else": { "properties": { "mount": false } }
+    },
+    {
+      "if": { "properties": { "aot_kind": { "const": "material" } } },
+      "else": {
+        "required": ["size_m", "lods", "collision", "uv_sets"],
+        "if": { "properties": { "ue_export": { "const": true } } },
+        "then": { "properties": { "uv_sets": { "const": ["UV0", "UV1"] }, "collision": { "minItems": 1 } } }
+      }
+    },
+    {
+      "if": { "properties": { "evidence": { "contains": { "properties": { "level": { "const": "未知" } } } } } },
+      "then": { "properties": { "enabled_by_default": { "const": false } } }
+    }
+  ],
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "grid_length": { "type": "number", "exclusiveMinimum": 0, "multipleOf": 0.25 },
+    "density": {
+      "type": "object", "additionalProperties": false, "required": ["texel_px_per_m"],
+      "properties": { "texel_px_per_m": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "socket": {
+      "type": "object", "additionalProperties": false, "required": ["position_m", "normal"],
+      "properties": {
+        "position_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+        "normal": { "enum": ["+X", "-X", "+Y", "-Y", "+Z", "-Z"] }
+      }
+    },
+    "master": {
+      "enum": [
+        "M_Plaster", "M_Timber", "M_RoofTile", "M_Stone", "M_WallMasonry",
+        "M_Cobble", "M_DirtRoad", "M_Water", "M_Glass", "M_Metal"
+      ]
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "reference", "license"],
+      "properties": {
+        "kind": { "enum": ["authored", "external", "example"] },
+        "reference": { "$ref": "#/$defs/text" },
+        "license": { "$ref": "#/$defs/text" },
+        "license_url": { "type": "string", "pattern": "^https://[^\\s/]+/\\S*$" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "external" } } },
+          "then": {
+            "required": ["license_url", "sha256"],
+            "properties": { "reference": { "pattern": "^https://[^\\s/]+/\\S*$" } }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "example" } } },
+          "then": { "properties": { "license": { "const": "EXAMPLE_ONLY" } } },
+          "else": { "properties": { "license": { "not": { "const": "EXAMPLE_ONLY" } } } }
+        }
+      ]
+    }
+  }
+}

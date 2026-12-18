@@ -1,0 +1,628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:golden:1",
+  "title": "M0 希干希纳黄金镜头与 v12 比对机位",
+  "description": "所有位置均为希干希纳局部米制坐标，姿态、选址、旧机位还原与透视覆盖另由 validate_cameras 复核。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "comparison",
+    "golden",
+    "references",
+    "archive"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "comparison": {
+      "const": {
+        "resolution_px": [
+          1920,
+          1080
+        ],
+        "pixel_aspect": [
+          1,
+          1
+        ],
+        "source_file": "shiganshina-walk-v12.blend",
+        "v12_render": "preserve_source_except_resolution",
+        "v12_access": "temporary_copy_read_only_no_autoexec",
+        "match": [
+          "matrix_world",
+          "lens_mm",
+          "sensor_width_mm",
+          "sensor_height_mm",
+          "sensor_fit",
+          "shift_x",
+          "shift_y",
+          "type",
+          "clip_start_m",
+          "clip_end_m",
+          "dof"
+        ],
+        "gallery_candidates": {
+          "v12_ref_10": "景点/10.png",
+          "v12_ref_20": "景点/20.png"
+        },
+        "attach_gallery_only_if_pose_verified": true,
+        "deliverables": [
+          "side_by_side_png",
+          "offline_compare_html"
+        ],
+        "caption": [
+          "camera_id",
+          "lighting_preset",
+          "samples",
+          "elapsed_s"
+        ]
+      }
+    },
+    "golden": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/golden_camera"
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/legacy_camera"
+      }
+    },
+    "archive": {
+      "type": "array",
+      "minItems": 42,
+      "maxItems": 42,
+      "items": {
+        "$ref": "#/$defs/legacy_camera"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "matrix4": {
+      "description": "Blender 相机局部到城区坐标的行优先矩阵。最后一列为平移，局部负 Z 为视线。",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "dof": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "focus_distance_m",
+        "focus_object",
+        "aperture_fstop",
+        "aperture_blades",
+        "aperture_rotation_rad",
+        "aperture_ratio"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "focus_distance_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "focus_object": {
+          "const": null
+        },
+        "aperture_fstop": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aperture_blades": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aperture_rotation_rad": {
+          "type": "number"
+        },
+        "aperture_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "legacy_id": {
+      "type": "string",
+      "pattern": "^v12_ref_(?:extra_)?[0-9]{2}$"
+    },
+    "marker": {
+      "type": "object",
+      "required": [
+        "frame",
+        "display_name_zh",
+        "camera_id"
+      ],
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "display_name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "camera_id": {
+          "$ref": "#/$defs/legacy_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "source_sha256",
+        "blender_version",
+        "scene_name",
+        "units",
+        "frame_start",
+        "frame_end",
+        "frame_current",
+        "active_camera_id",
+        "render",
+        "markers"
+      ],
+      "properties": {
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "blender_version": {
+          "const": "4.5.17 LTS"
+        },
+        "scene_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "const": {
+            "system": "METRIC",
+            "scale_length": 1.0
+          }
+        },
+        "frame_start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame_current": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "active_camera_id": {
+          "$ref": "#/$defs/legacy_id"
+        },
+        "render": {
+          "$ref": "#/$defs/render"
+        },
+        "markers": {
+          "type": "array",
+          "minItems": 26,
+          "maxItems": 26,
+          "items": {
+            "$ref": "#/$defs/marker"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "render": {
+      "type": "object",
+      "required": [
+        "engine",
+        "resolution_x",
+        "resolution_y",
+        "resolution_percentage",
+        "pixel_aspect_x",
+        "pixel_aspect_y",
+        "use_border",
+        "use_crop_to_border",
+        "film_transparent",
+        "use_motion_blur",
+        "use_persistent_data",
+        "use_simplify",
+        "image_settings",
+        "view_settings",
+        "cycles"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string"
+        },
+        "resolution_x": {
+          "type": "integer"
+        },
+        "resolution_y": {
+          "type": "integer"
+        },
+        "resolution_percentage": {
+          "type": "integer"
+        },
+        "pixel_aspect_x": {
+          "type": "number"
+        },
+        "pixel_aspect_y": {
+          "type": "number"
+        },
+        "use_border": {
+          "type": "boolean"
+        },
+        "use_crop_to_border": {
+          "type": "boolean"
+        },
+        "film_transparent": {
+          "type": "boolean"
+        },
+        "use_motion_blur": {
+          "type": "boolean"
+        },
+        "use_persistent_data": {
+          "type": "boolean"
+        },
+        "use_simplify": {
+          "type": "boolean"
+        },
+        "image_settings": {
+          "type": "object",
+          "required": [
+            "file_format",
+            "color_mode",
+            "color_depth"
+          ],
+          "properties": {
+            "file_format": {
+              "type": "string"
+            },
+            "color_mode": {
+              "type": "string"
+            },
+            "color_depth": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "view_settings": {
+          "type": "object",
+          "required": [
+            "view_transform",
+            "look",
+            "exposure",
+            "gamma"
+          ],
+          "properties": {
+            "view_transform": {
+              "type": "string"
+            },
+            "look": {
+              "type": "string"
+            },
+            "exposure": {
+              "type": "number"
+            },
+            "gamma": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "cycles": {
+          "type": "object",
+          "required": [
+            "device",
+            "samples",
+            "preview_samples",
+            "use_adaptive_sampling",
+            "adaptive_threshold",
+            "adaptive_min_samples",
+            "use_denoising",
+            "denoiser",
+            "seed",
+            "use_animated_seed",
+            "max_bounces",
+            "diffuse_bounces",
+            "glossy_bounces",
+            "transmission_bounces",
+            "volume_bounces",
+            "transparent_max_bounces",
+            "caustics_reflective",
+            "caustics_refractive",
+            "sample_clamp_direct",
+            "sample_clamp_indirect",
+            "use_camera_cull",
+            "use_distance_cull"
+          ],
+          "properties": {
+            "device": {
+              "type": "string"
+            },
+            "samples": {
+              "type": "integer"
+            },
+            "preview_samples": {
+              "type": "integer"
+            },
+            "use_adaptive_sampling": {
+              "type": "boolean"
+            },
+            "adaptive_threshold": {
+              "type": "number"
+            },
+            "adaptive_min_samples": {
+              "type": "integer"
+            },
+            "use_denoising": {
+              "type": "boolean"
+            },
+            "denoiser": {
+              "type": "string"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "use_animated_seed": {
+              "type": "boolean"
+            },
+            "max_bounces": {
+              "type": "integer"
+            },
+            "diffuse_bounces": {
+              "type": "integer"
+            },
+            "glossy_bounces": {
+              "type": "integer"
+            },
+            "transmission_bounces": {
+              "type": "integer"
+            },
+            "volume_bounces": {
+              "type": "integer"
+            },
+            "transparent_max_bounces": {
+              "type": "integer"
+            },
+            "caustics_reflective": {
+              "type": "boolean"
+            },
+            "caustics_refractive": {
+              "type": "boolean"
+            },
+            "sample_clamp_direct": {
+              "type": "number"
+            },
+            "sample_clamp_indirect": {
+              "type": "number"
+            },
+            "use_camera_cull": {
+              "type": "boolean"
+            },
+            "use_distance_cull": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "golden_camera": {
+      "type": "object",
+      "required": [
+        "id",
+        "display_name_zh",
+        "position_m",
+        "forward",
+        "matrix_world",
+        "lens_mm",
+        "sensor_width_mm",
+        "sensor_height_mm",
+        "shift_x",
+        "shift_y",
+        "clip_start_m",
+        "clip_end_m",
+        "dof",
+        "type",
+        "sensor_fit",
+        "target_m"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "G1",
+            "G2",
+            "G3",
+            "G4",
+            "G5",
+            "G6"
+          ]
+        },
+        "display_name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position_m": {
+          "$ref": "#/$defs/vector3"
+        },
+        "forward": {
+          "$ref": "#/$defs/vector3"
+        },
+        "matrix_world": {
+          "$ref": "#/$defs/matrix4"
+        },
+        "lens_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sensor_width_mm": {
+          "const": 36
+        },
+        "sensor_height_mm": {
+          "const": 24
+        },
+        "shift_x": {
+          "const": 0
+        },
+        "shift_y": {
+          "const": 0
+        },
+        "clip_start_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "clip_end_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dof": {
+          "$ref": "#/$defs/dof"
+        },
+        "type": {
+          "const": "PERSP"
+        },
+        "sensor_fit": {
+          "const": "HORIZONTAL"
+        },
+        "target_m": {
+          "$ref": "#/$defs/vector3"
+        }
+      },
+      "additionalProperties": false
+    },
+    "legacy_camera": {
+      "type": "object",
+      "required": [
+        "id",
+        "display_name_zh",
+        "position_m",
+        "forward",
+        "matrix_world",
+        "lens_mm",
+        "sensor_width_mm",
+        "sensor_height_mm",
+        "shift_x",
+        "shift_y",
+        "clip_start_m",
+        "clip_end_m",
+        "dof",
+        "type",
+        "sensor_fit",
+        "frames",
+        "ortho_scale_m",
+        "animated",
+        "has_parent",
+        "has_constraints"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/legacy_id"
+        },
+        "display_name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position_m": {
+          "$ref": "#/$defs/vector3"
+        },
+        "forward": {
+          "$ref": "#/$defs/vector3"
+        },
+        "matrix_world": {
+          "$ref": "#/$defs/matrix4"
+        },
+        "lens_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sensor_width_mm": {
+          "const": 36
+        },
+        "sensor_height_mm": {
+          "const": 24
+        },
+        "shift_x": {
+          "const": 0
+        },
+        "shift_y": {
+          "const": 0
+        },
+        "clip_start_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "clip_end_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dof": {
+          "$ref": "#/$defs/dof"
+        },
+        "type": {
+          "enum": [
+            "PERSP",
+            "ORTHO"
+          ]
+        },
+        "sensor_fit": {
+          "enum": [
+            "AUTO",
+            "HORIZONTAL"
+          ]
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "ortho_scale_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "animated": {
+          "const": false
+        },
+        "has_parent": {
+          "const": false
+        },
+        "has_constraints": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

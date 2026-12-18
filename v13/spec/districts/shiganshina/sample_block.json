@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "district": "shiganshina",
+  "status": "proposal",
+  "bounds_m": [
+    [
+      -40,
+      -40
+    ],
+    [
+      160,
+      160
+    ]
+  ],
+  "size_m": [
+    200,
+    200
+  ],
+  "cell_size_m": 50,
+  "basis": "推断",
+  "bridge": {
+    "road_id": "bridge_road",
+    "center_m": [
+      130,
+      27.282
+    ],
+    "deck_z_m": 2.3,
+    "count": 1
+  },
+  "market": {
+    "center_m": [
+      64,
+      100
+    ],
+    "size_m": [
+      24,
+      20
+    ],
+    "amenities": [
+      "well",
+      "stalls"
+    ]
+  },
+  "plots": {
+    "frontage_m": [
+      5,
+      9
+    ],
+    "depth_m": [
+      12,
+      25
+    ],
+    "floors": [
+      2,
+      4
+    ],
+    "minimum_buildings": 60,
+    "target_buildings": [
+      70,
+      120
+    ],
+    "types": [
+      "shop_house",
+      "residence",
+      "workshop",
+      "warehouse"
+    ],
+    "public_building": "guild_hall",
+    "public_building_count": 1,
+    "boats": [
+      2,
+      3
+    ],
+    "continuous_frontage": true,
+    "shared_gables": true
+  },
+  "wall_artillery": false,
+  "plan_projection": {
+    "eye_m": [
+      0,
+      -315,
+      940
+    ],
+    "target_m": [
+      0,
+      -6,
+      2
+    ],
+    "lens_mm": 42,
+    "sensor_width_mm": 36,
+    "resolution_px": [
+      3200,
+      1800
+    ],
+    "source_sha256": "26bd0e8d3711d387ec1a6ab651ae3723afc015a3d6a62dbda1f2e9f892e847b7"
+  }
+}

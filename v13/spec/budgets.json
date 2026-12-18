@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "quality": {
+    "dimensions_m": {
+      "door": [
+        2,
+        2.3
+      ],
+      "ground_floor": [
+        3.2,
+        3.6
+      ],
+      "upper_floor": [
+        2.8,
+        3.2
+      ],
+      "sill": [
+        0.8,
+        0.9
+      ],
+      "rail": [
+        0.9,
+        1.1
+      ],
+      "riser": [
+        0.15,
+        0.18
+      ]
+    },
+    "asset_scale": [
+      1,
+      1,
+      1
+    ],
+    "non_uniform_instances": false,
+    "visible_uv": "UV0",
+    "ue_uv_nonoverlap": "UV1",
+    "texel_px_per_m": {
+      "near_min": 512,
+      "door_window_sign_min": 1024,
+      "mid": 256,
+      "far": [
+        64,
+        128
+      ]
+    },
+    "surface": {
+      "image_channels": [
+        "BaseColor",
+        "Roughness",
+        "Normal"
+      ],
+      "weathering": true,
+      "constant_metal_max_m": 0.1
+    },
+    "geometry": {
+      "hard_edge_bevel": "mesh_or_baked_normal",
+      "deterministic_sag_twist": [
+        "ridge",
+        "eave",
+        "timber"
+      ],
+      "perfect_long_lines": false,
+      "zero_area_faces_max": 0
+    },
+    "lod0_faces_max": {
+      "hero_building": 150000,
+      "standard_building": 60000,
+      "prop": 5000
+    },
+    "matching_neighbor_facades_max": 0,
+    "unique_facade_ratio_min": 0.9,
+    "prop_types_min": 60,
+    "variants_per_prop": [
+      2,
+      3
+    ]
+  },
+  "realtime": {
+    "gpu": "GTX 1650 4 GB",
+    "resolution_px": [
+      1280,
+      720
+    ],
+    "warmup_outside_sample": true,
+    "angles": 13,
+    "statistic": "median",
+    "solid_material_color_ms_max": 33,
+    "eevee_preview_ms_max": 66,
+    "solid_walk_fps_min": 25,
+    "cell_pause_ms_max": 100,
+    "open_s_max": 30,
+    "peak_memory_gb_max": 6,
+    "blend_mb_max": 300
+  },
+  "offline": {
+    "engine": "CYCLES",
+    "device": "CUDA",
+    "resolution_px": [
+      1920,
+      1080
+    ],
+    "adaptive": true,
+    "samples_max": 512,
+    "reference_seconds_max": 900,
+    "cpu_fallback": "record_time_if_out_of_vram",
+    "diffuse_bounces": [
+      3,
+      4
+    ],
+    "glossy_bounces": 3,
+    "caustics": false,
+    "camera_cull": true,
+    "persistent_data": true
+  }
+}

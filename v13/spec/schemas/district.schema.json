@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:district:1",
+  "title": "district",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "frame",
+    "inner_gate_m",
+    "outer_gate_m",
+    "district_arc",
+    "main_axis_x_m",
+    "wall_thickness_parameter_m",
+    "canal",
+    "evidence",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "const": "shiganshina"
+    },
+    "frame": {
+      "const": "v12_city_local_m"
+    },
+    "inner_gate_m": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "outer_gate_m": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "district_arc": {
+      "const": {
+        "shape": "south_semicircle",
+        "span_m": 750
+      }
+    },
+    "main_axis_x_m": {
+      "const": 0
+    },
+    "wall_thickness_parameter_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "canal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "center_x_m",
+        "width_m",
+        "quay_y_m"
+      ],
+      "properties": {
+        "center_x_m": {
+          "type": "number"
+        },
+        "width_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "quay_y_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canon",
+        "inferred",
+        "unknown"
+      ],
+      "properties": {
+        "canon": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inferred": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknown": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "const": "docs/aot_845_modeling_reference.md §2 / §6 / §8"
+    }
+  }
+}

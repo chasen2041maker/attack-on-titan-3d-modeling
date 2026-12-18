@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "shiganshina",
+  "frame": "v12_city_local_m",
+  "inner_gate_m": [
+    0,
+    184.282,
+    0
+  ],
+  "outer_gate_m": [
+    0,
+    -190.718,
+    0
+  ],
+  "district_arc": {
+    "shape": "south_semicircle",
+    "span_m": 750
+  },
+  "main_axis_x_m": 0,
+  "wall_thickness_parameter_m": 15.52,
+  "canal": {
+    "center_x_m": 130,
+    "width_m": 29.08,
+    "quay_y_m": [
+      48.087,
+      88.473
+    ]
+  },
+  "evidence": {
+    "canon": "主墙有内门，南弧有外门，城内有主街，内门一带有乘船撤离的情节。",
+    "inferred": "沿用城区局部坐标。弧宽、弧深、闸口与河道走向、街道线形和所有坐标都是草案。",
+    "unknown": "墙厚没有官方数值，按旧内门处的中心线与内侧距离估算为可调占位值。暂不建炮台，不指定艾伦家。"
+  },
+  "source": "docs/aot_845_modeling_reference.md §2 / §6 / §8"
+}
