@@ -16,6 +16,7 @@ from .weather_bake import MASK_FILE, bake_mask
 
 MANIFEST_DIR = Path(__file__).resolve().parents[3] / "assets" / "textures"
 SOURCES = "download_manifest.json"
+STREET = "street_manifest.json"
 BAKES = "bake_index.json"
 TIMEOUT_S = 45
 ATTEMPTS = 3
@@ -25,7 +26,7 @@ HOST = "dl.polyhaven.org"
 @lru_cache
 def records(manifest):
     """只读取两份已登记清单并返回记录元组，拒绝未知版本、空表与路径穿越。"""
-    if manifest not in {SOURCES, BAKES}:
+    if manifest not in {SOURCES, BAKES, STREET}:
         raise ValueError(manifest)
     entries = json.loads((MANIFEST_DIR / manifest).read_text(encoding="utf-8"))
     if entries["schema_version"] != 1 or not entries["textures"]:
@@ -87,12 +88,13 @@ def _write_verified(path, entry, data):
         scratch.unlink(missing_ok=True)
 
 
-def prepare(folder, offline=False):
+def prepare(folder, offline=False, street=False):
     """校验并补齐 folder 下的贴图，返回文件数。离线缺原图、损坏或网络异常均中止。"""
     folder = Path(folder)
     folder.mkdir(exist_ok=True, parents=True)
     seen = 0
-    for name in (SOURCES, BAKES):
+    tables = (SOURCES, BAKES, STREET) if street else (SOURCES, BAKES)
+    for name in tables:
         for entry in records(name):
             seen += 1
             path = folder / entry["file"]
@@ -100,11 +102,11 @@ def prepare(folder, offline=False):
                 _check(entry, path.read_bytes())
             elif name == BAKES and path.name == MASK_FILE:
                 _write_verified(path, entry, bake_mask())
-            elif name == SOURCES and not offline:
+            elif name in {SOURCES, STREET} and not offline:
                 _write_verified(path, entry, _download(entry))
             else:
                 raise FileNotFoundError(path)
-    for name in (SOURCES, BAKES):
+    for name in tables:
         target = folder / name
         if target.resolve() != (MANIFEST_DIR / name).resolve():
             target.write_bytes((MANIFEST_DIR / name).read_bytes())
@@ -116,8 +118,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--street", action="store_true")
     args = parser.parse_args()
-    print("Verified textures:", prepare(args.out, args.offline))
+    print("Verified textures:", prepare(args.out, args.offline, args.street))
 
 
 if __name__ == "__main__":
