@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>希干希纳区 · 全城白模与石桥路测</title>
+    <meta name="color-scheme" content="light">
+    <style>__CSS__</style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#map" aria-label="希干希纳区总平面图">
+        <svg viewBox="0 0 52 56" aria-hidden="true">
+          <path fill="currentColor" d="M3 4H49V31Q49 43 26 53Q3 43 3 31Z"/>
+          <g fill="none" stroke="var(--paper)" stroke-width="1.6">
+            <path d="M7 8H45V30Q45 40 26 48Q7 40 7 30Z"/>
+            <path d="M10 17H42M11 18A15 15 0 1 0 41 18M16 18A10 10 0 1 0 36 18M21 18A5 5 0 1 0 31 18M26 18V36"/>
+          </g>
+          <path fill="var(--paper)" d="M23 13H29V19H23ZM24 32H28V36H24Z"/>
+        </svg>
+        <span>希干希纳区<small>SHIGANSHINA</small></span>
+      </a>
+      <nav aria-label="查看内容">
+        <a href="#map" aria-current="page">总平面图</a>
+        <a href="#model">白模对照</a>
+        <a href="#bridge">石桥路测</a>
+      </nav>
+      <div class="edition">V14 <span>01 / 02</span></div>
+    </header>
+    <main>
+      <section id="map">
+        <div class="bar">
+          <div class="title"><span class="chapter">01</span><h1>全城地块试排</h1></div>
+          <div role="group" aria-label="地块密度" class="segmented">
+            <button data-mode="compact" aria-pressed="true">紧凑 <span>__COMPACT_COUNT__ 栋</span></button>
+            <button data-mode="wide" aria-pressed="false">宽松 <span>__WIDE_COUNT__ 栋</span></button>
+          </div>
+        </div>
+        <div class="sheet">
+          <div class="left">
+            <div id="viewport" tabindex="0" aria-label="地图。滚轮缩放，拖动平移，点击建筑查看地块，也可用键盘方向键平移、加减键缩放。">
+              <div class="drawing" data-plan="compact">__COMPACT_SVG__</div>
+              <div class="drawing" data-plan="wide" hidden>__WIDE_SVG__</div>
+              <svg id="north" viewBox="0 0 52 84" aria-label="上北下南">
+                <text x="26" y="13">N</text>
+                <g transform="translate(26 47)" stroke="currentColor" stroke-width="1" fill="none">
+                  <circle r="16"/>
+                  <path d="M-23 0H23M0 -26V26"/>
+                  <path fill="currentColor" d="M0 -29L-7 9L0 4Z"/>
+                  <path fill="var(--paper)" d="M0 -29L7 9L0 4Z"/>
+                </g>
+              </svg>
+              <div id="meter"><span id="distance"></span></div>
+              <div class="zoom">
+                <button id="plus" aria-label="放大地图">+</button>
+                <button id="minus" aria-label="缩小地图">−</button>
+                <button id="reset" aria-label="回到全城视图">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" fill="none" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </button>
+              </div>
+              <span id="tip" hidden></span>
+            </div>
+            <div class="legend">
+              <span><i class="core"></i>原有建筑</span>
+              <span><i class="added"></i>新增建筑</span>
+              <span><i class="yard"></i>后院</span>
+              <span><i class="canal"></i>运河</span>
+              <span><i class="reserve"></i>预留地</span>
+              <label><input type="checkbox" id="grid">50 米格网</label>
+            </div>
+          </div>
+          <aside>
+            <div id="summary" aria-live="polite">
+              <span class="kicker" id="mode-title">紧凑方案</span>
+              <div class="total"><strong id="total"></strong> 栋</div>
+              <p id="difference"></p>
+              <dl id="totals"></dl>
+            </div>
+            <div id="selection" aria-live="polite" hidden>
+              <button id="back">← 返回统计</button>
+              <h2 id="address"></h2>
+              <p id="usage"></p>
+              <dl id="details"></dl>
+            </div>
+            <form id="finder">
+              <label for="building">按楼号查找</label>
+              <div class="search">
+                <input id="building" name="building" placeholder="例如 H086" autocomplete="off" maxlength="8">
+                <button type="submit">定位</button>
+              </div>
+              <p id="notice" role="status">可直接点选地图中的建筑或后院。</p>
+            </form>
+            <div class="exports">
+              <a id="print" href="review/compact.svg" target="_blank" rel="noopener">打开高清矢量图 ↗</a>
+              <a id="plan" href="compact/plan.json" target="_blank" rel="noopener">地块数据 ↗</a>
+            </div>
+          </aside>
+        </div>
+        <div class="notes">
+          <p id="plan-caption">主墙在北，南弧跨度 750 米。虚线框保留原有 120 栋。巷道、院落和运河走向为建模推定。</p>
+          <p id="grid-caption" hidden><span id="grid-size"></span> <a id="cells" target="_blank" rel="noopener">分格数据 ↗</a></p>
+          <button id="open-segments">查看各街段用地表 →</button>
+        </div>
+      </section>
+      <section id="model" hidden>
+        <div class="bar">
+          <div class="title"><span class="chapter">02</span><h1>白模对照</h1></div>
+          <div role="group" aria-label="选择白模视角" class="segmented">
+            <button data-shot="overview" aria-pressed="true">全城鸟瞰</button>
+            <button data-shot="west" aria-pressed="false">西翼街坊</button>
+            <button data-shot="street" aria-pressed="false">街道视角</button>
+          </div>
+        </div>
+        <figure>
+          <div id="comparison" class="photo">
+            <img id="wide" alt="宽松方案白模">
+            <img id="compact" alt="紧凑方案白模">
+            <div class="half left-tag">紧凑 · __COMPACT_COUNT__ 栋</div>
+            <div class="half right-tag">宽松 · __WIDE_COUNT__ 栋</div>
+            <span id="handle" aria-hidden="true"><b>‹　›</b></span>
+            <input type="range" min="0" max="1000" value="500" aria-label="左右拖动比较两种密度" id="split">
+          </div>
+          <figcaption>
+            <p>拖动分界线查看同机位差异。当前白模用于核对体量和间距。</p>
+            <div class="image-controls" role="group" aria-label="切换分界位置">
+              <button data-split="1000">只看紧凑</button>
+              <button data-split="500" aria-pressed="true">对比</button>
+              <button data-split="0">只看宽松</button>
+            </div>
+          </figcaption>
+          <div class="files">
+            <div><strong>紧凑</strong><a id="full-compact" target="_blank" rel="noopener">打开原图 ↗</a><a href="compact/shiganshina-compact.blend" download>Blender 工程 ↓</a></div>
+            <div><strong>宽松</strong><a id="full-wide" target="_blank" rel="noopener">打开原图 ↗</a><a href="wide/shiganshina-wide.blend" download>Blender 工程 ↓</a></div>
+          </div>
+        </figure>
+      </section>
+      <section id="bridge" hidden>
+        <div class="bar">
+          <div class="title"><span class="chapter">03</span><h1>石桥往返路测</h1></div>
+          <a href="bridge/report.md" target="_blank" rel="noopener">查看实测报告 ↗</a>
+        </div>
+        <div id="experiment">
+          <div>
+            <div class="photo"><img id="still" alt="桥头往返连续帧"><span id="heading" class="half left-tag"></span></div>
+            <div class="timeline">
+              <button id="play" aria-label="连续查看桥头往返各帧">播放</button>
+              <button id="prev" aria-label="上一帧">←</button>
+              <input id="frame" type="range" min="0" value="0" aria-label="桥头往返连续帧">
+              <button id="next" aria-label="下一帧">→</button>
+              <output id="frame-number" for="frame"></output>
+            </div>
+            <div class="notes"><p id="route"></p><a id="frame-link" target="_blank" rel="noopener">打开原图 ↗</a></div>
+            <p id="method"></p>
+            <p id="cold"></p>
+            <p>双击 <code>bridge/Start-Bridge.cmd</code>，按 <b>F6</b> 在原样板里试走。用 <b>WASD</b> 移动，<b>Esc</b> 停步。<code>Start-Original.cmd</code> 保留原有预览设置。</p>
+          </div>
+          <div class="results">
+            <h2>G2 材质预览</h2>
+            <p>直达石桥，两档各启动一次。首帧单独记录，每轮取 13 个角度的耗时中位数，单位为毫秒。</p>
+            <table id="launch"><thead><tr><th>采样</th><th>首帧</th><th>首轮</th><th>静置 4 秒后</th></tr></thead><tbody></tbody></table>
+            <p id="direct-note"></p>
+            <h3>先测主街再测石桥 <span>毫秒</span></h3>
+            <p>原始预览采用 4 次采样，调整后采用 2 次。红色表示本轮中位数超过 66 毫秒。</p>
+            <table id="timings"><thead><tr><th>启动</th><th>原始首轮</th><th>原始复测</th><th>调整首轮</th><th>调整复测</th></tr></thead><tbody></tbody></table>
+            <h3>分项测试 <span>毫秒</span></h3>
+            <table id="ablation"><thead><tr><th>项目</th><th>对照</th><th>试验</th><th>耗时变化</th></tr></thead><tbody></tbody></table>
+            <p>逐项简化水面、玻璃或移除岸边陈设，负数表示耗时降低。<span id="restored"></span>全机位结果见报告。</p>
+            <a href="bridge/results.json" target="_blank" rel="noopener">原始记录 ↗</a>
+            <a href="bridge/launch_optimized.json" target="_blank" rel="noopener">2 采样直达 ↗</a>
+            <a href="bridge/launch_original.json" target="_blank" rel="noopener">4 采样直达 ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="segments">
+      <div class="dialog-header"><h2 id="segment-title">各街段用地表</h2><button id="close" aria-label="关闭街段用地表">关闭 ×</button></div>
+      <p>点街道编号可在图上定位该段。长度单位为米，街面累计道路两侧。原有街段保留已建长度。</p>
+      <div class="table-scroll">
+        <table><thead><tr><th>街道编号</th><th>段号</th><th>中线</th><th>可建街面</th><th>已用街面</th><th>栋数</th><th>限制因素</th></tr></thead>
+          <tbody id="segments-body"></tbody></table>
+      </div>
+    </dialog>
+    <script type="application/json" id="data">__DATA__</script>
+    <script>__JS__</script>
+  </body>
+</html>
