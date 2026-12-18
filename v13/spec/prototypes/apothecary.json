@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "apothecary",
+  "evidence": "推断",
+  "bay_widths_m": [2.4, 2.4, 2.4],
+  "end_trim_m": [0.15, 0.15],
+  "floor_heights_m": [3.5, 3, 3],
+  "overhangs_m": [0.5, 0.5],
+  "entry_clear_height_m": 2.23,
+  "sill_m": 0.86,
+  "step_m": 0.16,
+  "sun_elevation_deg": 20,
+  "exposure": 0.12,
+  "time": "08:30",
+  "shots": {
+    "detail": [[3.44, 11.12, 1.66], [0.82, 4.47, 1.66], 37, 7.1],
+    "facade": [[10.3, 35.2, 1.75], [0, 2.0, 7.71], 35, 4.0],
+    "roof": [[11.4, 9.72, 14.13], [1.24, 1.3, 12.91], 39, 3.6],
+    "scale": [[0, 50, 7.76], [0, 0, 7.76], 50, 0]
+  }
+}
