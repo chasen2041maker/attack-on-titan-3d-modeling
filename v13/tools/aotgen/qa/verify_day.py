@@ -244,9 +244,9 @@ def _verify_libraries(base):
     print("M3_LIBRARIES", len(bpy.data.libraries))
 
 
-def _verify_scene(base, name, preset, manifest, spec):
+def open_checked(base, name, preset, manifest, spec):
+    """重开指定样板并校验光照、镜头、渲染设置和库路径。校验不符即报错。"""
     from aotgen.lighting import daylight
-    from aotgen.qa.street_check import audit
 
     bpy.ops.wm.open_mainfile(
         filepath=str(base / name), load_ui=False, use_scripts=False
@@ -263,6 +263,14 @@ def _verify_scene(base, name, preset, manifest, spec):
     _verify_fog(sc, expected)
     _verify_capture(sc, spec, manifest["seed"])
     _verify_libraries(base)
+    return sc
+
+
+def _verify_scene(base, name, preset, manifest, spec):
+    from aotgen.lighting import daylight
+    from aotgen.qa.street_check import audit
+
+    open_checked(base, name, preset, manifest, spec)
     result = audit(base)
     if preset == "evening":
         if result["transforms_sha256"] == manifest["transforms_sha256"]:

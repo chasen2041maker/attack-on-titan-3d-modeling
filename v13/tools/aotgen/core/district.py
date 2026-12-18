@@ -44,6 +44,9 @@ def validate(out):
         validator.validate(_read(path))
     for path in (root / "materials").glob("MI_*.json"):
         validator.validate(_read(path))
+    if (root / "street_library.json").exists():
+        for row in _read(root / "street_library.json")["assets"]:
+            validator.validate(_read(root / row["group"] / (row["asset"] + ".json")))
 
 
 def _nav(spec, blockers):

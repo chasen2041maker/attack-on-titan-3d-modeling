@@ -1,4 +1,4 @@
-"""第十三版构建入口。支持选址、药剂铺、街区白模和晨昏着色。"""
+"""第十三版构建入口。支持选址、药剂铺、白模、晨昏着色和街区布景。"""
 
 import argparse
 from pathlib import Path
@@ -15,16 +15,23 @@ CHECK_TIMEOUT_SECONDS = 120
 def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=["sample_block", "facade"], required=True)
-    parser.add_argument("--milestone", choices=["M2", "M3"], default="M3")
-    parser.add_argument(
-        "--preset", choices=["morning", "evening", "both"], default="both"
-    )
+    parser.add_argument("--milestone", choices=["M2", "M3", "M4"], default="M4")
+    parser.add_argument("--preset", choices=["morning", "evening", "both"])
     parser.add_argument(
         "--export-layer", action="store_true", help="建库时整体关闭 Blender 材质增强层"
     )
     parser.add_argument(
         "--stage",
-        choices=["spec", "assets", "assemble", "build", "render", "report", "all"],
+        choices=[
+            "spec",
+            "assets",
+            "dress",
+            "assemble",
+            "build",
+            "render",
+            "report",
+            "all",
+        ],
         default="all",
     )
     parser.add_argument(
@@ -39,6 +46,16 @@ def arguments(argv):
         "--plan", type=Path, help="附加生成 M0 叠加图，使用冻结的 plan.png"
     )
     opts = parser.parse_args(argv)
+    if opts.preset is None:
+        opts.preset = (
+            "morning"
+            if opts.milestone == "M4" and opts.target == "sample_block"
+            else "both"
+        )
+    if opts.stage == "dress" and (
+        opts.milestone != "M4" or opts.target != "sample_block"
+    ):
+        parser.error("布景阶段仅支持 M4 街区")
     if opts.target == "facade" and opts.stage == "spec":
         parser.error("spec 仅用于样板街区规格校验")
     allowed = (
@@ -50,6 +67,11 @@ def arguments(argv):
         allowed.add("Measure")
     if opts.target == "sample_block" and opts.milestone == "M3":
         allowed.add("Garrison")
+    if opts.target == "sample_block" and opts.milestone == "M4":
+        sys.path.insert(0, str(ROOT / "tools"))
+        from aotgen.qa.compare import IDS
+
+        allowed.update(IDS)
     if opts.shots and not set(opts.shots) <= allowed:
         parser.error(f"机位应选自 {sorted(allowed)}")
     return opts
@@ -71,7 +93,9 @@ def main():
         opts = arguments(argv)
         if opts.target == "sample_block" and opts.stage != "spec":
             sys.path.insert(0, str(ROOT / "tools"))
-            if opts.milestone == "M3":
+            if opts.milestone == "M4":
+                from aotgen.core.lived import build as build_district
+            elif opts.milestone == "M3":
                 from aotgen.core.daycycle import build as build_district
             else:
                 from aotgen.core.district import build as build_district

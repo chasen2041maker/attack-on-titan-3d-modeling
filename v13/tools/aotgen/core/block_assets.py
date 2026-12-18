@@ -87,7 +87,9 @@ def finishes(base):
 
 def _geo(name, model, offset, materials, size):
     xyz = (np.array(model.verts) - offset).astype("f")
-    if np.max(xyz[:, :2]) > size + 0.0001 or np.min(xyz[:, :2]) < -0.0001:
+    if size is not None and (
+        np.max(xyz[:, :2]) > size + 0.0001 or np.min(xyz[:, :2]) < -0.0001
+    ):
         raise ValueError("分区外顶点 " + name)
     if not np.isfinite(xyz).all():
         raise ValueError(name)
