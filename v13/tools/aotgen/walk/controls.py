@@ -7,6 +7,7 @@ import time
 import bpy
 from mathutils import Vector
 
+from . import REFERENCES
 from .navigation import RUN_MPS, WALK_MPS
 from .route import VIEWS, check_starts, load_data, pose, viewer
 
@@ -47,8 +48,8 @@ def _view(space, eye, forward, lens):
 
 def _select(context, name):
     camera = context.scene.objects[name]
-    if name == "Garrison":
-        eye = camera.location
+    if name == "Garrison" or name in REFERENCES:
+        eye = camera.matrix_world.translation
         forward = camera.matrix_world.to_3x3() @ Vector((0, 0, -1))
     else:
         eye, forward = pose(DATA, name)
@@ -58,6 +59,14 @@ def _select(context, name):
 
         frame(context.scene, name)
     _view(context.space_data, eye, forward, camera.data.lens * 2)
+    if name in REFERENCES:
+        # 旧机位以相机取景框显示，防止宽屏视口剪裁及锁定相机后滚轮移动原位。
+        space = context.space_data
+        space.lock_camera = False
+        space.camera = camera
+        space.region_3d.view_perspective = "CAMERA"
+        space.region_3d.view_camera_offset = (0, 0)
+        space.region_3d.view_camera_zoom = 0
     context.area.tag_redraw()
 
 
@@ -114,6 +123,45 @@ class ChooseDetail(bpy.types.Operator):
         detail(context, self.level)
         context.area.tag_redraw()
         return {"FINISHED"}
+
+
+def _reference_buttons(layout):
+    layout.operator_context = "INVOKE_REGION_WIN"
+    for key, label in REFERENCES.items():
+        layout.operator(
+            ChooseView.bl_idname, text=label, icon="CAMERA_DATA"
+        ).view_id = key
+
+
+class ReferenceMenu(bpy.types.Menu):
+    """从五个旧版机位查看当前新版布局"""
+
+    bl_idname = "VIEW3D_MT_shiganshina_reference"
+    bl_label = "旧机位"
+
+    def draw(self, context):
+        _reference_buttons(self.layout)
+
+
+class ReferencePanel(bpy.types.Panel):
+    """小窗口下的独立机位入口"""
+
+    bl_idname = "VIEW3D_PT_shiganshina_reference"
+    bl_label = "原位对照"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "街区"
+
+    @classmethod
+    def poll(cls, context):
+        return bool(_supported(context))
+
+    def draw(self, context):
+        _reference_buttons(self.layout.column(align=True))
+        row = self.layout.row(align=True)
+        row.operator_context = "INVOKE_REGION_WIN"
+        row.operator(ChooseView.bl_idname, text="回主街").view_id = "G1"
+        row.operator(ChooseView.bl_idname, text="双玫瑰").view_id = "Garrison"
 
 
 class Walk(bpy.types.Operator):
@@ -237,6 +285,8 @@ def _header(self, context):
         row.operator(ChooseView.bl_idname, text=label).view_id = name
     if context.scene.objects.get("Garrison") is not None:
         row.operator(ChooseView.bl_idname, text="双玫瑰").view_id = "Garrison"
+    if REFERENCES:
+        row.menu(ReferenceMenu.bl_idname)
     for i, label in enumerate(("精", "中", "远")):
         row.operator(ChooseDetail.bl_idname, text=label).level = f"LOD{i}"
 
@@ -255,8 +305,17 @@ def register(model):
     DATA = load_data(model.parent)
     MODEL = model
     check_starts(DATA)
+    if REFERENCES:
+        cameras = bpy.context.scene.objects
+        if any(
+            key not in cameras or cameras[key].type != "CAMERA" for key in REFERENCES
+        ):
+            raise RuntimeError("缺少原位对照相机，请核对 M4 工程")
     for cls in (Walk, ChooseView, ChooseDetail):
         bpy.utils.register_class(cls)
+    if REFERENCES:
+        bpy.utils.register_class(ReferenceMenu)
+        bpy.utils.register_class(ReferencePanel)
     bpy.types.VIEW3D_HT_header.prepend(_header)
     keymaps = bpy.context.window_manager.keyconfigs.addon
     if keymaps is not None:

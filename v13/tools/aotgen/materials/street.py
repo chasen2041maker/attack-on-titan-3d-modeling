@@ -157,13 +157,13 @@ def _mask(g, load, key, p):
     return g.split((-1000, -710), load(MASK)(uv, (-1380, -680)))
 
 
-def _effects(g, load, key, uv, p, channels, channel):
+def _effects(g, load, key, uv, p, channels, channel, finish):
     base, rough, normal, ao = channels
     rain, cloud, moss = _mask(g, load, key, p)
     color = g.visit("NG_MacroVariation", (-310, 420), base, cloud)
     if key not in {"water", "glass"}:
         color = g.visit("NG_Weathering", (-82, 402), color, ao, cloud)
-    if SCANS[key].master in {
+    if finish.master in {
         "M_WallMasonry",
         "M_Plaster",
         "M_Timber",
@@ -172,7 +172,7 @@ def _effects(g, load, key, uv, p, channels, channel):
         "M_RoofTile",
     }:
         color = g.visit("NG_RainStreaks", (146, 371), color, rain, cloud)
-    if SCANS[key].master in {
+    if finish.master in {
         "M_WallMasonry",
         "M_Plaster",
         "M_Timber",
@@ -204,7 +204,7 @@ def _effects(g, load, key, uv, p, channels, channel):
         )
     if key == "glass":
         color = detail.window(g, uv, color, load("T_Linen_BaseColor"))
-    effect = g.mix((1310, 610), "MIX", SCANS[key].weather, base, color, "表面风化")
+    effect = g.mix((1310, 610), "MIX", finish.weather, base, color, "表面风化")
     effect.node.name = "blender_enhancement"
     return effect, rough, normal
 
@@ -261,7 +261,7 @@ def _create(folder, index, key, f, enhanced, channel):
     uv, channels = _base_maps(g, load, f)
     effect_key = MIPS[key][0] if key in MIPS else key
     material = (
-        _effects(g, load, effect_key, uv, p, channels, channel)
+        _effects(g, load, effect_key, uv, p, channels, channel, f)
         if enhanced
         else channels[:3]
     )
@@ -320,7 +320,7 @@ def _share(directory):
         groups[group.name].user_remap(group)
 
 
-def finishes(base, enhanced=True, spec=None):
+def finishes(base, enhanced=True, spec=None, life_seed=None):
     """根据工程资产根目录输出独立材质库。关闭增强时只连基础贴图。返回外链材质字典，缺少数据时抛错。"""
     import bpy
     from ..core.assembly import metadata
@@ -341,13 +341,22 @@ def finishes(base, enhanced=True, spec=None):
     directory = base / "materials"
     directory.mkdir(parents=True, exist_ok=True)
     index = _textures(folder)
+    palette = dict(SCANS)
+    if life_seed is not None:
+        from . import life
+
+        palette.update(life.PALETTE)
+        index.update(life.maps(folder, spec, life_seed))
     made = {
         key: _create(folder, index, key, f, enhanced, channel)
-        for key, f in SCANS.items()
+        for key, f in palette.items()
     }
+    if life_seed is not None:
+        for key, mat in made.items():
+            life.decorate(mat, key, folder, index, spec, enhanced)
     _share(directory)
     for key, mat in made.items():
-        f = SCANS[key]
+        f = palette[key]
         data = metadata(
             mat.name,
             f.label,
@@ -364,10 +373,12 @@ def finishes(base, enhanced=True, spec=None):
                 reference="v13/docs/materials_m3.md",
             )
         ]
+        if life_seed is not None:
+            data["evidence"][0]["reference"] = "v13/docs/reports/M4.md"
         _write(directory, mat, data)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     result = {}
-    for key in SCANS:
+    for key in palette:
         name = "MI_Street_" + key
         with bpy.data.libraries.load(str(directory / (name + ".blend")), link=True) as (
             _,

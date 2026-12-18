@@ -65,13 +65,15 @@ def make_map(out, milestone="M2"):
         dict(lots=lots, spec=view), ensure_ascii=False, allow_nan=False
     ).replace("<", r"\u003c")
     template = _template("parcel_map")
-    if milestone == "M3":
-        template = template.replace("第十三版 M2", "第十三版 M3").replace(
-            "·　M2", "·　M3"
+    if milestone in {"M3", "M4"}:
+        template = template.replace("第十三版 M2", f"第十三版 {milestone}").replace(
+            "·　M2", f"·　{milestone}"
         )
         template = template.replace("白模面数", "精模面数").replace(
-            "白模布局与尺度", "材质与光照"
+            "白模布局与尺度", "材质与光照" if milestone == "M3" else "街区生活与布景"
         )
+    if milestone == "M4":
+        template = template.replace('href="index.html"', 'href="../对比/compare.html"')
     _write(out, "map", template.replace("@@DATA@@", data))
     with (out / "lots.csv").open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)

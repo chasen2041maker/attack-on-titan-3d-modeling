@@ -41,7 +41,7 @@ def _walk(base, milestone="M2"):
         for lod in ("LOD2", "LOD0", "LOD1"):
             detail(bpy.context, lod)
             for obj in bpy.context.scene.objects:
-                if obj.get("aot_kind") == "cell" and obj.hide_get() == (
+                if obj.get("aot_kind") in {"cell", "instance"} and obj.hide_get() == (
                     obj["aot_lod"] == lod
                 ):
                     raise ValueError(f"浏览实例切换错误 {obj.name}")

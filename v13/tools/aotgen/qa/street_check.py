@@ -58,13 +58,16 @@ def _surface(mat):
 def _textures(out):
     folder = out / "textures"
     records = {}
-    for name in (
+    catalogs = [
         "download_manifest",
         "bake_index",
         "street_manifest",
         "street_bakes",
         "paving_mips",
-    ):
+    ]
+    if (folder / "life_maps.json").is_file():
+        catalogs.append("life_maps")
+    for name in catalogs:
         for rec in _read(folder / (name + ".json"))["textures"]:
             records[rec["file"]] = rec
     used = {}

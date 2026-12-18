@@ -1,4 +1,4 @@
-"""独立读取 M3 已发布单元，按实际采样坐标和世界三角形面积测量基础图像的纹素密度。"""
+"""独立读取 M3 或 M4 单元，按实际采样坐标和世界三角形面积测量基础图像的纹素密度。"""
 
 from collections import defaultdict
 import json
@@ -133,7 +133,9 @@ def _mesh(ref, ob):
 def _group(lod, ob, mat):
     if lod != "LOD0":
         return lod
-    if ob.get("building_id") and mat["master"] in DETAIL_SLOTS:
+    if ob.get("aot_item") in {"seal", "sign"} or (
+        ob.get("building_id") and mat["master"] in DETAIL_SLOTS
+    ):
         return "LOD0_detail"
     return "LOD0_general"
 
@@ -219,7 +221,7 @@ def survey(scene, budget):
     info = {}
     anomalies = []
     for ref in scene.objects:
-        if ref.get("aot_kind") != "cell":
+        if ref.get("aot_kind") not in {"cell", "instance"}:
             continue
         for ob in ref.instance_collection.objects:
             for group, name, values in _measure(ref, ob, info):
@@ -279,11 +281,16 @@ def main():
     ):
         raise ValueError("报告需存于交付目录之外的独立 JSON")
     if "第十二版" in root.parts:
-        raise ValueError("仅供 M3 工程使用")
-    bpy.ops.wm.open_mainfile(
-        filepath=str(root / "shiganshina-m3.blend"), load_ui=False, use_scripts=False
-    )
+        raise ValueError("仅供 M3 和 M4 工程使用")
     manifest = json.loads((root / "build_manifest.json").read_text(encoding="utf8"))
+    names = {"M3": "shiganshina-m3.blend", "M4": "shiganshina-m4.blend"}
+    if manifest.get("milestone") not in names:
+        raise ValueError("需要 M3 或 M4 的构建清单")
+    bpy.ops.wm.open_mainfile(
+        filepath=str(root / names[manifest["milestone"]]),
+        load_ui=False,
+        use_scripts=False,
+    )
     spec = json.loads((root / "spec.json").read_text(encoding="utf8"))
     result = report(bpy.context.scene, manifest, spec)
     output.write_text(

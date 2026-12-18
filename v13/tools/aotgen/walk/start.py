@@ -6,18 +6,29 @@ import sys
 import bpy
 
 
+MILESTONE = "M2"
+
+
+def _check_model(model, root, phase):
+    allowed = (
+        {None: ""}
+        if MILESTONE.lower() == "m2"
+        else {"morning": "", "evening": "-evening"}
+    )
+    if phase not in allowed:
+        raise RuntimeError("场景光照与启动脚本不匹配")
+    filename = f"shiganshina-{MILESTONE.lower()}{allowed[phase]}.blend"
+    if not model.samefile(root / filename):
+        raise RuntimeError(f"请启动同一解压目录下的 {filename}")
+
+
 def main():
     """启动器与模型必须位于同一完整解压目录。"""
     if bpy.app.version != (4, 5, 17) or bpy.app.background:
         raise RuntimeError("步行需要 Blender 4.5.17 LTS 图形界面")
     model = Path(bpy.data.filepath).resolve(strict=True)
     root = Path(__file__).resolve().parents[1]
-    name = {
-        "morning": "shiganshina-m3.blend",
-        "evening": "shiganshina-m3-evening.blend",
-    }.get(bpy.context.scene.get("aot_light"), "shiganshina-m2.blend")
-    if not model.samefile(root / name):
-        raise RuntimeError("步行工具仅支持同一包内的 M2 主场景")
+    _check_model(model, root, bpy.context.scene.get("aot_light"))
     sys.path.insert(0, str(root))
     try:
         from walk.controls import register
