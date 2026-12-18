@@ -41,7 +41,7 @@ def _hidden():
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = subprocess.SW_HIDE
-    return dict(startupinfo=startup, creationflags=subprocess.CREATE_NO_WINDOW)
+    return dict(startupinfo=startup)
 
 
 def _model(out):
@@ -139,15 +139,29 @@ def measure(blender, out):
             if _read(path)["mode"] != mode:
                 raise RuntimeError(f"{mode} 载入状态不符")
         path = work / "walk_bench.json"
-        subprocess.run(
-            [*args, *scene, str(QA / "walk_bench.py"), "--", str(path)],
-            check=True,
-            timeout=DRAW_LIMIT_S,
-            **_hidden(),
-        )
+        # 前台窗口使用独立输入输出句柄，避免宿主终端状态影响长时间绘制。
+        with (work / "draw.log").open("wb") as stream:
+            subprocess.run(
+                [*args, *scene, str(QA / "walk_bench.py"), "--", str(path)],
+                check=True,
+                timeout=DRAW_LIMIT_S,
+                stdin=subprocess.DEVNULL,
+                stdout=stream,
+                stderr=subprocess.STDOUT,
+                **_hidden(),
+            )
         run = _read(path)
         if run["status"] != "complete":
-            raise RuntimeError(f"离屏测试中断 {run.get('phase')} {run.get('error')}")
+            pending = (
+                "材质预览"
+                if "walk" in run
+                else "步行"
+                if "solid" in run
+                else "实体视图"
+            )
+            phase = run.get("phase", pending)
+            reason = run.get("error", "窗口提前退出，未生成完整记录")
+            raise RuntimeError(f"离屏测试中断 {phase} {reason}")
         if identity:
             _stamp_life(out, work, identity, run)
         for item in work.glob("*.json"):

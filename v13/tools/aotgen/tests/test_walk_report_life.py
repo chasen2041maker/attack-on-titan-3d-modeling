@@ -184,3 +184,27 @@ def test_mismatched_milestone(project):
     _edit(project, "build_manifest.json", milestone="M3")
     with pytest.raises(ValueError, match="清单版本"):
         report.measure(Path(__file__), project)
+
+
+@pytest.mark.parametrize(
+    "stage,expected",
+    [
+        ({}, "实体视图"),
+        ({"solid": {}}, "步行"),
+        ({"solid": {}, "walk": {}}, "材质预览"),
+    ],
+)
+def test_interruption_retains_previous_run(project, monkeypatch, stage, expected):
+    previous = (project / "walk_bench.json").read_bytes()
+
+    def early_exit(args, **options):
+        path = Path(args[args.index("--") + 1])
+        if path.stem == "walk_bench":
+            _dump(path.parent, path.name, dict(status="running", **stage))
+        else:
+            _fake_process(args, **options)
+
+    monkeypatch.setattr(report.subprocess, "run", early_exit)
+    with pytest.raises(RuntimeError, match=expected):
+        report.measure(Path(__file__), project)
+    assert (project / "walk_bench.json").read_bytes() == previous
