@@ -1,6 +1,7 @@
-"""M2 实测编排。只读打开本版主文件，分进程记录两种载入方式和绘制数据。"""
+"""街区实测编排。只读打开本版主文件，分进程记录两种载入方式和绘制数据。"""
 
 import argparse
+from hashlib import sha256
 import json
 import math
 import os
@@ -19,6 +20,7 @@ LOAD_LIMIT_S = 180
 DRAW_LIMIT_S = 420
 MODEL = "shiganshina-m2.blend"
 DAY_MODEL = "shiganshina-m3.blend"
+LIFE_MODEL = "shiganshina-m4.blend"
 LOADS = ("background", "foreground")
 TITLES = dict(background="后台", foreground="前台")
 REFERENCE_MS = {"G1": 30.9, "G2": 19.7}
@@ -43,10 +45,65 @@ def _hidden():
 
 
 def _model(out):
-    day = (out / DAY_MODEL).is_file()
-    if day and (out / MODEL).exists():
-        raise ValueError("两个街区版本须分目录测量")
-    return out / (DAY_MODEL if day else MODEL)
+    models = [
+        out / name for name in (MODEL, DAY_MODEL, LIFE_MODEL) if (out / name).is_file()
+    ]
+    if len(models) > 1:
+        raise ValueError("街区版本须分目录测量")
+    return models[0] if models else out / MODEL
+
+
+def _life_identity(out):
+    """仅绑定实际参与 M4 测速的工程、清单和导航，目录移动不影响复核。"""
+    raw = (out / "build_manifest.json").read_bytes()
+    if json.loads(raw).get("milestone") != "M4":
+        raise ValueError("M4 工程与构建清单版本不匹配")
+    return dict(
+        manifest_sha256=sha256(raw).hexdigest(),
+        blend_sha256=sha256((out / LIFE_MODEL).read_bytes()).hexdigest(),
+        navigation_file_sha256=sha256(
+            (out / "navigation.json").read_bytes()
+        ).hexdigest(),
+    )
+
+
+def _check_life_view(run, manifest):
+    # 视口含单元和布景组。只核实有完整的单元数量且全为中档，布景组数取决于布局。
+    visible = run.get("visible_lods", {})
+    count = visible.get("LOD1")
+    if (
+        set(visible) != {"LOD1"}
+        or type(count) is not int
+        or count < manifest["cell_count"]
+    ):
+        raise ValueError("M4 测速须使用默认 LOD1 视口")
+
+
+def _stamp_life(out, work, identity, run):
+    if identity != _life_identity(out):
+        raise ValueError("M4 测速期间工程、清单或导航发生变化，请重新测量")
+    _check_life_view(run, _read(out / "build_manifest.json"))
+    # 在子进程全部退出后统一关联三份记录，摘要计算不占用任何一次测量的时间。
+    stamp = dict(identity, measurement_ns=time.time_ns())
+    for name in ("walk_bench", *("load_" + mode for mode in LOADS)):
+        path = work / (name + ".json")
+        data = dict(_read(path), **stamp)
+        path.write_text(
+            json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
+
+
+def _verify_life(out, manifest, run, loads):
+    _check_life_view(run, manifest)
+    measured = run.get("measurement_ns")
+    if type(measured) is not int or measured <= 0:
+        raise ValueError("M4 测速记录缺少本轮标识，请重新测量")
+    expected = dict(_life_identity(out), measurement_ns=measured)
+    for record in (run, *loads.values()):
+        if not expected.items() <= record.items():
+            raise ValueError("M4 测速记录并非当前工程的同一轮测量")
 
 
 def measure(blender, out):
@@ -54,6 +111,7 @@ def measure(blender, out):
     model = _model(out).resolve(strict=True)
     if "第十二版" in model.parts or model.parent != out.resolve():
         raise ValueError("仅可测量第十三版独立工程")
+    identity = _life_identity(out) if model.name == LIFE_MODEL else None
     args = [
         str(blender.resolve(strict=True)),
         "--factory-startup",
@@ -90,6 +148,8 @@ def measure(blender, out):
         run = _read(path)
         if run["status"] != "complete":
             raise RuntimeError(f"离屏测试中断 {run.get('phase')} {run.get('error')}")
+        if identity:
+            _stamp_life(out, work, identity, run)
         for item in work.glob("*.json"):
             item.replace(out / item.name)
 
@@ -162,13 +222,18 @@ def _metrics(run, loads, budget):
     return metrics
 
 
-def _renders(out, budget, day=False):
+def _renders(out, budget, day=False, life=False):
     shots = {}
     names = (
         [p + "_" + k for p in ("morning", "evening") for k in (*VIEWS, "Garrison")]
         if day
         else [*VIEWS, "Measure"]
     )
+    if life:
+        from .compare import IDS
+
+        names = ["morning_" + key for key in (*VIEWS, *IDS)]
+        manifest_sha = sha256((out / "build_manifest.json").read_bytes()).hexdigest()
     for name in names:
         file = out / (name + ".json")
         if not file.exists():
@@ -177,6 +242,16 @@ def _renders(out, budget, day=False):
         row = _read(file)
         if row["id"] != name or not (out / (name + ".png")).is_file():
             raise ValueError(f"镜头记录或图片不符 {name}")
+        if life and (
+            row.get("manifest_sha256") != manifest_sha
+            or row.get("png_sha256")
+            != sha256((out / (name + ".png")).read_bytes()).hexdigest()
+            or row.get("preset") != "morning"
+            or row.get("camera") != name.removeprefix("morning_")
+            or not math.isfinite(row["seconds"])
+            or row["seconds"] <= 0
+        ):
+            raise ValueError(f"M4 镜头、耗时或摘要与当前工程不符 {name}")
         exact = (
             row["resolution"] == budget["resolution_px"]
             and row["samples"] == budget["samples_max"]
@@ -195,19 +270,23 @@ def collect(out):
     run = _read(out / "walk_bench.json")
     budgets = _read(BUDGETS)
     loads = {key: _read(out / f"load_{key}.json") for key in LOADS}
+    model = _model(out)
+    life = model.name == LIFE_MODEL
+    if life:
+        _verify_life(out, manifest, run, loads)
     for key, load in loads.items():
-        if load["mode"] != key or load["blend_bytes"] != _model(out).stat().st_size:
+        if load["mode"] != key or load["blend_bytes"] != model.stat().st_size:
             raise ValueError(f"加载数据不属于当前工程 {key}")
         if load["object_count"] != manifest["object_count"]:
             raise ValueError(f"场景对象数与构建清单不符 {key}")
     metrics = _metrics(run, loads, budgets["realtime"])
-    day = _model(out).name == DAY_MODEL
-    renders = _renders(out, budgets["offline"], day)
+    day = model.name == DAY_MODEL
+    renders = _renders(out, budgets["offline"], day, life)
     asset_size = sum(
         file.stat().st_size for file in (out / "v13/assets").rglob("*.blend")
     )
     return dict(
-        milestone="M3" if day else "M2",
+        milestone="M4" if life else "M3" if day else "M2",
         budgets=budgets,
         metrics=metrics,
         realtime_status=_status(
@@ -231,7 +310,7 @@ def _loading(r):
     lines = [
         "## 文件与打开时间",
         "",
-        f"主文件 {size['observed']:.3f} MB，预算 ≤ {size['limit']} MB，{MARK[size['status']]}。另有外链库 {r['linked_asset_bytes'] / 1e6:.3f} MB。主场景对象 {r['object_count']:,} 个，材质 {r['material_count']} 个，外部图像 {fg['texture_count']} 张，解码占用估算 {fg['texture_bytes'] / 1e6:.3f} MB。",
+        f"主文件 {size['observed']:.3f} MB，预算 ≤ {size['limit']} MB，{MARK[size['status']]}。随附资产库合计 {r['linked_asset_bytes'] / 1e6:.3f} MB，含备用变体。主场景对象 {r['object_count']:,} 个，材质 {r['material_count']} 个，外部图像 {fg['texture_count']} 张，解码占用估算 {fg['texture_bytes'] / 1e6:.3f} MB。",
         "",
         "| 方式 | 读入 s | 就绪 s | 上限 s | 峰值工作集 GB | 上限 GB | 结果 |",
         "|---|---:|---:|---:|---:|---:|---|",
@@ -248,19 +327,19 @@ def _loading(r):
             "",
             "两次均新开进程，计时含启动和加载外链。后台就绪以视图层更新结束计，前台隐藏窗口，另含首次同步重绘。保留系统文件缓存。峰值取该进程截至就绪的工作集，不含显存与后续离线渲染。MB 和 GB 按十进制计。",
             "",
-            "| 层级 | 网格 | 独立多边形 | 展开多边形 | 展开三角形 |",
+            "| 层级 | 网格（独立 / 展开） | 独立多边形 | 展开多边形 | 展开三角形 |",
             "|---|---:|---:|---:|---:|",
         ]
     )
     for lod, level in r["levels"].items():
         lines.append(
-            f"| {lod} | {level['meshes']:,} | {level['faces']:,} | {level['faces']:,} | {level['triangles']:,} |"
+            f"| {lod} | {level.get('unique_meshes', level['meshes']):,} / {level['meshes']:,} | {level.get('unique_faces', level['faces']):,} | {level['faces']:,} | {level['triangles']:,} |"
         )
     visible = "、".join(f"{lod} × {count}" for lod, count in r["visible_lods"].items())
     lines.extend(
         [
             "",
-            f"测速视口显示 {visible}。离线渲染使用 LOD0。每层各单元仅放置一次，表内单元网格不含碰撞体或摄影辅助物。",
+            f"测速视口显示 {visible}，统计单元集合与布景集合。离线渲染使用 LOD0。每层各单元仅放置一次，网格不含碰撞体和摄影辅助物。",
         ]
     )
     return lines
@@ -340,7 +419,9 @@ def write_report(out):
     """生成可查原始样本的 JSON 和简明 Markdown，返回同一份结果。"""
     report = collect(out)
     lines = [
-        "# M3　希干希纳晨昏街区测速"
+        "# M4　希干希纳街区布景与步行测速"
+        if report["milestone"] == "M4"
+        else "# M3　希干希纳晨昏街区测速"
         if report["milestone"] == "M3"
         else "# M2　希干希纳白模街区测速",
         "",
