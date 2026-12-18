@@ -1,6 +1,10 @@
 # 希干希纳 · 第十三版
 
-**M4 内门街区生活与同机位对照，等待确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m4/shiganshina-v13-m4.zip) · [制作与实测](docs/reports/M4.md) · [UE 样品](docs/export_m4.md) · [全部下载项](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v13-m4)
+**M5 全城推广计划，等待用户决定**　[图解与历次原片](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m5/shiganshina-v13-m5.zip) · [分批计划和估算](docs/shiganshina_rollout.md) · [M5 报告](docs/reports/M5.md)
+
+解压后打开 `M5/index.html`，在分区图查看保留范围和拟扩建方向，再试算不同地块尺寸。M5 没有新场景，体验现有街区请下方选 M4 主包。近期阶段由用户自己查看，三墙全图生成前暂停，由用户请 Claude 按[复核单](docs/pre_world_review.md)独立验收。
+
+**M4 内门街区生活与同机位对照已确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m4/shiganshina-v13-m4.zip) · [制作与实测](docs/reports/M4.md) · [UE 样品](docs/export_m4.md) · [全部下载项](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v13-m4)
 
 1. **先看画面。** 解压主包，保留同级的 `M4/` 和 `对比/`。用浏览器打开 `对比/compare.html`，拖动竖线比较五组新旧画面。切到“新版图集”查看六张晨光原片。页面支持离线使用，`M4/map.html` 可按楼号定位 120 栋建筑。
 2. **走进街区。** 在 Windows 安装 Blender 4.5.17 LTS，双击 `M4/Start-Walk.cmd`，傍晚用 `Start-Walk-Evening.cmd`。鼠标放到三维视口，按 F6 开始。WASD 移动，鼠标转向，Shift 快走，1–4 跳到主街、石桥、背巷和集市。Esc 停下。顶栏的“旧机位”能切回原镜头，窄窗口可按 N 打开“街区”面板。
@@ -16,8 +20,8 @@
 | [M1](docs/reports/M1.md) | 一栋三层店宅，检查门窗、木梁、屋顶和人体尺度 | 已确认 |
 | [M2](docs/reports/M2.md) | 整个样板的白模、城墙、街巷、运河和步行 | 已确认 |
 | [M3](docs/reports/M3.md) | 风化材质、晨昏光照、大气、内门双玫瑰 | 已确认 |
-| [M4](docs/reports/M4.md) | 街区生活细节、同机位对照、漫游测速和 FBX 样品 | 待确认 |
-| M5 | 按反馈调整样板，列出全区推广方案和工作量 | 未启动 |
+| [M4](docs/reports/M4.md) | 街区生活细节、同机位对照、漫游测速和 FBX 样品 | 已确认方向，材质预览超预算 |
+| [M5](docs/reports/M5.md) | 保留样板，列出全城推广方案与工作量，安排全图生成前的独立验收 | 待确认 |
 
 全区实施需用户另行批准。[技术评估第 10 节](../docs/aot_v12_technical_audit.md)给出的后续建议为 V14 希干希纳全城、V15 自然环境与村落、V16a 巨人、V16 实时漫游试验、V17 其他城区和三墙全境、V18 打包发布。这些版本的范围与排期尚未确定。
 
