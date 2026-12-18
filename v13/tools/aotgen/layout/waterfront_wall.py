@@ -231,7 +231,7 @@ def _crest(m, x, z):
             )
 
 
-def _gate_piers(m, cx, half, top):
+def _gate_piers(m, cx, half, top, relief):
     for s in (-1, 1):
         x = cx + s * (half + 2.77)
         m.box("stone", (x, -0.70, 12.19), (2.75, 1.72, 24.38), 0)
@@ -249,10 +249,11 @@ def _gate_piers(m, cx, half, top):
     m.box("stone", (cx, -0.74, 23.84), (2 * half + 8.87, 2.02, 0.41), 0)
     for i in range(-4, 5):
         m.box("stone", (cx + i * 1.49, -0.71, 23.26), (0.55, 1.61, 0.84), 0)
-    _crest(m, cx, 20.33)
+    if not relief:
+        _crest(m, cx, 20.33)
 
 
-def _portal(mesh, cx, half, t, top, water):
+def _portal(mesh, cx, half, t, top, water, relief=False):
     spring, rise, base = (3.9, 7.1, -3.0) if water else (9.5, 6.0, 0.0)
     _arch(mesh, cx, half, spring, rise, t, top, base)
     _arch_ring(mesh, cx, half, spring, rise, 1.16, 0.87, 33 if water else 23, "stone")
@@ -285,10 +286,10 @@ def _portal(mesh, cx, half, t, top, water):
         mesh.box("stone", (cx, -0.47, 13.52), (2 * half + 5, 1.31, 0.55), 0)
     else:
         _timbers(mesh, cx, half, spring, rise, 3.65)
-        _gate_piers(mesh, cx, half, top)
+        _gate_piers(mesh, cx, half, top, relief)
 
 
-def wall_features(spec, seed, lod):
+def wall_features(spec, seed, lod, relief=False):
     district, world = spec["district"], spec["world"]
     radius = world["wall_radius_real_km"]["maria"] * 1000 * world["distance_scale"]
     t, top = district["wall_thickness_parameter_m"], world["wall_height_m"]
@@ -312,6 +313,13 @@ def wall_features(spec, seed, lod):
         ("KW_Watergate", port, half, True),
     ):
         m = Mesh(seeded(seed, key), lod)
-        _portal(m, cx, r, t, top, water)
+        _portal(m, cx, r, t, top, water, relief)
         _bend(m, district, radius)
         yield key, m, []
+    if relief:
+        from .garrison import crest
+
+        emblem = Mesh(seeded(seed, "KW_Garrison"), lod)
+        crest(emblem, gate)
+        _bend(emblem, district, radius)
+        yield "KW_Garrison", emblem, []

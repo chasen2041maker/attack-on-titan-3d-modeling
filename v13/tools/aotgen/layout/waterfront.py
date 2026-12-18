@@ -16,11 +16,11 @@ from .waterfront_wall import wall_features
 __all__ = ["features", "waterblockers", "walk_height"]
 
 
-def features(spec, seed, lod):
+def features(spec, seed, lod, relief=False):
     """按固定顺序返回部件编号、城区坐标米制网格和二维凸阻挡面。"""
     if lod not in (0, 1, 2):
         raise ValueError("岸线仅提供 LOD0 至 LOD2")
-    yield from wall_features(spec, seed, lod)
+    yield from wall_features(spec, seed, lod, relief=relief)
     for key, build, blockers in (
         ("SM_Canal", build_canal, canal_blockers),
         ("SM_Quay", build_wharf, wharf_blockers),
