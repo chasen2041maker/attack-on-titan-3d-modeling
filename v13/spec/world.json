@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "units": "m",
+  "scale_length": 1,
+  "up": "+Z",
+  "north": "+Y",
+  "origin": "mitras",
+  "distance_scale": 0.1,
+  "wall_radius_real_km": {
+    "sina": 140,
+    "rose": 320,
+    "maria": 480
+  },
+  "wall_height_m": 50,
+  "hero_vertex_radius_max_m": 2000,
+  "anchors": [
+    {
+      "wall": "maria",
+      "direction": "south",
+      "id": "shiganshina",
+      "display_name_zh": "希干希纳",
+      "name_basis": "原作明确",
+      "direction_basis": "原作明确"
+    },
+    {
+      "wall": "maria",
+      "direction": "west",
+      "id": "quinta",
+      "display_name_zh": "昆塔",
+      "name_basis": "衍生",
+      "direction_basis": "衍生"
+    },
+    {
+      "wall": "maria",
+      "direction": "north",
+      "id": "maria_north",
+      "display_name_zh": "玛利亚北区（未命名）",
+      "name_basis": "未知",
+      "direction_basis": "推断"
+    },
+    {
+      "wall": "maria",
+      "direction": "east",
+      "id": "maria_east",
+      "display_name_zh": "玛利亚东区（未命名）",
+      "name_basis": "未知",
+      "direction_basis": "推断"
+    },
+    {
+      "wall": "rose",
+      "direction": "south",
+      "id": "trost",
+      "display_name_zh": "特罗斯特",
+      "name_basis": "原作明确",
+      "direction_basis": "原作明确"
+    },
+    {
+      "wall": "rose",
+      "direction": "west",
+      "id": "krolva",
+      "display_name_zh": "克罗尔巴",
+      "name_basis": "原作明确",
+      "direction_basis": "推断"
+    },
+    {
+      "wall": "rose",
+      "direction": "north",
+      "id": "utopia",
+      "display_name_zh": "乌特皮亚",
+      "name_basis": "原作明确",
+      "direction_basis": "原作明确"
+    },
+    {
+      "wall": "rose",
+      "direction": "east",
+      "id": "karanes",
+      "display_name_zh": "卡拉内斯",
+      "name_basis": "原作明确",
+      "direction_basis": "推断"
+    },
+    {
+      "wall": "sina",
+      "direction": "south",
+      "id": "ehrmich",
+      "display_name_zh": "埃尔米哈",
+      "name_basis": "原作明确",
+      "direction_basis": "推断"
+    },
+    {
+      "wall": "sina",
+      "direction": "west",
+      "id": "yarckel",
+      "display_name_zh": "亚尔凯尔",
+      "name_basis": "待核",
+      "direction_basis": "推断"
+    },
+    {
+      "wall": "sina",
+      "direction": "north",
+      "id": "orvud",
+      "display_name_zh": "奥尔布德",
+      "name_basis": "原作明确",
+      "direction_basis": "原作明确"
+    },
+    {
+      "wall": "sina",
+      "direction": "east",
+      "id": "stohess",
+      "display_name_zh": "斯托黑斯",
+      "name_basis": "原作明确",
+      "direction_basis": "推断"
+    }
+  ],
+  "note": "墙半径 140/320/480 km 为用户确定的个人方案（参考资料原值 250/380/480）。各区内门在对应方位的主墙中线上，精确锚点均为推断。地名和方向见空间资料 §2、§8。"
+}

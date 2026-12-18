@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:budgets:1",
+  "title": "budgets",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "quality",
+    "realtime",
+    "offline"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimensions_m",
+        "asset_scale",
+        "non_uniform_instances",
+        "visible_uv",
+        "ue_uv_nonoverlap",
+        "texel_px_per_m",
+        "surface",
+        "geometry",
+        "lod0_faces_max",
+        "matching_neighbor_facades_max",
+        "unique_facade_ratio_min",
+        "prop_types_min",
+        "variants_per_prop"
+      ],
+      "properties": {
+        "dimensions_m": {
+          "const": {
+            "door": [
+              2,
+              2.3
+            ],
+            "ground_floor": [
+              3.2,
+              3.6
+            ],
+            "upper_floor": [
+              2.8,
+              3.2
+            ],
+            "sill": [
+              0.8,
+              0.9
+            ],
+            "rail": [
+              0.9,
+              1.1
+            ],
+            "riser": [
+              0.15,
+              0.18
+            ]
+          }
+        },
+        "asset_scale": {
+          "const": [
+            1,
+            1,
+            1
+          ]
+        },
+        "non_uniform_instances": {
+          "const": false
+        },
+        "visible_uv": {
+          "const": "UV0"
+        },
+        "ue_uv_nonoverlap": {
+          "const": "UV1"
+        },
+        "texel_px_per_m": {
+          "const": {
+            "near_min": 512,
+            "door_window_sign_min": 1024,
+            "mid": 256,
+            "far": [
+              64,
+              128
+            ]
+          }
+        },
+        "surface": {
+          "const": {
+            "image_channels": [
+              "BaseColor",
+              "Roughness",
+              "Normal"
+            ],
+            "weathering": true,
+            "constant_metal_max_m": 0.1
+          }
+        },
+        "geometry": {
+          "const": {
+            "hard_edge_bevel": "mesh_or_baked_normal",
+            "deterministic_sag_twist": [
+              "ridge",
+              "eave",
+              "timber"
+            ],
+            "perfect_long_lines": false,
+            "zero_area_faces_max": 0
+          }
+        },
+        "lod0_faces_max": {
+          "const": {
+            "hero_building": 150000,
+            "standard_building": 60000,
+            "prop": 5000
+          }
+        },
+        "matching_neighbor_facades_max": {
+          "const": 0
+        },
+        "unique_facade_ratio_min": {
+          "const": 0.9
+        },
+        "prop_types_min": {
+          "const": 60
+        },
+        "variants_per_prop": {
+          "const": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "realtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gpu",
+        "resolution_px",
+        "warmup_outside_sample",
+        "angles",
+        "statistic",
+        "solid_material_color_ms_max",
+        "eevee_preview_ms_max",
+        "solid_walk_fps_min",
+        "cell_pause_ms_max",
+        "open_s_max",
+        "peak_memory_gb_max",
+        "blend_mb_max"
+      ],
+      "properties": {
+        "gpu": {
+          "const": "GTX 1650 4 GB"
+        },
+        "resolution_px": {
+          "const": [
+            1280,
+            720
+          ]
+        },
+        "warmup_outside_sample": {
+          "const": true
+        },
+        "angles": {
+          "const": 13
+        },
+        "statistic": {
+          "const": "median"
+        },
+        "solid_material_color_ms_max": {
+          "const": 33
+        },
+        "eevee_preview_ms_max": {
+          "const": 66
+        },
+        "solid_walk_fps_min": {
+          "const": 25
+        },
+        "cell_pause_ms_max": {
+          "const": 100
+        },
+        "open_s_max": {
+          "const": 30
+        },
+        "peak_memory_gb_max": {
+          "const": 6
+        },
+        "blend_mb_max": {
+          "const": 300
+        }
+      }
+    },
+    "offline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "device",
+        "resolution_px",
+        "adaptive",
+        "samples_max",
+        "reference_seconds_max",
+        "cpu_fallback",
+        "diffuse_bounces",
+        "glossy_bounces",
+        "caustics",
+        "camera_cull",
+        "persistent_data"
+      ],
+      "properties": {
+        "engine": {
+          "const": "CYCLES"
+        },
+        "device": {
+          "const": "CUDA"
+        },
+        "resolution_px": {
+          "const": [
+            1920,
+            1080
+          ]
+        },
+        "adaptive": {
+          "const": true
+        },
+        "samples_max": {
+          "const": 512
+        },
+        "reference_seconds_max": {
+          "const": 900
+        },
+        "cpu_fallback": {
+          "const": "record_time_if_out_of_vram"
+        },
+        "diffuse_bounces": {
+          "const": [
+            3,
+            4
+          ]
+        },
+        "glossy_bounces": {
+          "const": 3
+        },
+        "caustics": {
+          "const": false
+        },
+        "camera_cull": {
+          "const": true
+        },
+        "persistent_data": {
+          "const": true
+        }
+      }
+    }
+  }
+}

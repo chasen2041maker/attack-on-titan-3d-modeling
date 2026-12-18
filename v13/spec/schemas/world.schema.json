@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:world:1",
+  "title": "world",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "units",
+    "scale_length",
+    "up",
+    "north",
+    "origin",
+    "distance_scale",
+    "wall_radius_real_km",
+    "wall_height_m",
+    "hero_vertex_radius_max_m",
+    "anchors",
+    "note"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "units": {
+      "const": "m"
+    },
+    "scale_length": {
+      "const": 1
+    },
+    "up": {
+      "const": "+Z"
+    },
+    "north": {
+      "const": "+Y"
+    },
+    "origin": {
+      "const": "mitras"
+    },
+    "distance_scale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "wall_radius_real_km": {
+      "const": {
+        "sina": 140,
+        "rose": 320,
+        "maria": 480
+      }
+    },
+    "wall_height_m": {
+      "const": 50
+    },
+    "hero_vertex_radius_max_m": {
+      "const": 2000
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wall",
+          "direction",
+          "id",
+          "display_name_zh",
+          "name_basis",
+          "direction_basis"
+        ],
+        "properties": {
+          "wall": {
+            "enum": [
+              "sina",
+              "rose",
+              "maria"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "display_name_zh": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name_basis": {
+            "enum": [
+              "原作明确",
+              "推断",
+              "未知",
+              "衍生",
+              "待核"
+            ]
+          },
+          "direction_basis": {
+            "enum": [
+              "原作明确",
+              "推断",
+              "未知",
+              "衍生",
+              "待核"
+            ]
+          }
+        }
+      },
+      "minItems": 12,
+      "maxItems": 12
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

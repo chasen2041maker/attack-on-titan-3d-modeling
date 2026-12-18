@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:streets:1",
+  "title": "streets",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "district",
+    "basis",
+    "roads"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "district": {
+      "const": "shiganshina"
+    },
+    "basis": {
+      "const": "推断"
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "grade",
+          "width_m",
+          "points_m"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "grade": {
+            "enum": [
+              "main",
+              "branch",
+              "alley"
+            ]
+          },
+          "width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "points_m": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "grade": {
+                "const": "main"
+              },
+              "width_m": {
+                "minimum": 8,
+                "maximum": 12
+              }
+            }
+          },
+          {
+            "properties": {
+              "grade": {
+                "const": "branch"
+              },
+              "width_m": {
+                "minimum": 4,
+                "maximum": 6
+              }
+            }
+          },
+          {
+            "properties": {
+              "grade": {
+                "const": "alley"
+              },
+              "width_m": {
+                "minimum": 1.5,
+                "maximum": 3
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 3
+    }
+  }
+}

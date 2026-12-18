@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aot:v13:sample_block:1",
+  "title": "sample_block",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "district",
+    "status",
+    "bounds_m",
+    "size_m",
+    "cell_size_m",
+    "basis",
+    "bridge",
+    "market",
+    "plots",
+    "wall_artillery",
+    "plan_projection"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "district": {
+      "const": "shiganshina"
+    },
+    "status": {
+      "const": "proposal"
+    },
+    "bounds_m": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "size_m": {
+      "const": [
+        200,
+        200
+      ]
+    },
+    "cell_size_m": {
+      "const": 50
+    },
+    "basis": {
+      "const": "推断"
+    },
+    "bridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "road_id",
+        "center_m",
+        "deck_z_m",
+        "count"
+      ],
+      "properties": {
+        "road_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "center_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "deck_z_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "const": 1
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "center_m",
+        "size_m",
+        "amenities"
+      ],
+      "properties": {
+        "center_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "size_m": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "amenities": {
+          "const": [
+            "well",
+            "stalls"
+          ]
+        }
+      }
+    },
+    "plots": {
+      "const": {
+        "frontage_m": [
+          5,
+          9
+        ],
+        "depth_m": [
+          12,
+          25
+        ],
+        "floors": [
+          2,
+          4
+        ],
+        "minimum_buildings": 60,
+        "target_buildings": [
+          70,
+          120
+        ],
+        "types": [
+          "shop_house",
+          "residence",
+          "workshop",
+          "warehouse"
+        ],
+        "public_building": "guild_hall",
+        "public_building_count": 1,
+        "boats": [
+          2,
+          3
+        ],
+        "continuous_frontage": true,
+        "shared_gables": true
+      }
+    },
+    "wall_artillery": {
+      "const": false
+    },
+    "plan_projection": {
+      "const": {
+        "eye_m": [
+          0,
+          -315,
+          940
+        ],
+        "target_m": [
+          0,
+          -6,
+          2
+        ],
+        "lens_mm": 42,
+        "sensor_width_mm": 36,
+        "resolution_px": [
+          3200,
+          1800
+        ],
+        "source_sha256": "26bd0e8d3711d387ec1a6ab651ae3723afc015a3d6a62dbda1f2e9f892e847b7"
+      }
+    }
+  }
+}
