@@ -180,3 +180,33 @@ def test_measurement_orchestration(folder, monkeypatch):
     walk_report.measure(Path(__file__), folder)
     assert calls == ["walk_load.py", "walk_load.py", "walk_bench.py"]
     assert walk_report.collect(folder)["realtime_status"] == "pass"
+
+
+def test_day_does_not_mix_white_model_or_missing_evening(folder):
+    day = folder / walk_report.DAY_MODEL
+    day.write_bytes(b"x" * 42)
+    with pytest.raises(ValueError, match="分目录"):
+        walk_report.collect(folder)
+    (folder / walk_report.MODEL).unlink()
+    for key in VIEWS:
+        name = "morning_" + key
+        (folder / (name + ".png")).write_bytes(b"fixture")
+        _dump(
+            folder,
+            name + ".json",
+            dict(
+                id=name,
+                device="CUDA",
+                samples=512,
+                resolution=[1920, 1080],
+                seconds=134,
+                threshold=0.018,
+                lens_mm=35,
+            ),
+        )
+    result = walk_report.write_report(folder)
+    assert result["milestone"] == "M3"
+    assert len(result["renders"]) == 14
+    for key in VIEWS:
+        assert result["renders"]["morning_" + key]["status"] == "pass"
+        assert result["renders"]["evening_" + key]["status"] == "not_measured"

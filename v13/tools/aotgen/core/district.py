@@ -74,6 +74,7 @@ def build(options):
         "第十二版" in out.parts
         or out.is_relative_to(ROOT.parent)
         or (out / "apothecary.blend").exists()
+        or (out / "shiganshina-m3.blend").exists()
     ):
         raise ValueError("M2 须使用独立输出目录")
     out.mkdir(parents=True, exist_ok=True)

@@ -1,10 +1,7 @@
 """白模阶段将单元作为静态资产。每栋楼和市政构件有独立部件与跨格标识。"""
 
 from collections import defaultdict
-
-
 import re
-
 
 import bpy
 import numpy as np
@@ -112,6 +109,11 @@ def _geo(name, model, offset, materials, size):
         values = np.array([ids[k] for k in model.keys], np.int32)
         mesh.polygons.foreach_set("material_index", values)
         uv_layers(mesh, model)
+        if getattr(model, "roof_uv", None):
+            layer = mesh.uv_layers.new(name="UV_Tile", do_init=False)
+            layer.data.foreach_set("uv", np.asarray(model.roof_uv, dtype="f").ravel())
+            mesh.uv_layers.active_index = 0
+            mesh.uv_layers[0].active_render = True
     return mesh
 
 
@@ -178,28 +180,41 @@ def _ground(block, pair, spec):
     return items
 
 
-def _sources(spec, seed, lots, lod):
+def _sources(spec, seed, lots, lod, textured=False):
+    make_house = house
+    choose = profile
+    if textured:
+        from aotgen.building.finished import house as make_house
+        from aotgen.building.finished import profile as choose
     for lot, neighbor in zip(lots, lots[1:] + [None]):
-        model, polys, top = house(lot, lod, neighbor)
+        model, polys, top = make_house(lot, lod, neighbor)
         if not lod:
             lot.update(
                 ridge_m=round(top, 4),
                 height_m=round(max(p[2] for p in model.verts), 4),
-                facade_signature=signature(profile(lot)),
-                design=profile(lot),
+                facade_signature=signature(choose(lot)),
+                design=choose(lot),
                 faces=len(model.faces),
             )
         yield lot["building_id"], model, polys
-    yield from block.features(spec, seed, lod)
-    yield from waterfront.features(spec, seed, lod)
+    for features in (
+        block.features(spec, seed, lod),
+        waterfront.features(spec, seed, lod, relief=textured),
+    ):
+        for name, model, polys in features:
+            if textured:
+                from aotgen.layout.finish import assign
+
+                assign(name, model)
+            yield name, model, polys
 
 
-def _level(assets, spec, lots, materials, seed, index, blockers):
+def _level(assets, spec, lots, materials, seed, index, blockers, textured=False):
     bounds = spec["sample_block"]
     lot_ids = {lot["building_id"]: lot for lot in lots}
     groups = {}
     lod = f"LOD{index}"
-    for key, m, colliders in _sources(spec, seed, lots, index):
+    for key, m, colliders in _sources(spec, seed, lots, index, textured):
         if not re.fullmatch("[a-zA-Z0-9_]+", key):
             raise ValueError(key)
         if not index:
@@ -209,10 +224,24 @@ def _level(assets, spec, lots, materials, seed, index, blockers):
             asset = "SM_" + cell
             if pair not in groups:
                 group = bpy.data.collections.new(asset + "_" + lod)
-                mark(group, asset, "lod_group", "白模分区", lod, cell)
+                mark(
+                    group,
+                    asset,
+                    "lod_group",
+                    "街区分区" if textured else "白模分区",
+                    lod,
+                    cell,
+                )
                 groups[pair] = group
                 assets[pair][index] = group
             name = f"SM_{cell}_{key}_{lod}"
+            if textured:
+                from aotgen.layout.finish import balance
+                from aotgen.materials.street import TILED
+
+                if not TILED.isdisjoint(part.keys):
+                    part.roof_uv = [point for ring in part.uv for point in ring]
+                balance(part, materials, spec["budgets"]["quality"]["texel_px_per_m"])
             obj = bpy.data.objects.new(
                 name,
                 _geo(
@@ -220,6 +249,16 @@ def _level(assets, spec, lots, materials, seed, index, blockers):
                 ),
             )
             mark(obj, asset, "mesh", "街区构件", lod, cell)
+            if key == "KW_Garrison":
+                from aotgen.layout.garrison import smooth_relief, unfold
+
+                unfold(obj.data, index, spec["budgets"]["quality"]["texel_px_per_m"])
+                smooth_relief(obj.data)
+                obj["display_name_zh"] = "驻屯兵团双玫瑰浮雕"
+            if textured and not index:
+                from aotgen.core.shelter import bake
+
+                bake(obj.data)
             obj["aot_part"] = key
             if key in lot_ids:
                 obj["building_id"] = key
@@ -228,7 +267,7 @@ def _level(assets, spec, lots, materials, seed, index, blockers):
     print("CELL_LOD", lod, len(groups), flush=True)
 
 
-def _store(folder, pair, groups, spec, polys):
+def _store(folder, pair, groups, spec, polys, textured=False, enhanced=True):
     block = spec["sample_block"]
     cell = label(pair)
     asset = "SM_" + cell
@@ -268,19 +307,22 @@ def _store(folder, pair, groups, spec, polys):
     )
     desc = record(
         asset,
-        "白模街区单元",
+        "内门街区单元" if textured else "白模街区单元",
         "static_mesh",
         "kits/building",
-        {s: s for s in slots},
+        {s: s for s in sorted(slots)},
         extra,
     )
+    if textured:
+        desc["blender_enhancement"] = enhanced
+        desc["evidence"][0]["reference"] = "v13/docs/reports/M3.md"
     _write(folder, root, desc)
     return dict(
         asset=asset, cell=cell, origin=origin(pair, block), collisions=len(roles)
     )
 
 
-def build_assets(base, spec, lots, seed):
+def build_assets(base, spec, lots, seed, textured=False, enhanced=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     folder = base / "kits/building"
     folder.mkdir(parents=True, exist_ok=True)
@@ -290,14 +332,19 @@ def build_assets(base, spec, lots, seed):
         + "".join(f"{catalog_id(c)}:{c}:{c.split('/')[-1]}\n" for c in catalogs),
         encoding="utf8",
     )
-    materials = finishes(base)
+    if textured:
+        from aotgen.materials.street import finishes as paint
+
+        materials = paint(base, enhanced=enhanced, spec=spec)
+    else:
+        materials = finishes(base)
     assets = defaultdict(dict)
     blockers = []
     for lod in range(3):
-        _level(assets, spec, lots, materials, seed, lod, blockers)
+        _level(assets, spec, lots, materials, seed, lod, blockers, textured)
     collisions = split_collision(blockers, spec["sample_block"])
     output = [
-        _store(folder, pair, assets[pair], spec, collisions[pair])
+        _store(folder, pair, assets[pair], spec, collisions[pair], textured, enhanced)
         for pair in sorted(assets)
     ]
     bpy.ops.wm.read_factory_settings(use_empty=True)

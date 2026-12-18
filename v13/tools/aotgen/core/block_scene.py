@@ -8,7 +8,7 @@ from aotgen.lighting import block as studio
 NAME = "shiganshina-m2.blend"
 
 
-def link(out, assets, spec, seed):
+def link(out, assets, spec, seed, preset=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     folder = out / "v13/assets/kits/building"
@@ -37,19 +37,27 @@ def link(out, assets, spec, seed):
             kind = "collider" if lod == "COLLISION" else "cell"
             mark(obj, asset, kind, "单元实例", lod, cell)
             group.objects.link(obj)
-    studio.setup(spec, seed)
+    if preset:
+        from aotgen.lighting import daylight
+
+        daylight.setup(spec, seed, out, preset)
+    else:
+        studio.setup(spec, seed)
     for obj in scene.objects:
         if obj.get("aot_kind") in ("cell", "collider"):
             obj.hide_set(obj["aot_lod"] != "LOD1")
     bpy.context.view_layer.update()
 
 
-def save(out):
+def save(out, name=NAME):
     bpy.context.preferences.filepaths.save_version = 0
+    for image in bpy.data.images:
+        if not image.library and image.source == "FILE" and image.filepath:
+            image.filepath = bpy.path.relpath(image.filepath, start=str(out))
     for lib in bpy.data.libraries:
         if not lib.parent:
             lib.filepath = bpy.path.relpath(lib.filepath, start=str(out))
     if bpy.ops.wm.save_as_mainfile(
-        filepath=str(out / NAME), compress=True, relative_remap=False
+        filepath=str(out / name), compress=True, relative_remap=False
     ) != {"FINISHED"}:
         raise RuntimeError("街区主场景保存失败")

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>内门街区 · 材质展示板 | 第十三版 M3</title>
+<style>
+:root {
+  --paper:#f6f3ea; --ink:#183f37; --mute:#4d675e; --rust:#9b442d; --line:#a4ac9b;
+  --song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;
+}
+* {box-sizing:border-box}
+body {margin:0; width:2560px; height:1620px; padding:46px 60px 36px; background:var(--paper); color:var(--ink); font:26px/1.25 "Microsoft YaHei","PingFang SC",sans-serif}
+header, .logo, .title, .pair, .source, footer, .index {display:flex; align-items:center}
+header, .title, .pair, .source, footer {justify-content:space-between}
+header {border-top:6px solid var(--ink); height:169px}
+.logo {gap:32px}
+h1,h2,p {margin:0}
+h1 {font:700 66px/1.2 var(--song); letter-spacing:.055em}
+.logo small {display:block; font-weight:700; color:var(--rust); letter-spacing:.21em; margin-bottom:5px}
+.index {gap:40px; font-size:26px}
+.index div {border-left:1px solid var(--line); padding-left:40px}
+.index b {font:36px/1.2 Georgia,serif; padding-left:22px}
+.index .am {color:var(--rust)}
+#pairs, #swatches {display:grid; grid-template-columns:repeat(3,800px); gap:28px 20px}
+section {border-top:2px solid var(--ink)}
+.title {height:70px}
+h2 {font:700 37px/1.2 var(--song); letter-spacing:.025em}
+h2 em {font:italic 35px Georgia,serif; color:var(--rust); margin-right:20px}
+.title span {font-size:24px; color:var(--mute)}
+.pair {gap:16px}
+.patch {position:relative; overflow:hidden; background:var(--ink)}
+.patch img {position:absolute; width:1920px; height:1080px}
+.clock {display:flex; justify-content:space-between; color:var(--mute); height:50px; padding-top:10px; font-size:23px; letter-spacing:.05em}
+.clock span:first-child {color:var(--rust)}
+.source {border-top:2px solid var(--ink); margin-top:30px; height:74px}
+.source h2 {font-size:35px}
+.source p,footer {font-size:24px; color:var(--mute)}
+#swatches {grid-template-columns:repeat(6,392px); gap:16px}
+#swatches figure {margin:0}
+#swatches figure:nth-child(n+3) {margin-left:4px; width:392px}
+#swatches figure:nth-child(n+5) {margin-left:8px}
+#swatches img {display:block; width:392px; height:110px; object-fit:cover}
+figcaption {margin-top:12px; display:flex; justify-content:space-between; align-items:center}
+figcaption span {font:23px/1.2 Consolas,monospace; color:var(--mute)}
+footer {border-top:1px solid var(--line); margin-top:32px; height:73px}
+footer b {font-size:23px; letter-spacing:.11em; color:var(--rust)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="143" height="106" viewBox="0 0 96 68" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+      <path d="M1 60H95M5 55V24L17 10l12 14v31M29 55V18L44 2l15 16v37M59 55V26l16-17 16 17v29M2 55H94M5 26H91M5 40H91M17 10v16M44 2v24M75 9v17M29 19h30M13 32H20M40 32H48M70 32H80M13 46H20M70 46H80M40 55v-7a4 4 0 0 1 8 0v7M9 65H87"/>
+    </svg>
+    <div><small>希干希纳　／　845 年　·　第十三版 M3</small><h1>内门街区 · 材质展示板</h1></div>
+  </div>
+  <div class="index">
+    <div class="am">左　晨间<b>08:30</b></div>
+    <div>右　傍晚<b>17:30</b></div>
+  </div>
+</header>
+<main id="pairs"></main>
+<div class="source"><h2>基础色贴图</h2><p>Poly Haven　／　CC0　　每张取中央横幅</p></div>
+<div id="swatches"></div>
+<footer><b>希干希纳　·　材质与光照</b><span id="dimensions"></span><span>Blender　／　Cycles　·　AgX</span></footer>
+<script>
+const data = @@DATA@@
+function add(parent, tag, text, style) {
+  const item = document.createElement(tag)
+  if (text) item.textContent = text
+  if (style) item.className = style
+  parent.append(item)
+  return item
+}
+const [width, height] = data.patches
+document.querySelector('#dimensions').textContent =
+  '晨昏同机位　·　每幅局部 ' + width + ' × ' + height + ' 像素　·　按原图 1∶1 取样'
+for (const shot of data.shots) {
+  const panel = add(document.querySelector('#pairs'), 'section')
+  const title = add(panel,'div','','title')
+  const label = add(title,'h2')
+  add(label,'em',shot.key)
+  label.append(shot.material)
+  add(title,'span',shot.title + '　' + shot.morning.lens_mm + ' mm')
+  const pair = add(panel,'div','','pair')
+  const labels = add(panel,'div','','clock')
+  for (const period of ['morning','evening']) {
+    const box = add(pair,'div','','patch')
+    box.style.width = width+'px'
+    box.style.height = height+'px'
+    const img = add(box,'img')
+    const name = period === 'morning' ? '08:30　晨间' : '17:30　傍晚'
+    img.src = shot[period].file
+    img.alt = shot.key + ' ' + name + ' ' + shot.material
+    img.style.left = -shot.x+'px'
+    img.style.top = -shot.y+'px'
+    add(labels,'span',name)
+  }
+}
+for (const [key,title] of data.swatches) {
+  const sample = add(document.querySelector('#swatches'),'figure')
+  const img = add(sample,'img')
+  img.src = 'textures/T_' + key + '_BaseColor.jpg'
+  img.alt = title
+  const label = add(sample,'figcaption',title)
+  add(label,'span',key)
+}
+</script>
+</body>
+</html>
