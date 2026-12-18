@@ -46,15 +46,23 @@ def _view(space, eye, forward, lens):
 
 
 def _select(context, name):
-    eye, forward = pose(DATA, name)
     camera = context.scene.objects[name]
+    if name == "Garrison":
+        eye = camera.location
+        forward = camera.matrix_world.to_3x3() @ Vector((0, 0, -1))
+    else:
+        eye, forward = pose(DATA, name)
     context.scene.camera = camera
+    if context.scene.get("aot_light") in ("morning", "evening"):
+        from .haze import frame
+
+        frame(context.scene, name)
     _view(context.space_data, eye, forward, camera.data.lens * 2)
     context.area.tag_redraw()
 
 
 class ChooseView(bpy.types.Operator):
-    """转到白模的预设机位，不移动镜头本身"""
+    """转到街区的预设机位，不移动镜头本身"""
 
     bl_idname = "view3d.m2_view"
     bl_label = "M2 机位"
@@ -227,6 +235,8 @@ def _header(self, context):
     row.operator(Walk.bl_idname, text="步行 F6")
     for name, label in zip(VIEWS, LABELS):
         row.operator(ChooseView.bl_idname, text=label).view_id = name
+    if context.scene.objects.get("Garrison") is not None:
+        row.operator(ChooseView.bl_idname, text="双玫瑰").view_id = "Garrison"
     for i, label in enumerate(("精", "中", "远")):
         row.operator(ChooseDetail.bl_idname, text=label).level = f"LOD{i}"
 

@@ -1,6 +1,14 @@
 # 希干希纳 · 第十三版
 
-**M2 内门白模街区，等待确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m2/shiganshina-v13-m2.zip) · [七张图和制作报告](docs/reports/M2.md) · [步行说明](tools/aotgen/walk/README.md)
+**M3 内门街区材质与光照，等待确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/shiganshina-v13-m3.zip) · [图集与实测](docs/reports/M3.md) · [材质来源](docs/materials_m3.md) · [双玫瑰特写](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/morning_Garrison.png)
+
+1. **先看正式图。** 完整解压，用浏览器打开 `M3/index.html`，可断网使用。按 1–6 选机位，7 看双玫瑰。选择滑动对照，在同一构图内比较晨光和夕照。点图放大，材质板可在原片尺寸下看木纹、窗内陈设、水位线和陶瓦。
+2. **进入街区。** 安装 Blender 4.5.17 LTS。在 Windows 下双击 `Start-Walk.cmd` 看清晨，或 `Start-Walk-Evening.cmd` 看傍晚。鼠标放在视口上按 F6，用 WASD 和鼠标移动，Esc 退出步行。行走中的 1–4 跳转到四个地面位置。停止后可在视口顶栏点“双玫瑰”。
+3. **看材质和光。** 默认中档实体模式只显示材质底色，两份工程看起来相同。Z 菜单的“材质预览”使用工作室光，玻璃显示为带亚麻视差的不透明窗面。停步后按 Z 选择“渲染”查看真实透光与场景灯光，F12 渲染当前选定的相机，包含高度雾和调色。走动不会移动相机。用 `shiganshina-m3.blend` 或 `shiganshina-m3-evening.blend` 可直接检查模型，需保留整包相对路径。
+
+本轮保留 M2 的 120 栋建筑和街道。生活道具、炊烟和 v12 同机位对比在 M4，待 M3 确认。
+
+**M2 内门白模街区已确认**　[下载白模](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m2/shiganshina-v13-m2.zip) · [七张图和制作报告](docs/reports/M2.md) · [步行说明](tools/aotgen/walk/README.md)
 
 本轮看 200 × 200 米的街区布局和比例。解压后打开 `index.html`，可切换六个机位、量测图和地块地图。输入楼号即可查看用途和尺寸。白模通过浅色材质区分木构、墙身和水面，正式贴图安排在 M3。
 
@@ -18,13 +26,29 @@
 - [美术圣经](docs/art_bible.md)记录参考来源、光照、风化和验收方式。[镜头清单](docs/golden.md)列出六个新镜头和五个旧机位。
 - [任务书](../docs/v13_codex_brief.md)列出了各阶段的交付范围。样板街区与单栋打样使用独立目录。
 
-## 重建内门街区
+## 重建 M3 晨昏街区
+
+在仓库根目录运行。将 `$bl` 设为 Blender 4.5.17 LTS 的程序路径。系统 Python 与 Chromium 的准备方法见下方单栋说明。默认按清单校验和下载素材，离线构建时将 [M3 贴图镜像](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m3/textures-v13.zip) 分别解压至两个新目录中，使每个目录包含 `textures/`，并在第一和第二条命令末尾加 `--offline`。请保留第十二版与此前里程碑目录。
+
+```powershell
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --milestone M3 --seed 845 --out ../m3-rebuild
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --milestone M3 --stage build --seed 845 --out ../m3-second
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/tools/aotgen/qa/verify_day.py -- ../m3-rebuild ../m3-second
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/tools/aotgen/qa/texels.py -- ../m3-rebuild ../m3-density.json
+Push-Location v13/tools
+python -B -m aotgen.qa.release_day ../../../m3-rebuild ../../../m3-downloads
+Pop-Location
+```
+
+第一条为完整流程，也可以在相同目录依次执行 `--stage build`、`--stage render`、`--stage report`。仅重新拍摄部分画面可加 `--stage render --preset evening --shots G1 Garrison`，其中 `--preset` 可选 `morning`、`evening`、`both`。查看页和打包都要有 14 张原片及其匹配的 JSON。完整流程需 CUDA 与可用的 Windows 图形桌面。加 `--export-layer` 可在独立目录重建关闭增强层的材质。打包命令只接受空目标目录，生成整包及独立贴图镜像。
+
+## 重建 M2 内门白模
 
 在仓库根目录运行。将 `$bl` 设为 Blender 4.5.17 LTS 的程序路径。系统 Python 需装好下文的 jsonschema 与 Playwright，并准备 Chromium。白模无需下载贴图。完整构建会用 CUDA 出图，随后在独立进程中测试加载和 GPU 绘制，需有可用的 Windows 图形桌面。仅检查几何和工程时可加 `--stage build`。
 
 ```powershell
-& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --seed 845 --out ../m2-rebuild
-& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --stage build --seed 845 --out ../m2-second
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --milestone M2 --seed 845 --out ../m2-rebuild
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --milestone M2 --stage build --seed 845 --out ../m2-second
 & $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/tools/aotgen/qa/verify_block.py -- ../m2-rebuild ../m2-second
 ```
 

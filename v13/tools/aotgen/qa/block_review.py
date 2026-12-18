@@ -56,7 +56,7 @@ def make_scale(folder):
             browser.close()
 
 
-def make_map(out):
+def make_map(out, milestone="M2"):
     lots = _read(out, "lots")
     spec = _read(out, "spec")
     view = {key: spec[key] for key in ("streets", "district", "sample_block")}
@@ -64,7 +64,15 @@ def make_map(out):
     data = json.dumps(
         dict(lots=lots, spec=view), ensure_ascii=False, allow_nan=False
     ).replace("<", r"\u003c")
-    _write(out, "map", _template("parcel_map").replace("@@DATA@@", data))
+    template = _template("parcel_map")
+    if milestone == "M3":
+        template = template.replace("第十三版 M2", "第十三版 M3").replace(
+            "·　M2", "·　M3"
+        )
+        template = template.replace("白模面数", "精模面数").replace(
+            "白模布局与尺度", "材质与光照"
+        )
+    _write(out, "map", template.replace("@@DATA@@", data))
     with (out / "lots.csv").open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(

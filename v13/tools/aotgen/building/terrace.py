@@ -149,8 +149,8 @@ def _tower(m, z, y):
     m.panel("fabric", [(0, z + 4.51), (1.52, z + 4.83), (0, z + 5.37)], y, y + 0.05)
 
 
-def _shell(lot, design, lod):
-    m = StudyMesh(lot["seed"], lod)
+def _shell(lot, design, lod, skin=None):
+    m = skin if skin is not None else StudyMesh(lot["seed"], lod)
     w = lot["frontage_m"] - 0.014
     depth = lot["body_depth_m"]
     n = design["bays"]
@@ -158,15 +158,21 @@ def _shell(lot, design, lod):
     for i, h in enumerate(design["levels"]):
         offset = design["extension"] if i < len(design["levels"]) - 1 else 0.0
         low = z if i else -0.16
-        m.box(
-            design["shade"] if i else "stone",
-            (0, (y - depth) / 2, (z + h + low) / 2),
-            (w, depth + y, z + h - low),
-        )
+        key = design["shade"] if i else "stone"
+        if skin is None:
+            m.box(
+                key,
+                (0, (y - depth) / 2, (z + h + low) / 2),
+                (w, depth + y, z + h - low),
+            )
+        else:
+            skin.front = True
         if not i:
             ground(m, lot, design)
         else:
             upper(m, lot, design, i, z, h, y)
+        if skin is not None:
+            skin.facade(key, w, depth, y, low, z + h)
         trim_floor(m, y, z, h, w, n, design["pattern"], offset)
         if lod < 2:
             _flank(m, lot, w, depth, y, z, h, n)
@@ -300,9 +306,9 @@ def _woodpile(m, lot, design, solids):
             )
 
 
-def house(lot, lod, neighbor=None):
-    design = profile(lot)
-    m, top = _shell(lot, design, lod)
+def house(lot, lod, neighbor=None, *, skin=None):
+    design = profile(lot) if skin is None else skin.design
+    m, top = _shell(lot, design, lod, skin)
     solids = _yard(m, lot)
     _partition(m, lot, design, neighbor)
     _woodpile(m, lot, design, solids)

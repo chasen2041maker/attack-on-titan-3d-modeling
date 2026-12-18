@@ -18,6 +18,7 @@ BUDGETS = QA.parents[2] / "spec/budgets.json"
 LOAD_LIMIT_S = 180
 DRAW_LIMIT_S = 420
 MODEL = "shiganshina-m2.blend"
+DAY_MODEL = "shiganshina-m3.blend"
 LOADS = ("background", "foreground")
 TITLES = dict(background="后台", foreground="前台")
 REFERENCE_MS = {"G1": 30.9, "G2": 19.7}
@@ -41,11 +42,18 @@ def _hidden():
     return dict(startupinfo=startup, creationflags=subprocess.CREATE_NO_WINDOW)
 
 
+def _model(out):
+    day = (out / DAY_MODEL).is_file()
+    if day and (out / MODEL).exists():
+        raise ValueError("两个街区版本须分目录测量")
+    return out / (DAY_MODEL if day else MODEL)
+
+
 def measure(blender, out):
     """三个独立新进程分别测后台、前台、GPU 路线。失败即停止，不混用旧测量。"""
-    model = (out / MODEL).resolve(strict=True)
+    model = _model(out).resolve(strict=True)
     if "第十二版" in model.parts or model.parent != out.resolve():
-        raise ValueError("仅可测量 M2 独立工程")
+        raise ValueError("仅可测量第十三版独立工程")
     args = [
         str(blender.resolve(strict=True)),
         "--factory-startup",
@@ -154,9 +162,14 @@ def _metrics(run, loads, budget):
     return metrics
 
 
-def _renders(out, budget):
+def _renders(out, budget, day=False):
     shots = {}
-    for name in (*VIEWS, "Measure"):
+    names = (
+        [p + "_" + k for p in ("morning", "evening") for k in (*VIEWS, "Garrison")]
+        if day
+        else [*VIEWS, "Measure"]
+    )
+    for name in names:
         file = out / (name + ".json")
         if not file.exists():
             shots[name] = {"status": "not_measured"}
@@ -183,17 +196,18 @@ def collect(out):
     budgets = _read(BUDGETS)
     loads = {key: _read(out / f"load_{key}.json") for key in LOADS}
     for key, load in loads.items():
-        if load["mode"] != key or load["blend_bytes"] != (out / MODEL).stat().st_size:
+        if load["mode"] != key or load["blend_bytes"] != _model(out).stat().st_size:
             raise ValueError(f"加载数据不属于当前工程 {key}")
         if load["object_count"] != manifest["object_count"]:
             raise ValueError(f"场景对象数与构建清单不符 {key}")
     metrics = _metrics(run, loads, budgets["realtime"])
-    renders = _renders(out, budgets["offline"])
+    day = _model(out).name == DAY_MODEL
+    renders = _renders(out, budgets["offline"], day)
     asset_size = sum(
         file.stat().st_size for file in (out / "v13/assets").rglob("*.blend")
     )
     return dict(
-        milestone="M2",
+        milestone="M3" if day else "M2",
         budgets=budgets,
         metrics=metrics,
         realtime_status=_status(
@@ -246,7 +260,7 @@ def _loading(r):
     lines.extend(
         [
             "",
-            f"测速视口显示 {visible}。离线渲染使用 LOD0。每层各单元仅放置一次，表内单元网格不含碰撞体与量测人形。",
+            f"测速视口显示 {visible}。离线渲染使用 LOD0。每层各单元仅放置一次，表内单元网格不含碰撞体或摄影辅助物。",
         ]
     )
     return lines
@@ -305,7 +319,7 @@ def _offline(report):
     lines = [
         "## 离线出图",
         "",
-        f"Cycles {budget['device']}，1920 × 1080，采样上限 {budget['samples_max']}，单张参考 ≤ {budget['reference_seconds_max']} s。Measure 单列为额外量测图。未测项目不计通过。",
+        f"Cycles {budget['device']}，1920 × 1080，采样上限 {budget['samples_max']}，单张参考 ≤ {budget['reference_seconds_max']} s。未测项目不计通过。",
         "",
         "| 镜头 | 焦距 mm | 设备 | 分辨率 | 采样上限 | 自适应阈值 | 秒 | 参考 |",
         "|---|---:|---|---|---:|---:|---:|---|",
@@ -326,7 +340,9 @@ def write_report(out):
     """生成可查原始样本的 JSON 和简明 Markdown，返回同一份结果。"""
     report = collect(out)
     lines = [
-        "# M2　希干希纳白模街区测速",
+        "# M3　希干希纳晨昏街区测速"
+        if report["milestone"] == "M3"
+        else "# M2　希干希纳白模街区测速",
         "",
         f"**浏览预算{MARK[report['realtime_status']]}**。离线出图单独核对。逐角、逐帧和每次跨格记录见 [bench.json](bench.json)。",
         "",
@@ -353,12 +369,12 @@ def main():
     parser.add_argument("--measure", action="store_true")
     args = parser.parse_args()
     out = args.out.resolve(strict=True)
-    if "第十二版" in out.parts or not (out / MODEL).is_file():
-        raise ValueError("目标必须是第十三版 M2 输出目录")
+    if "第十二版" in out.parts or not _model(out).is_file():
+        raise ValueError("目标必须是第十三版街区输出目录")
     if args.measure:
         measure(args.blender, out)
     report = write_report(out)
-    print("M2_BENCH", report["realtime_status"], flush=True)
+    print(report["milestone"] + "_BENCH", report["realtime_status"], flush=True)
 
 
 if __name__ == "__main__":

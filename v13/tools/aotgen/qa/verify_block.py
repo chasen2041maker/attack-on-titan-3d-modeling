@@ -21,7 +21,7 @@ def _paths(base):
     print("M2_LIBRARIES", len(bpy.data.libraries))
 
 
-def _walk(base):
+def _walk(base, milestone="M2"):
     sys.path.insert(0, str(base))
     try:
         from walk import route
@@ -37,7 +37,7 @@ def _walk(base):
             if any(abs(a - b) > 1e-6 for a, b in zip(eye, target)):
                 raise ValueError(f"路测未到达指定位置 {target}")
             count += 1
-        print("M2_STEPS", count)
+        print(milestone + "_STEPS", count)
         for lod in ("LOD2", "LOD0", "LOD1"):
             detail(bpy.context, lod)
             for obj in bpy.context.scene.objects:
@@ -45,7 +45,7 @@ def _walk(base):
                     obj["aot_lod"] == lod
                 ):
                     raise ValueError(f"浏览实例切换错误 {obj.name}")
-        print("M2_LEVELS_OK")
+        print(milestone + "_LEVELS_OK")
     finally:
         sys.path.pop(0)
 

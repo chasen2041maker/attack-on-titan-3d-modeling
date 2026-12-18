@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>希干希纳 · 内门街区　|　第十三版 M3 晨昏图集</title>
+<style>
+:root {
+  --paper:#f6f3ea; --ink:#173f37; --rust:#9a442c; --muted:#51675f; --line:#b4bcad;
+  --night:#0b1a17; --white:#fffef9; --gold:#f4b895; --sage:#d3dfd7; --dusk:#7f93a1;
+  --song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;
+  --mono:Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.54 "Microsoft YaHei","PingFang SC",sans-serif}
+main {width:min(93%,1810px); margin:clamp(15px,2.65vh,38px) auto; border-top:3px solid var(--ink)}
+a,button {font:inherit; color:inherit; text-decoration:none; cursor:pointer}
+button {padding:0; border:0; background:transparent}
+svg {display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.symbols {position:absolute}
+button svg,a svg {width:19px; height:19px; pointer-events:none}
+a:focus-visible,button:focus-visible {outline:3px solid var(--rust); outline-offset:3px}
+nav a:hover,.link:hover,.zoom:hover {color:var(--rust)}
+h1,h2,p,figure {margin:0}
+h1,h2 {font-family:var(--song); line-height:1.22}
+h1 {font-size:clamp(30px,2.65vw,47px); letter-spacing:.055em}
+header,nav,nav a,nav button,.stamp,.choices,.meta,.strip,.bar,.controls,.arrows,footer,.caption,.zoom,.status,.actions,.file {display:flex; align-items:center; gap:14px}
+header,.strip,.bar,footer,.caption,.status {justify-content:space-between}
+header {padding:14px 0 16px}
+.stamp {gap:19px}
+.stamp svg {width:clamp(60px,5.2vw,94px); stroke-width:2}
+.stamp small {display:block; color:var(--rust); font-size:12px; font-weight:700; letter-spacing:.18em; margin-bottom:5px}
+nav {gap:clamp(14px,2vw,32px); font-size:14px}
+nav a,nav button,.zoom,.file {gap:7px}
+.open {background:var(--ink); color:var(--white); padding:11px 18px}
+.open:hover,.open[aria-expanded=true] {background:var(--rust)}
+#guide {background:var(--white); padding:15px 22px; font-size:14px; margin-bottom:14px}
+#guide b {overflow-wrap:anywhere}
+#guide p+p {margin-top:5px}
+kbd {font:bold 1em var(--mono)}
+.strip {border-top:1px solid var(--line); padding:12px 0; font-size:14px}
+.choices {gap:0}
+.choices button {border:1px solid var(--line); padding:8px 16px; display:flex; align-items:center; justify-content:center; gap:8px; min-height:43px; transition:background-color .15s}
+.choices button+button {border-left:none}
+.choices button:hover {background:var(--white)}
+.choices [aria-pressed=true] {color:var(--white); background:var(--ink); border-color:var(--ink); font-weight:600}
+.choices [aria-pressed=true]:hover {background:var(--ink)}
+.choices time {font:15px/1 var(--mono)}
+.choices button[aria-pressed=true] time,.choices button[aria-pressed=true] svg {color:var(--gold)}
+.choices [data-mode=morning] svg {color:var(--rust)}
+.meta {gap:18px; color:var(--muted); font-size:13px}
+.meta span+span {padding-left:18px; border-left:1px solid var(--line)}
+.gallery {display:grid; grid-template-columns:minmax(0,1fr) clamp(276px,21.4vw,370px); gap:clamp(21px,2vw,36px); align-items:start}
+figure {min-width:0}
+.scene {position:relative; aspect-ratio:16/9; background:var(--night); overflow:hidden; isolation:isolate}
+.photo {display:block; position:absolute; inset:0; width:100%; height:100%; cursor:zoom-in}
+img {display:block; object-fit:contain}
+.photo img,.thumb img {width:100%; height:100%; aspect-ratio:16/9}
+.dual {position:absolute; inset:0; pointer-events:none}
+.later {clip-path:inset(0 0 0 var(--position,50%))}
+.slider {position:absolute; inset:0; pointer-events:none; z-index:3}
+.slider input {position:absolute; opacity:0; margin:0; top:0; left:-10px; width:calc(100% + 20px); height:100%; cursor:ew-resize; pointer-events:auto; touch-action:pan-y}
+.slider input::-webkit-slider-thumb {appearance:none; width:20px}
+.slider input::-moz-range-thumb {width:20px}
+.rail {position:absolute; left:var(--position,50%); width:2px; inset-block:0; background:var(--paper); box-shadow:0 0 6px #03191280; transform:translateX(-50%)}
+.knob {display:grid; place-items:center; position:absolute; width:42px; height:42px; top:50%; left:50%; border-radius:50%; background:var(--paper); color:var(--ink); transform:translate(-50%,-50%); box-shadow:0 1px 9px #032a2147}
+.knob svg {width:24px; height:24px}
+.slider input:focus-visible + .rail .knob {outline:3px solid var(--gold); outline-offset:4px}
+.label {position:absolute; top:14px; padding:6px 11px; font:14px/1.3 var(--mono); background:#13332edf; color:var(--white)}
+.early {left:14px}
+.late {right:14px}
+.caption {padding-top:16px; align-items:flex-start}
+h2 {display:flex; align-items:center; gap:14px; font-size:clamp(23px,1.75vw,30px); font-weight:700}
+#num,.shot em {font:italic 1em Georgia,serif; color:var(--rust)}
+.caption p {color:var(--muted); font-size:14px; line-height:1.5; margin-top:7px}
+.actions {margin-top:3px; gap:18px}
+.zoom {flex-shrink:0; font-size:14px; font-weight:600; min-height:34px}
+.zoom span,.file span {text-decoration:underline; text-underline-offset:5px}
+aside {min-width:0}
+.status {border-top:2px solid var(--ink); padding:9px 0; font-weight:600}
+.status span {font:14px var(--mono); color:var(--muted)}
+#list {display:grid}
+.shot {display:grid; align-items:center; grid-template-columns:34% 1fr; gap:16px; padding:clamp(7px,.6vw,12px) 0; text-align:left; border-top:1px solid var(--line)}
+.thumb {position:relative; overflow:hidden; aspect-ratio:16/9; --position:50%}
+.thumb .later {border-left:0}
+.thumb.split:after {content:""; display:block; position:absolute; inset-block:0; left:50%; width:1px; background:var(--paper)}
+.shot:hover strong,.shot[aria-current=true] strong {color:var(--rust)}
+.shot[aria-current=true] .thumb {outline:2px solid var(--rust); outline-offset:2px}
+.shot em {margin-right:8px; font-size:15px}
+.supplement em {font:600 .88em "Microsoft YaHei","PingFang SC",sans-serif}
+.shot strong {font-size:clamp(15px,1.12vw,18px); font-weight:600}
+.shot small {display:block; margin-top:6px; color:var(--muted); font:13px/1.25 var(--mono)}
+.arrows {border-top:1px solid var(--line); padding-top:12px; justify-content:space-between; font-size:13px; color:var(--muted)}
+.controls {gap:6px}
+.controls button {display:inline-grid; place-items:center; min-width:40px; height:36px; padding:0 8px; border:1px solid var(--line)}
+.arrows button {color:var(--ink)}
+.arrows button:hover {background:var(--ink); color:var(--white); border-color:var(--ink)}
+footer {font-size:13px; margin-top:17px; border-top:1px solid var(--line); padding-top:13px; color:var(--muted); flex-wrap:wrap; gap:7px}
+footer b {color:var(--rust)}
+.error {color:var(--rust); background:var(--white); padding:14px; font-weight:600}
+dialog {width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; border:none; margin:0; padding:0; background:var(--night); color:var(--white)}
+dialog[open] {display:flex; flex-direction:column}
+dialog::backdrop {background:var(--night)}
+body:has(dialog[open]) {overflow:hidden}
+.bar {padding:10px 20px; min-height:64px; background:var(--ink); flex-wrap:wrap; gap:8px 14px; font-size:14px}
+.bar .choices button {padding:7px 12px; min-height:38px}
+.bar .choices button:hover,.bar .choices [aria-pressed=true],.bar .controls button:hover,.bar .controls [aria-pressed=true] {color:var(--ink); background:var(--paper); border-color:var(--paper)}
+.bar .file {min-height:35px; margin-left:5px}
+.bar a:focus-visible,.bar button:focus-visible {outline-color:var(--gold)}
+#factor {font:15px/1.1 var(--mono); min-width:45px; text-align:center}
+#close {margin-left:5px; border:none}
+#close svg {width:23px; height:23px}
+#view {position:relative; overflow:hidden; flex:1; touch-action:none; user-select:none; cursor:grab}
+#view:active {cursor:grabbing}
+#view img {position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none}
+#overlay {position:absolute; inset:0; clip-path:inset(0 0 0 var(--position,50%)); pointer-events:none}
+#view .slider input {width:38px; left:var(--position,50%); transform:translateX(-50%); touch-action:none}
+#view .slider {touch-action:none}
+#view .label {font-size:14px}
+#view .knob {width:36px; height:36px}
+#detailHint {font-size:13px; padding:10px; color:var(--sage); text-align:center; background:var(--ink)}
+@media(max-width:1180px) {
+  .gallery {grid-template-columns:minmax(0,1fr) 244px; gap:18px}
+  .shot {gap:10px; padding:7px 0}
+  .shot em {margin-right:6px}
+  .shot small {font-size:12px}
+  .meta {gap:10px}
+  .meta span+span {padding-left:10px}
+  .controls button {min-width:36px}
+  .strip {font-size:13px}
+  .choices button {padding-inline:13px}
+}
+@media(max-width:980px) {
+  .gallery {grid-template-columns:1fr}
+  aside {border-top:0}
+  .status {display:none}
+  #list {grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+  .shot {display:block; padding:0; border:0}
+  .supplement {grid-column:1/-1; display:grid; grid-template-columns:calc((100% - 32px)/3) 1fr; gap:16px; border-top:1px solid var(--line); padding-top:16px}
+  .supplement .thumb {margin-bottom:0}
+  .thumb {display:block; width:100%; margin-bottom:8px}
+  .shot small {margin-top:3px}
+  .arrows {margin-top:15px}
+  .meta span:first-child {display:none}
+  .meta span:nth-child(2) {border:none; padding:0}
+  .choices button {gap:7px; padding-inline:12px}
+  .stamp {gap:12px}
+  .stamp svg {width:52px}
+  nav {font-size:13px; gap:13px}
+  .open {padding:10px}
+  .bar {gap:10px}
+  .bar b {flex:1}
+  .bar .controls {margin-left:auto}
+  .bar .choices {order:3; width:100%}
+  .bar .choices button {flex:1}
+}
+@media(max-width:760px) {
+  header {display:block; padding:13px 0}
+  nav {margin-top:14px; justify-content:space-between}
+  .stamp small {font-size:11px}
+  h1 {font-size:clamp(24px,6.5vw,32px)}
+  #view .label,.label {font-size:12px; padding:5px 7px; top:8px}
+  .early {left:8px}
+  .late {right:8px}
+  .knob {width:36px; height:36px}
+  main {width:92%}
+  .strip {flex-direction:column-reverse; gap:11px}
+  .strip .choices,.meta {width:100%}
+  .meta {justify-content:space-between; font-size:12px}
+  .meta span:first-child {display:block}
+  .meta span+span {border:none; padding:0}
+  .choices button {flex:1; padding:6px 2px; min-height:41px; gap:5px}
+  .choices time {font-size:13px}
+  .choices svg {width:16px; height:16px}
+  .caption {gap:6px; padding-top:12px; display:grid; grid-template-columns:1fr auto}
+  .caption .text {display:contents}
+  .caption p {grid-column:1/-1; grid-row:2; margin:0; font-size:13px}
+  .actions {margin:0}
+  .zoom {font-size:13px}
+  h2 {font-size:21px; gap:9px}
+  .arrows {font-size:12px}
+  .gallery {gap:16px}
+  .shot strong {font-size:14px}
+  .shot em {font-size:14px}
+  .shot small {margin-top:4px}
+  .bar {padding:8px 12px; gap:7px}
+  .bar b {font-size:14px}
+  .bar .file {font-size:12px}
+  .bar .controls {order:2; flex:1 0 100%; justify-content:center}
+  .bar .controls button {font-size:13px; min-width:36px; padding:0 8px}
+  .bar .choices button {padding:5px}
+  #close {margin-left:auto}
+  #detailHint {font-size:12px}
+  footer {font-size:12px}
+}
+@media(max-width:550px) {
+  #list {grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px}
+  .supplement {grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  .meta span:first-child,.strip .choices svg {display:none}
+}
+@media(max-width:365px) {
+  .open {padding-inline:6px}
+  .stamp svg {width:44px}
+  .stamp {gap:8px}
+  .stamp small {font-size:10px;letter-spacing:.035em}
+  h1 {font-size:21px;letter-spacing:.025em}
+  footer {font-size:11px}
+  nav {gap:6px}
+  nav svg {display:none}
+  .choices time {display:none}
+  .meta {font-size:11px}
+  .bar .controls {gap:3px}
+  .bar .controls button {padding-inline:5px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19L19 5M6 5H19V18"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M19 12H5M12 5L5 12L12 19"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M5 12H19M12 5L19 12L12 19"/></symbol>
+  <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13M10 7V13"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="dusk" viewBox="0 0 24 24"><path d="M3 16H21M6 20H18M7 16a5 5 0 0 1 10 0M12 5V7M3 9L5 11M21 9L19 11"/></symbol>
+  <symbol id="curtain" viewBox="0 0 24 24"><path d="M12 2V22M8 5H3V19H8M16 5H21V19H16M6 9L9 12L6 15M18 9L15 12L18 15"/></symbol>
+</svg>
+<main>
+<header>
+  <div class="stamp">
+    <svg viewBox="0 0 96 68" aria-hidden="true">
+      <path d="M1 60H95M5 55V24L17 10l12 14v31M29 55V18L44 2l15 16v37M59 55V26l16-17 16 17v29M2 55H94M5 26H91M5 40H91M17 10v16M44 2v24M75 9v17M29 19h30M13 32H20M40 32H48M70 32H80M13 46H20M70 46H80M40 55v-7a4 4 0 0 1 8 0v7M9 65H87"/>
+    </svg>
+    <div><small>845 年　／　第十三版 M3　·　材质与光照</small><h1>希干希纳 · 内门街区</h1></div>
+  </div>
+  <nav aria-label="工具">
+    <button id="materials" class="link"><span>材质展示板</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <a href="map.html">地块地图<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <button class="open" aria-controls="guide" aria-expanded="false">如何步行<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </nav>
+</header>
+<section id="guide" hidden>
+  <p>将工程包完整解压到本地，在 Windows 上双击本页旁边的 <b>Start-Walk.cmd</b>，用 Blender 4.5.17 LTS 打开街区。请保留同级的贴图和资产目录。</p>
+  <p>鼠标移入 3D 视口，按 <kbd>F6</kbd> 进入步行。用 <kbd>W A S D</kbd> 移动，鼠标转向，<kbd>Shift</kbd> 快走，数字键 <kbd>1–4</kbd> 依次跳到主街、石桥、背巷和集市。按 <kbd>Esc</kbd> 停在原处。</p>
+  <p>直接打开 <b>shiganshina-m3.blend</b> 可以检查模型。建议用中档实体视图步行。这里展示的是 Cycles 离线成图，实时视口的精度和光照会有差异。</p>
+</section>
+<div class="strip">
+  <div class="choices" role="group" aria-label="查看时段">
+    <button data-mode="morning" aria-pressed="true"><svg aria-hidden="true"><use href="#sun"/></svg>晨间 <time>08:30</time></button>
+    <button data-mode="evening" aria-pressed="false"><svg aria-hidden="true"><use href="#dusk"/></svg>傍晚 <time>17:30</time></button>
+    <button data-mode="compare" aria-pressed="false"><svg aria-hidden="true"><use href="#curtain"/></svg>滑动对照</button>
+  </div>
+  <div class="meta"><span>200 × 200 米</span><span id="lensText"></span><span id="timing"></span></div>
+</div>
+<section class="gallery" aria-label="晨昏图集">
+  <figure>
+    <div class="scene" id="scene">
+      <button class="photo" aria-label="放大查看">
+        <img id="hero" src="morning_G1.png" alt="晨间的主街">
+        <img id="later" class="dual later" src="evening_G1.png" alt="傍晚的主街" hidden>
+      </button>
+      <div class="slider" hidden>
+        <span class="label early">08:30</span><span class="label late">17:30</span>
+        <input type="range" aria-label="调节晨间图像比例" min="0" max="100" value="50" step="1">
+        <div class="rail"><span class="knob"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8L4 12L8 16M16 8L20 12L16 16"/></svg></span></div>
+      </div>
+    </div>
+    <p id="error" class="error" hidden>无法显示成图，请检查整个目录是否已经解压。</p>
+    <figcaption class="caption">
+      <div class="text" aria-live="polite"><h2><span id="num">G1</span><span id="name"></span></h2><p id="note"></p></div>
+      <div class="actions"><button class="zoom"><svg aria-hidden="true"><use href="#lens"/></svg><span>查看原图</span></button></div>
+    </figcaption>
+  </figure>
+  <aside>
+    <div class="status">机位索引 <span id="index"></span></div>
+    <div id="list"></div>
+    <div class="arrows">
+      <span>← → 切换机位　T 切换晨昏</span>
+      <div class="controls">
+        <button aria-label="上一张" data-step="-1"><svg aria-hidden="true"><use href="#left"/></svg></button>
+        <button aria-label="下一张" data-step="1"><svg aria-hidden="true"><use href="#right"/></svg></button>
+      </div>
+    </div>
+  </aside>
+</section>
+<footer><b id="sampling"></b><p>街巷和建筑布局为设计推断</p></footer>
+</main>
+<dialog aria-label="成图细节" id="modal">
+  <div class="bar">
+    <b id="fullTitle"></b>
+    <div class="choices" role="group" aria-label="查看时段">
+      <button data-mode="morning">晨间</button><button data-mode="evening">傍晚</button><button data-mode="compare">对照</button>
+    </div>
+    <a href="materials.png" class="file" target="_blank" rel="noopener" hidden><span>单独打开图板</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div class="controls">
+      <button data-zoom="fit">适应</button><button data-zoom="1">原大</button>
+      <button id="out" aria-label="缩小">−</button><span id="factor"></span><button id="in" aria-label="放大">+</button>
+      <button id="close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+    </div>
+  </div>
+  <div id="view">
+    <img id="full" draggable="false" alt="">
+    <div id="overlay" hidden><img id="second" draggable="false" alt=""></div>
+  </div>
+  <p id="fullError" class="error" hidden>无法显示原图，请检查解压目录。</p>
+  <p id="detailHint">滚轮或双指缩放　·　拖动画面　·　Esc 关闭</p>
+</dialog>
+<script>
+const {shots} = @@DATA@@
+const get = s => document.querySelector(s)
+const all = s => Array.from(document.querySelectorAll(s))
+const modal = get('#modal')
+const scene = get('#scene')
+const view = get('#view')
+const full = get('#full')
+const slider = get('#scene .slider')
+const second = get('#second')
+const clamp = (val, low, high) => Math.max(low, Math.min(high, val))
+const pointers = new Map()
+let current = 0
+let mode = 'morning'
+let solo = mode
+let position = 50
+let board = false
+let ratio = 1
+let adjust = false
+let needsCenter = false
+let originX = 0
+let originY = 0
+let selection = [.5, .5]
+const doubled = () => mode === 'compare'
+const mainTime = () => doubled() ? 'morning' : mode
+const timeLabel = period => period === 'morning' ? '晨间' : '傍晚'
+const duration = sec => sec.toFixed(1)
+const code = shot => shot.label || shot.key
+
+function append(parent, tag, text = '', cls = '') {
+  const node = document.createElement(tag)
+  if (text) node.textContent = text
+  if (cls) node.className = cls
+  parent.append(node)
+  return node
+}
+
+function load(img, src, alt) {
+  img.alt = alt
+  if (img.getAttribute('src') !== src) img.src = src
+}
+
+function buildList() {
+  shots.forEach((shot,index) => {
+    const btn = append(get('#list'),'button','','shot')
+    if (shot.label) btn.classList.add('supplement')
+    const pair = append(btn,'span','','thumb')
+    const label = append(btn,'span')
+    append(pair,'img')
+    append(pair,'img','','dual later')
+    append(label,'em',code(shot))
+    append(label,'strong',shot.title)
+    append(label,'small')
+    btn.onclick = () => choose(index)
+  })
+}
+
+function pairImages(base, overlay, shot) {
+  const p = mainTime()
+  load(base, shot[p].file, shot.title + ' · ' + timeLabel(p))
+  overlay.hidden = !doubled()
+  if (doubled()) load(overlay,shot.evening.file,shot.title + ' · 傍晚')
+}
+
+function thumbs() {
+  all('.shot').forEach((btn,index) => {
+    const shot = shots[index]
+    const p = shot[mainTime()]
+    const [a,b] = btn.querySelectorAll('img')
+    pairImages(a,b,shot)
+    a.alt = b.alt = ''
+    btn.setAttribute('aria-current',String(index === current))
+    btn.querySelector('.thumb').classList.toggle('split',doubled())
+    btn.querySelector('small').textContent = doubled()
+      ? '08:30 / 17:30'
+      : p.lens_mm + ' mm · ' + duration(p.seconds) + ' s'
+  })
+}
+
+function stats(shot) {
+  const p = shot[mainTime()]
+  get('#lensText').textContent = p.lens_mm + ' mm'
+  get('#timing').textContent = doubled()
+    ? '晨间 ' + duration(p.seconds) + ' 秒　傍晚 ' + duration(shot.evening.seconds) + ' 秒'
+    : '渲染 ' + duration(p.seconds) + ' 秒'
+  const settings = row => row.samples + '　·　阈值 ' + Number(row.threshold.toPrecision(3))
+  const dual = doubled() && settings(p) !== settings(shot.evening)
+  get('#sampling').textContent = 'Cycles　1920 × 1080　·　采样上限 ' +
+    (dual ? '晨间 ' + settings(p) + '　/　傍晚 ' + settings(shot.evening) : settings(p))
+}
+
+function choose(index) {
+  current = (index + shots.length) % shots.length
+  const shot = shots[current]
+  get('#error').hidden = true
+  pairImages(get('#hero'),get('#later'),shot)
+  slider.hidden = !doubled()
+  get('#num').textContent = code(shot)
+  get('#name').textContent = shot.title
+  get('#note').textContent = shot.note
+  get('#index').textContent = '0' + (current + 1) + ' / 0' + shots.length
+  all('[data-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+  })
+  thumbs()
+  stats(shot)
+  if (modal.open) renderFull()
+}
+
+function setMode(next) {
+  if (next !== 'compare') solo = next
+  if (next === 'compare' && !doubled() && (position < 4 || position > 96)) slide(50)
+  mode = next
+  choose(current)
+}
+
+function slide(value) {
+  position = clamp(Math.round(value),0,100)
+  for (const root of [scene, view]) {
+    root.style.setProperty('--position',position + '%')
+    const range = root.querySelector('input')
+    range.value = String(position)
+    range.setAttribute('aria-valuetext','晨间 ' + position + '%，傍晚 ' + (100 - position) + '%')
+  }
+}
+
+function connectComparison() {
+  const dragger = slider.cloneNode(true)
+  view.append(dragger)
+  slider.querySelector('input').oninput = e => slide(Number(e.target.value))
+  // 放大窗口只允许从手柄开始拖动，画面其余区域用于平移。
+  const grip = dragger.querySelector('input')
+  const move = e => {
+    const rect = view.getBoundingClientRect()
+    slide(100 * (e.clientX - rect.left) / rect.width)
+  }
+  grip.oninput = e => slide(Number(e.target.value))
+  grip.onpointerdown = e => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    grip.focus()
+    grip.setPointerCapture(e.pointerId)
+    move(e)
+  }
+  grip.onpointermove = e => {
+    if (grip.hasPointerCapture(e.pointerId)) move(e)
+  }
+  grip.onpointerup = e => {
+    if (grip.hasPointerCapture(e.pointerId)) grip.releasePointerCapture(e.pointerId)
+  }
+  slide(50)
+}
+
+function fit() {
+  return Math.min(view.clientWidth / full.naturalWidth,view.clientHeight / full.naturalHeight)
+}
+
+function draw() {
+  if (!modal.open || !full.naturalWidth) return
+  const x = view.clientWidth - ratio * full.naturalWidth
+  const y = view.clientHeight - ratio * full.naturalHeight
+  originX = x >= 0 ? x / 2 : clamp(originX,x,0)
+  originY = y >= 0 ? y / 2 : clamp(originY,y,0)
+  full.style.transform = second.style.transform =
+    'translate(' + originX + 'px,' + originY + 'px) scale(' + ratio + ')'
+  get('#factor').textContent = Math.round(ratio * 100) + '%'
+  all('[data-zoom]').forEach(button => {
+    const active = adjust ? button.dataset.zoom === 'fit' : Number(button.dataset.zoom) === ratio
+    button.setAttribute('aria-pressed',String(active))
+  })
+}
+
+function center() {
+  if (!modal.open || !full.naturalWidth) return
+  needsCenter = false
+  if (adjust) ratio = fit()
+  originX = view.clientWidth / 2 - selection[0] * full.naturalWidth * ratio
+  originY = view.clientHeight / 2 - selection[1] * full.naturalHeight * ratio
+  draw()
+}
+
+function zoom(value,x = view.clientWidth / 2,y = view.clientHeight / 2) {
+  if (!modal.open || !full.naturalWidth) return
+  adjust = value === 'fit'
+  const next = adjust ? fit() : clamp(Number(value),Math.min(fit(),1),Math.max(fit(),5))
+  originX = x - (x - originX) * next / ratio
+  originY = y - (y - originY) * next / ratio
+  ratio = next
+  draw()
+}
+
+function renderFull() {
+  pointers.clear()
+  const shot = shots[current]
+  const split = !board && doubled()
+  get('.bar .file').hidden = !board
+  get('.bar .choices').hidden = board
+  get('#fullError').hidden = true
+  get('#overlay').hidden = !split
+  get('#view .slider').hidden = !split
+  get('#detailHint').textContent = (split ? '拖动圆钮对照　·　' : '') + '滚轮或双指缩放　·　拖动画面　·　Esc 关闭'
+  get('#fullTitle').textContent = board ? '材质展示板' : code(shot) + '　' + shot.title
+  if (board) load(full,'materials.png','内门街区材质展示板')
+  else pairImages(full,second,shot)
+}
+
+function openPhoto(point,isBoard = false) {
+  adjust = isBoard
+  needsCenter = true
+  board = isBoard
+  selection = point
+  ratio = 1
+  modal.showModal()
+  renderFull()
+  if (full.complete) center()
+  get('#close').focus()
+}
+
+function local(e) {
+  const rect = view.getBoundingClientRect()
+  return [e.clientX - rect.left,e.clientY - rect.top]
+}
+
+function pinch() {
+  const [a,b] = Array.from(pointers.values())
+  return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]
+}
+
+function navigate() {
+  view.addEventListener('wheel', e => {
+    e.preventDefault()
+    zoom(ratio * (e.deltaY < 0 ? 1.16 : 1/1.16),...local(e))
+  }, {passive:false})
+  view.onpointerdown = e => {
+    if (e.button !== 0 || pointers.size >= 2) return
+    view.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId,local(e))
+  }
+  view.onpointermove = e => {
+    if (!pointers.has(e.pointerId)) return
+    const before = pointers.size === 2 ? pinch() : pointers.get(e.pointerId)
+    pointers.set(e.pointerId,local(e))
+    const after = pointers.size === 2 ? pinch() : pointers.get(e.pointerId)
+    if (pointers.size === 2) zoom(ratio * after[2] / before[2],before[0],before[1])
+    originX += after[0] - before[0]
+    originY += after[1] - before[1]
+    draw()
+  }
+  view.onlostpointercapture = e => pointers.delete(e.pointerId)
+  window.addEventListener('resize', () => adjust ? center() : draw())
+}
+
+function keys(e) {
+  if (e.altKey || e.metaKey || e.ctrlKey) return
+  const key = e.key.toLowerCase()
+  if (modal.open && ['+','=','-','0'].includes(key)) {
+    e.preventDefault()
+    zoom(key === '0' ? 'fit' : ratio * (key === '-' ? 0.8 : 1.25))
+    return
+  }
+  if (modal.open && board) return
+  if (key === 'arrowleft' || key === 'arrowright') {
+    if (e.target.type === 'range') return
+    e.preventDefault()
+    choose(current + (key === 'arrowleft' ? -1 : 1))
+  }
+  if (/^[1-9]$/.test(key) && Number(key) <= shots.length) choose(Number(key)-1)
+  if (key === 't') setMode(solo === 'morning' ? 'evening' : 'morning')
+  if (key === 'c') setMode(doubled() ? solo : 'compare')
+  if (key === 'f' && !modal.open) openPhoto([.5,.5])
+}
+
+get('.open').onclick = e => {
+  const guide = get('#guide')
+  guide.hidden = !guide.hidden
+  e.currentTarget.setAttribute('aria-expanded',String(!guide.hidden))
+}
+get('.photo').onclick = e => {
+  const rect = scene.getBoundingClientRect()
+  const point = [(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height]
+  openPhoto(e.detail ? point : [.5,.5])
+}
+get('.zoom').onclick = () => openPhoto([.5,.5])
+get('#materials').onclick = () => openPhoto([.5,.5],true)
+get('#close').onclick = () => modal.close()
+modal.onclose = () => { pointers.clear(); board = false }
+get('#in').onclick = () => zoom(ratio * 1.25)
+get('#out').onclick = () => zoom(ratio * .8)
+all('[data-mode]').forEach(btn => btn.onclick = () => setMode(btn.dataset.mode))
+all('[data-step]').forEach(btn => btn.onclick = () => choose(current + Number(btn.dataset.step)))
+all('[data-zoom]').forEach(btn => btn.onclick = () => zoom(btn.dataset.zoom))
+get('#hero').onerror = get('#later').onerror = () => { get('#error').hidden = false }
+full.onerror = second.onerror = () => { get('#fullError').hidden = false }
+full.onload = () => needsCenter || adjust ? center() : draw()
+window.addEventListener('keydown',keys)
+buildList()
+connectComparison()
+navigate()
+choose(0)
+</script>
+</body>
+</html>

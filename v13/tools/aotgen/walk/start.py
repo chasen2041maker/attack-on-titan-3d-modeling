@@ -12,7 +12,11 @@ def main():
         raise RuntimeError("步行需要 Blender 4.5.17 LTS 图形界面")
     model = Path(bpy.data.filepath).resolve(strict=True)
     root = Path(__file__).resolve().parents[1]
-    if not model.samefile(root / "shiganshina-m2.blend"):
+    name = {
+        "morning": "shiganshina-m3.blend",
+        "evening": "shiganshina-m3-evening.blend",
+    }.get(bpy.context.scene.get("aot_light"), "shiganshina-m2.blend")
+    if not model.samefile(root / name):
         raise RuntimeError("步行工具仅支持同一包内的 M2 主场景")
     sys.path.insert(0, str(root))
     try:

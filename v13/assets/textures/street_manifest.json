@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "textures": [
+    {
+      "id": "T_Cobble_BaseColor",
+      "file": "T_Cobble_BaseColor.jpg",
+      "surface": "Cobble",
+      "channel": "BaseColor",
+      "source_width_m": 1.5,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "sRGB",
+      "asset": "https://polyhaven.com/a/cobblestone_floor_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_diff_2k.jpg",
+      "bytes": 1911840,
+      "sha256": "c0e10581fa805b3fb316c26082e534e8aa6f8f5dd74c28a6b838659f37194d1a"
+    },
+    {
+      "id": "T_Cobble_ARM",
+      "file": "T_Cobble_ARM.jpg",
+      "surface": "Cobble",
+      "channel": "ARM",
+      "source_width_m": 1.5,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/cobblestone_floor_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_arm_2k.jpg",
+      "bytes": 714005,
+      "sha256": "a8e2aa807967f6c51f03e95c13eeed5e1c6b63cbf5b56a0372ac6fff756bd228"
+    },
+    {
+      "id": "T_Cobble_NormalGL",
+      "file": "T_Cobble_NormalGL.jpg",
+      "surface": "Cobble",
+      "channel": "NormalGL",
+      "source_width_m": 1.5,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "space": "Non-Color",
+      "asset": "https://polyhaven.com/a/cobblestone_floor_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_nor_gl_2k.jpg",
+      "bytes": 3169257,
+      "sha256": "2a40f79ce71d39834aace659313e691230744985ec677ee367d35d0bafb200bf"
+    }
+  ]
+}
