@@ -90,6 +90,49 @@ def _save(folder, name, values):
     )
 
 
+def _lane_segment(start, end, width, rng, mark, trail):
+    """沿路段依次投射车行痕迹、道路边缘和积水，维持固定的随机采样顺序。"""
+    angle = math.atan2(end[1] - start[1], end[0] - start[0])
+    c, s = math.cos(angle), math.sin(angle)
+    for k in range(int(math.dist(start, end) * 2)):
+        t = k * 0.5
+        x, y = start[0] + c * t, start[1] + s * t
+        if width >= 3.9:
+            for q in (-1, 1) if width >= 8 else (0,):
+                trail(
+                    x,
+                    y,
+                    angle,
+                    t,
+                    q * 1.81
+                    + 0.22 * math.sin(t * 0.21 + q)
+                    + rng.uniform(-0.027, 0.027),
+                    q,
+                )
+        off = rng.choice((-1, 1)) * (width * 0.5 - rng.uniform(0.07, 0.53))
+        mark(
+            x + s * off,
+            y - c * off,
+            rng.uniform(0.25, 1.9),
+            rng.uniform(0.08, 0.58),
+            angle,
+            0,
+            rng.uniform(52, 144),
+            0.52,
+        )
+        if rng.random() < 0.14:
+            mark(
+                x + s * off,
+                y - c * off,
+                rng.uniform(0.2, 1.2),
+                rng.uniform(0.11, 0.39),
+                angle,
+                1,
+                rng.uniform(175, 251),
+                0.49,
+            )
+
+
 def _street_mask(spec, rng):
     low, high = spec["sample_block"]["bounds_m"]
     scale = SIZE / (high[0] - low[0])
@@ -165,45 +208,7 @@ def _street_mask(spec, rng):
         width = road["width_m"]
         points = road["points_m"]
         for start, end in zip(points, points[1:]):
-            angle = math.atan2(end[1] - start[1], end[0] - start[0])
-            c, s = math.cos(angle), math.sin(angle)
-            for k in range(int(math.dist(start, end) * 2)):
-                t = k * 0.5
-                x, y = start[0] + c * t, start[1] + s * t
-                if width >= 3.9:
-                    for q in (-1, 1) if width >= 8 else (0,):
-                        trail(
-                            x,
-                            y,
-                            angle,
-                            t,
-                            q * 1.81
-                            + 0.22 * math.sin(t * 0.21 + q)
-                            + rng.uniform(-0.027, 0.027),
-                            q,
-                        )
-                off = rng.choice((-1, 1)) * (width * 0.5 - rng.uniform(0.07, 0.53))
-                mark(
-                    x + s * off,
-                    y - c * off,
-                    rng.uniform(0.25, 1.9),
-                    rng.uniform(0.08, 0.58),
-                    angle,
-                    0,
-                    rng.uniform(52, 144),
-                    0.52,
-                )
-                if rng.random() < 0.14:
-                    mark(
-                        x + s * off,
-                        y - c * off,
-                        rng.uniform(0.2, 1.2),
-                        rng.uniform(0.11, 0.39),
-                        angle,
-                        1,
-                        rng.uniform(175, 251),
-                        0.49,
-                    )
+            _lane_segment(start, end, width, rng, mark, trail)
     for a, b in [(-2.8, -9.15), (1.37, -4.76), (38.8, 55.3), (59, 97.4)]:
         mark(a, b, 1.34, 0.42, 1.36, 1, 252, 0.66)
     return data
