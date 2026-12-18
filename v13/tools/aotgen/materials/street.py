@@ -226,6 +226,20 @@ def _surface(g, f, color, roughness, normal):
     return node.outputs[0]
 
 
+def _window_preview(g, color, roughness, normal):
+    """预览只算最前面的一层。保留亚麻视差、法线和粗糙度，避免沿街逐窗透明叠绘。"""
+    tint = g.mix((1630, -970), "MULTIPLY", 1, color, _linear("40515c"), "窗内暗部")
+    gloss = g.math("ADD", (1630, -1220), roughness, 0.12, clamp=True)
+    pane = g.node("BsdfPrincipled", (2180, -930), "预览窗面")
+    g.feed(pane, "Base Color", tint)
+    g.feed(pane, "Roughness", gloss)
+    g.feed(pane, "Normal", normal)
+    g.feed(pane, "IOR", 1.46)
+    preview = g.node("OutputMaterial", (2830, -930), "EEVEE 预览")
+    preview.target = "EEVEE"
+    g.feed(preview, 0, pane.outputs[0])
+
+
 def _create(folder, index, key, f, enhanced, channel):
     import bpy
 
@@ -256,7 +270,11 @@ def _create(folder, index, key, f, enhanced, channel):
     for n in g.tree.nodes:
         if n not in before:
             n.location.x += 1210
-    g.feed(g.node("OutputMaterial", (2830, 690)), 0, shader)
+    output = g.node("OutputMaterial", (2830, 690))
+    g.feed(output, 0, shader)
+    if f.master == "M_Glass":
+        output.target = "CYCLES"
+        _window_preview(g, *material)
     return mat
 
 

@@ -22,8 +22,11 @@ def _inputs(socket):
     return seen
 
 
-def _surface(mat):
-    nodes = mat.node_tree.nodes
+def _linked_maps(mat, engine):
+    output = mat.node_tree.get_output_node(engine)
+    if output is None:
+        raise ValueError(f"{mat.name} 缺少 {engine} 着色输出")
+    nodes = _inputs(output.inputs["Surface"])
     bsdf = next(
         n
         for n in nodes
@@ -42,6 +45,13 @@ def _surface(mat):
         if not images:
             raise ValueError(f"{mat.name} 的 {port} 未连接图像")
         maps[port] = images
+    return maps
+
+
+def _surface(mat):
+    maps = _linked_maps(mat, "CYCLES")
+    if mat["master_slot"] == "M_Glass" and _linked_maps(mat, "EEVEE") != maps:
+        raise ValueError(f"{mat.name} 预览与离线玻璃的纹理不一致")
     return maps
 
 

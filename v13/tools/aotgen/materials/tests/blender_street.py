@@ -40,9 +40,18 @@ def _verify(mat, enhanced, root, sizes):
         ("Normal", "NormalGL"),
     ]:
         assert f"T_{name}_{suffix}" in _upstream(shader.inputs[socket])
-    output = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
+    output = mat.node_tree.get_output_node("CYCLES")
     active = _upstream(output.inputs["Surface"])
     assert ("T_WeatherMask" in active) == enhanced
+    if glass:
+        preview = mat.node_tree.get_output_node("EEVEE")
+        assert preview.target == "EEVEE" and output.target == "CYCLES"
+        assert output.inputs["Surface"].links[0].from_node.type == "MIX_SHADER"
+        pane = preview.inputs["Surface"].links[0].from_node
+        assert pane.type == "BSDF_PRINCIPLED"
+        assert pane.inputs["Alpha"].default_value == 1
+        assert pane.inputs["Transmission Weight"].default_value == 0
+        assert _upstream(preview.inputs["Surface"]) == active
     for n in nodes:
         if n.type != "TEX_IMAGE":
             continue
