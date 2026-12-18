@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "record_type": "example",
+  "version": 1,
+  "catalog": "kits/building",
+  "aot_asset_id": "KB_ContractExample",
+  "aot_kind": "building_module",
+  "aot_cell": "LIBRARY",
+  "aot_lod": "ROOT",
+  "display_name_zh": "协议示例，未制作实体资产",
+  "enabled_by_default": false,
+  "size_m": [2.5, 0.5, 3.25],
+  "mount": {
+    "width_m": 2.5,
+    "depth_m": 0.5,
+    "height_m": 3.25,
+    "bay_widths_m": [2.4],
+    "trim_m": [0.05, 0.05]
+  },
+  "sockets": {
+    "base":  { "position_m": [0, 0, 0],     "normal": "-Z" },
+    "top":   { "position_m": [0, 0, 3.25],  "normal": "+Z" },
+    "left":  { "position_m": [-1.25, 0, 0], "normal": "-X" },
+    "right": { "position_m": [1.25, 0, 0],  "normal": "+X" },
+    "front": { "position_m": [0, 0.25, 0],  "normal": "+Y" },
+    "rear":  { "position_m": [0, -0.25, 0], "normal": "-Y" }
+  },
+  "lods": {
+    "LOD0": { "texel_px_per_m": 512 },
+    "LOD1": { "texel_px_per_m": 256 },
+    "LOD2": { "texel_px_per_m": 128 }
+  },
+  "collision": ["blocker"],
+  "uv_sets": ["UV0", "UV1"],
+  "material_slots": { "M_Stone": "M_Stone" },
+  "blender_enhancement": true,
+  "ue_export": true,
+  "sources": [
+    {
+      "kind": "example",
+      "reference": "v13/docs/contracts.md",
+      "license": "EXAMPLE_ONLY"
+    }
+  ],
+  "evidence": [
+    {
+      "level": "推断",
+      "claim": "仅演示开间与安装边界的换算。所有数字均为协议测试数据，无对应的模型、贴图或实测结果。",
+      "reference": "docs/v13_codex_brief.md §6.2"
+    }
+  ]
+}
