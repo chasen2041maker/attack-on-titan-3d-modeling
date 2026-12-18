@@ -1,4 +1,4 @@
-"""第十三版构建入口。支持选址规格与 M1 单栋药剂铺。"""
+"""第十三版构建入口。支持选址规格、单栋药剂铺和 M2 街区。"""
 
 import argparse
 from pathlib import Path
@@ -18,15 +18,13 @@ def arguments(argv):
     parser.add_argument(
         "--stage",
         choices=["spec", "assets", "assemble", "build", "render", "report", "all"],
-        required=True,
+        default="all",
     )
     parser.add_argument(
         "--offline", action="store_true", help="只校验本地贴图和烘焙，不下载"
     )
     parser.add_argument("--cpu", action="store_true", help="显存不足时显式回退至 CPU")
-    parser.add_argument(
-        "--shots", nargs="+", choices=["detail", "facade", "roof", "scale"]
-    )
+    parser.add_argument("--shots", nargs="+")
     parser.add_argument("--seed", type=int, default=845)
     parser.add_argument("--spec", type=Path, default=ROOT / "spec")
     parser.add_argument("--out", type=Path, required=True)
@@ -34,13 +32,20 @@ def arguments(argv):
         "--plan", type=Path, help="附加生成 M0 叠加图，使用冻结的 plan.png"
     )
     opts = parser.parse_args(argv)
-    if (opts.target == "sample_block") != (opts.stage == "spec"):
-        parser.error("M1 仅限 facade，完整街区当前只开放 spec 阶段")
+    if opts.target == "facade" and opts.stage == "spec":
+        parser.error("spec 仅用于样板街区规格校验")
+    allowed = (
+        {"detail", "facade", "roof", "scale"}
+        if opts.target == "facade"
+        else {"G1", "G2", "G3", "G4", "G5", "G6", "Measure"}
+    )
+    if opts.shots and not set(opts.shots) <= allowed:
+        parser.error(f"机位应选自 {sorted(allowed)}")
     return opts
 
 
 def main():
-    """使用指定 Blender 进行单栋制作。规格检查可直接在 Python 下运行。"""
+    """使用指定 Blender 建模。规格检查可直接在 Python 下运行。"""
     if "bpy" in sys.modules:
         import bpy
 
@@ -53,6 +58,12 @@ def main():
             raise RuntimeError("请用指定的 Blender 4.5.17 在后台从出厂设置启动")
         argv = sys.argv[sys.argv.index("--") + 1 :]
         opts = arguments(argv)
+        if opts.target == "sample_block" and opts.stage != "spec":
+            sys.path.insert(0, str(ROOT / "tools"))
+            from aotgen.core.district import build as build_district
+
+            build_district(opts)
+            return
         if opts.target == "facade":
             sys.path.insert(0, str(ROOT / "tools"))
             from aotgen.core.produce import build
@@ -70,8 +81,8 @@ def main():
         )
         return
     options = arguments(sys.argv[1:])
-    if options.target != "sample_block":
-        raise RuntimeError("单栋生成需要 Blender 4.5.17 LTS")
+    if options.target != "sample_block" or options.stage != "spec":
+        raise RuntimeError("场景生成需要 Blender 4.5.17 LTS")
     sys.path.insert(0, str(ROOT / "tools"))
     from aotgen.core.plan import run
 

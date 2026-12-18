@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>希干希纳 · 地块索引 | 第十三版 M2</title>
+<style>
+:root {
+  --paper:#f6f3ea; --ink:#183f37; --muted:#50675e; --line:#b5b9aa; --white:#fffdf5;
+  --rust:#9f482e; --faint:#eee9de; --street:#d5cfc0; --rule:#938d7e; --text:#675f50;
+  --canal:#a3cace; --navy:#3d747c; --gold:#e9b550; --ring:#733b2c;
+  --song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;
+  --number:Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1344px;width:94%;margin:clamp(15px,3vh,40px) auto;border-top:3px solid var(--ink)}
+button,a,input{color:inherit;font:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button{padding:0;border:0;background:none}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--rust)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{font-family:var(--song);letter-spacing:.05em}
+h1{font-size:clamp(26px,2.4vw,38px);line-height:1.2}
+h2{font-size:26px;line-height:1.24}
+h3{font-size:17px}
+header,footer,.row,.tools,.type,.head,.lookup,.line,.chips{display:flex;align-items:center;gap:12px}
+header,footer,.row,.head,.line{justify-content:space-between}
+header{padding:17px 0;border-bottom:1px solid var(--line)}
+header .meta{font:12px var(--number);letter-spacing:.15em;color:var(--rust)}
+header .back{font-weight:bold;border-bottom:1px solid var(--ink);padding:8px 2px}
+.head{justify-content:flex-start;gap:20px}
+.compass{height:57px;width:47px}
+.frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(344px,35%);gap:clamp(19px,3.2vw,56px);margin-top:15px;align-items:start}
+.sheet{min-width:0}
+.row{margin-bottom:12px}
+.tools{gap:15px;font-size:13px}
+.tools button{display:flex;align-items:center;gap:6px}
+.tools button::before{content:'';width:8px;height:8px;border:1px solid currentColor}
+.tools button[aria-pressed=true]::before{background:currentColor;box-shadow:inset 0 0 0 1px var(--paper)}
+.chips{gap:0}
+.chips button,.lookup button{font-size:19px;border:1px solid var(--line);min-width:35px;height:34px;line-height:1}
+.chips button+button{border-left:0}
+.chips button:hover,.lookup button:hover{background:var(--ink);color:var(--white)}
+#reset{font:13px var(--number);width:58px}
+#canvas{display:block;width:100%;height:100%;touch-action:pan-y;background:var(--white)}
+.mapbox{position:relative;border:1px solid var(--line);aspect-ratio:1;overflow:hidden;margin:0 auto;max-height:min(82vh,860px);max-width:min(82vh,860px)}
+#canvas.magnified{cursor:grab;touch-action:none}
+#canvas.panning{cursor:grabbing}
+.mapbox .tag{position:absolute;inset:auto 3% 3% auto;background:var(--ink);color:var(--white);padding:5px 10px;font-size:12px;pointer-events:none}
+.caption{display:flex;justify-content:space-between;gap:12px;margin:10px 0;color:var(--muted);font-size:12px}
+#roadnames text,.marker text,.number,.grid{pointer-events:none}
+#roadnames text{fill:var(--text);font-size:2.8px;text-anchor:middle;letter-spacing:.4px}
+#roadnames .river{fill:var(--navy);font-weight:700;font-size:3.6px}
+.lot{cursor:pointer}
+.shop_house{--tone:#356b60}
+.residence{--tone:#9dac92}
+.warehouse{--tone:#bb8759}
+.workshop{--tone:#798fa3}
+.guild_hall{--tone:#a34731}
+.lot .building{fill:var(--tone);stroke:var(--white);stroke-width:.23}
+.lot .yard{fill:var(--tone);fill-opacity:.2;stroke:var(--tone);stroke-width:.14}
+.lot .roof{stroke:var(--ink);stroke-width:.159;opacity:.65}
+.lot .door{stroke:var(--white);stroke-width:.43}
+.lot .number{text-anchor:middle;fill:var(--white);paint-order:stroke;stroke:var(--ink);stroke-width:.42;font:bold 2.35px var(--number)}
+.lot.dim{opacity:.18}
+.lot.chosen,.lot:hover{opacity:1}
+.lot.chosen .building,.lot:hover .building{stroke:var(--ink);stroke-width:.49;fill:var(--gold)}
+.lot.chosen .yard,.lot:hover .yard{stroke:var(--ink);stroke-width:.36;fill:var(--gold);fill-opacity:.4}
+.lot.chosen .number,.lot:hover .number{fill:var(--ink);stroke:var(--gold)}
+#markers{pointer-events:none}
+.marker circle{fill:var(--white);stroke:var(--rust);stroke-width:.45}
+.marker text{fill:var(--rust);text-anchor:middle;font:bold 2.28px var(--number)}
+.marker path{fill:var(--rust)}
+#canvas.noCam #markers,#canvas.noNum .number,#canvas.noGrid #cells{display:none}
+aside{min-width:0}
+.line{margin-bottom:12px;gap:6px}
+.lookup{gap:6px}
+.lookup input{width:100px;border:1px solid var(--line);height:34px;background:var(--white);padding:5px 9px;font:14px var(--number)}
+.lookup button.find{background:var(--ink);padding:0 14px;color:var(--white);border-color:var(--ink);font-size:13px}
+.lookup button.find:hover{background:var(--rust)}
+#scope{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+article{padding:19px 0 16px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.type{gap:9px;margin-bottom:17px}
+#id{color:var(--rust);font:24px var(--number)}
+#address{font-size:13px;color:var(--muted);margin:-8px 0 15px}
+#swatch,.filter i{background:var(--tone);display:inline-block;width:13px;height:13px}
+.metric{display:grid;grid-template-columns:repeat(3,1fr);background:var(--faint);padding:13px 0}
+.metric div{padding:0 12px}
+.metric div+div{border-left:1px solid var(--line)}
+dt{font-size:12px;color:var(--muted)}
+dd{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.metric dd{font:clamp(19px,1.8vw,25px)/1.4 var(--number)}
+.metric em{font-size:13px;font-style:normal;margin-left:4px}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px}
+.detail div{display:flex;align-items:baseline;gap:8px}
+.signature{margin-top:13px}
+#signature{font:12px/1.5 var(--number);overflow-wrap:anywhere;user-select:all}
+.legend{padding-top:15px}
+.legend p{font-size:12px;color:var(--muted)}
+.legend .row{margin-bottom:6px}
+#legend{display:grid;grid-template-columns:repeat(2,1fr);column-gap:21px}
+.filter{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+.filter b{margin-left:auto;font:15px var(--number)}
+.filter[aria-pressed=true]{background:var(--faint);font-weight:bold}
+.help{font-size:12px;color:var(--muted);margin:14px 0}
+.help strong{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:13px 0;color:var(--muted);font-size:12px;flex-wrap:wrap}
+#problem{border-left:3px solid var(--rust);color:var(--rust);padding:12px;margin:10px 0;background:var(--white)}
+#problem button{margin-left:14px;text-decoration:underline}
+[hidden]{display:none!important}
+@media(min-width:1180px) and (max-height:900px){
+  main{max-width:max(1040px,130vh)}
+  .frame{grid-template-columns:minmax(0,1fr) minmax(370px,35%);gap:26px}
+  .mapbox{max-height:none;max-width:none}
+  header{padding:10px 0}
+  .compass{height:48px}
+}
+@media(max-width:930px){
+  main{width:min(94%,715px)}
+  .frame{grid-template-columns:1fr;gap:14px}
+  .mapbox{max-height:none;max-width:none}
+  .caption{margin-bottom:0}
+  .lookup input{width:116px}
+}
+@media(max-width:520px){
+  main{width:93%}
+  header{padding:12px 0}
+  .compass{height:42px;width:31px}
+  .head{gap:8px}
+  h1{font-size:21px;letter-spacing:.02em}
+  header .meta{font-size:10px;letter-spacing:.06em}
+  .back,.caption{font-size:11px}
+  .frame{margin-top:11px}
+  .tools{font-size:12px;gap:9px}
+  .tools button{gap:4px}
+  .chips button,.lookup button{min-width:30px;height:32px}
+  #reset{width:46px}
+  #scope{font-size:12px}
+  .lookup input{width:92px;height:32px}
+  #address{font-size:12px}
+  .metric div{padding:0 7px}
+  .detail{column-gap:9px}
+  .detail div{gap:5px}
+  .detail dd{font-size:13px}
+  .lookup button.find{padding:0 8px}
+  h2{font-size:23px}
+  .mapbox .tag{font-size:11px}
+}
+@media(max-width:360px){.compass,.caption span+span{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="head">
+    <svg class="compass" viewBox="0 0 48 60" aria-hidden="true">
+      <text x="24" y="10" font-size="11" fill="currentColor" text-anchor="middle">N</text>
+      <circle cx="24" cy="36" r="18" fill="none" stroke="currentColor"/>
+      <path d="M2 36H46M24 13V59" stroke="currentColor" stroke-width=".75"/>
+      <path d="M24 14L15 49 24 40Z" fill="currentColor"/>
+      <path d="M24 14L33 49 24 40Z" fill="none" stroke="currentColor"/>
+    </svg>
+    <div><div class="meta">SHIGANSHINA　/　845　·　M2</div><h1>希干希纳 · 地块索引</h1></div>
+  </div>
+  <a class="back" href="index.html">← 返回图集</a>
+</header>
+<p id="problem" role="alert" hidden>地块数据未能显示。请检查审阅包是否完整。<button onclick="location.reload()">重新加载</button></p>
+<div class="frame">
+  <section class="sheet" aria-label="样板街区平面图">
+    <div class="row">
+      <div class="tools">
+        <button id="cam" aria-pressed="true">机位</button>
+        <button id="grid" aria-pressed="true">分区</button>
+        <button id="num" aria-pressed="false">楼号</button>
+      </div>
+      <div class="chips">
+        <button id="minus" aria-label="缩小地图">−</button>
+        <button id="reset" title="复原地图">100%</button>
+        <button id="plus" aria-label="放大地图">＋</button>
+      </div>
+    </div>
+    <div class="mapbox">
+      <svg id="canvas" class="noNum" role="group" aria-label="上北下南，选择楼栋可查看详情" viewBox="0 0 200 200"></svg>
+      <span class="tag" id="tag"></span>
+    </div>
+    <div class="caption"><span>上北下南　·　分区格宽 <b id="unit"></b> 米</span><span>点选楼栋，放大后可拖动</span></div>
+  </section>
+  <aside aria-label="地块档案">
+    <div class="line">
+      <form class="lookup">
+        <input type="search" id="query" aria-label="输入楼号或地块编号" maxlength="5" placeholder="H002" autocomplete="off">
+        <button class="find" type="submit">查找</button>
+        <button type="button" id="prev" aria-label="上一栋">‹</button>
+        <button type="button" id="next" aria-label="下一栋">›</button>
+      </form>
+      <span id="scope"></span>
+    </div>
+    <article aria-live="polite" aria-atomic="true">
+      <div class="type"><span id="swatch"></span><h2 id="kind"></h2><span id="id"></span></div>
+      <p id="address"></p>
+      <dl class="metric">
+        <div><dt>楼层</dt><dd><span id="levels"></span><em>层</em></dd></div>
+        <div><dt>总高</dt><dd><span id="height"></span><em>m</em></dd></div>
+        <div><dt>屋脊高</dt><dd><span id="ridge"></span><em>m</em></dd></div>
+      </dl>
+      <dl class="detail">
+        <div><dt>临街宽度</dt><dd id="width"></dd></div>
+        <div><dt>地块进深</dt><dd id="depth"></dd></div>
+        <div><dt>主体进深</dt><dd id="body"></dd></div>
+        <div><dt>地块面积</dt><dd id="area"></dd></div>
+        <div><dt>立面朝向</dt><dd id="bearing"></dd></div>
+        <div><dt>白模面数</dt><dd id="faces"></dd></div>
+      </dl>
+      <dl class="signature"><dt>立面组合签名 · SHA-256</dt><dd id="signature"></dd></dl>
+    </article>
+    <section class="legend">
+      <div class="row"><h3>建筑类型</h3><p>点击筛选，再点还原</p></div>
+      <div id="legend"></div>
+      <p class="help"><strong>实色</strong>为首层占地，浅色为后院，白线标出临街一侧。<br>可输入楼号 H002 或地块号 P002，按回车定位。</p>
+    </section>
+  </aside>
+</div>
+<footer><span>第十三版　/　白模布局与尺度</span><span>街巷名称和建筑用途为设计推断。坐标单位为米。</span></footer>
+</main>
+<script type="application/json" id="dataset">@@DATA@@</script>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+function failure() {byId('problem').hidden = false}
+window.addEventListener('error',failure)
+window.addEventListener('unhandledrejection',failure)
+const {lots,spec} = JSON.parse(byId('dataset').textContent)
+const {market,bridge,cell_size_m:cell,bounds_m} = spec.sample_block
+const [[west,south],[east,north]] = bounds_m
+const span = east-west
+const {canal} = spec.district
+const map = byId('canvas')
+const types = {
+  shop_house:'店住楼', residence:'住宅', workshop:'作坊',
+  warehouse:'仓库', guild_hall:'行会会馆'
+}
+const streets = {
+  gate_road:'内门主街', bridge_road:'石桥街', market_road:'集市街', upper_road:'上街',
+  mill_road:'磨坊街', quay_lane:'码头街', east_bank:'东岸道',
+  back_lane:'后巷',tree_lane:'树荫巷',potters_lane:'陶工巷'
+}
+const gradeName = {main:'主街',branch:'支路',alley:'小巷'}
+const fill = key => 'var(--'+key+')'
+const x = n => n-west, y = n => north-n
+const point = ([a,b]) => [x(a),y(b)]
+const number = n => Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const clamp = (v,a,b) => Math.min(b,Math.max(v,a))
+const nodes = new Map()
+let selected = lots.find(lot=>lot.archetype==='guild_hall') || lots[0]
+let shown, filter = '', zoom = 1, center = [span/2,span/2], drag, moved = false
+function draw(parent,tag,attrs={},label=''){
+  const obj=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))obj.setAttribute(k,v)
+  if(label!=='')obj.textContent=label
+  parent.appendChild(obj)
+  return obj
+}
+function rect(g,a,b,w,h,color,attr={}){
+  return draw(g,'rect',{x:a,y:b,width:w,height:h,fill:fill(color),...attr})
+}
+function line(g,coords,key,width,attrs={}){
+  return draw(g,'path',{d:'M'+coords.join(' L'),stroke:fill(key),'stroke-width':width,fill:'none',...attrs})
+}
+function base(){
+  const g=draw(map,'g')
+  rect(g,0,0,span,span,'white')
+  const mid=x(canal.center_x_m), hw=canal.width_m/2
+  rect(g,mid-hw,0,hw*2,span,'canal')
+  const [a,b]=canal.quay_y_m
+  rect(g,mid-hw,y(b),4.1,b-a,'street',{stroke:fill('navy'),'stroke-width':.23})
+  for(let k=0;k<9;k++)draw(g,'circle',{cx:mid-hw+3.82,cy:y(a+.45+(b-a-.9)*k/8),r:.35,fill:fill('ink')})
+  for(const road of spec.streets.roads){
+    const points=road.points_m.map(point)
+    for(const [key,w] of [['rule',.44],['street',0]]){
+      line(g,points,key,road.width_m+w,{'stroke-linejoin':'round'})
+    }
+  }
+  const [u,v]=point(market.center_m), [w,h]=market.size_m
+  rect(g,u-w/2,v-h/2,w,h,'faint',{stroke:fill('rule'),'stroke-width':.27})
+  for(const r of [2.5,1.3])draw(g,'circle',{cx:u,cy:v,r,stroke:fill('rust'),'stroke-width':.46,fill:r>2?fill('white'):fill('navy')})
+  const [cx,cy]=point(bridge.center_m)
+  rect(g,cx-29,cy-3.1,58,6.2,'street')
+  for(const side of [-1,1]){
+    const dy=cy+side*2.97
+    line(g,[[cx-18,dy],[cx+16,dy]],'ink',.42)
+    for(const t of [-14.54,-6,6,14.54])rect(g,cx+t-.69,dy-.86,1.38,1.72,'ink')
+  }
+  const boats=[[mid-hw+6.68,y(a+8.99),13.89,3.96],[mid-hw+7.15,y(b-10.04),17.43,4.89],[mid+hw-2.44,y(b+7.30),12.79,3.78]]
+  for(const [u,v,len,beam] of boats){
+    const hull=draw(g,'g',{transform:'translate('+u+' '+v+') scale('+beam/4+' '+len/14+')'})
+    draw(hull,'path',{d:'M0 -7Q3 -4 1.5 6Q0 7 -1.5 6Q-3 -4 0 -7Z',stroke:fill('navy'),fill:fill('white'),'stroke-width':.4})
+    rect(hull,-1.26,-2,2.52,5.82,'rule')
+    line(hull,[[0,-4],[0,5]],'navy',.36)
+  }
+}
+function labels(){
+  const g=draw(map,'g',{id:'roadnames'})
+  for(const [text,a,b,rotation] of [['内门主街',0,57,-90],['运河',130,125,-90],
+    ['石桥',122,26.25,0],['东岸道',150.5,64,-90],['码头街',109,70,-90],
+    ['水井',64,95,0],['磨坊街',70,-10,-94],['上街',56,136,-5],['集市街',19,86.25,7]]){
+    const vertical=rotation < -45
+    draw(g,'text',{transform:'translate('+x(a)+' '+y(b)+') rotate('+(vertical?rotation+90:rotation)+')',
+      'writing-mode': vertical?'vertical-rl':'horizontal-tb',class:text==='运河'?'river':''},text)
+  }
+  const grid=draw(map,'g',{id:'cells',class:'grid'})
+  for(let d=cell;d<span;d+=cell){
+    for(const points of [[[d,0],[d,span]],[[0,d],[span,d]]]){
+      line(grid,points,'ink',.23,{'stroke-dasharray':'1.15 1.15',opacity:.62})
+    }
+  }
+}
+function cameras(){
+  const g=draw(map,'g',{id:'markers'})
+  for(const shot of spec.golden.golden){
+    const [u,v]=point(shot.position_m)
+    if(u<0||v<0||u>span||v>span)continue
+    const [a,b]=point(shot.target_m)
+    const theta=Math.atan2(a-u,v-b)*180/Math.PI
+    const m=draw(g,'g',{class:'marker',transform:'translate('+u+' '+v+')'})
+    draw(m,'path',{d:'M-1.44 -3L0 -5.24L1.44 -3Z',transform:'rotate('+theta+')'})
+    draw(m,'circle',{cx:0,cy:0,r:2.85})
+    draw(m,'text',{x:0,y:.79},shot.id)
+  }
+}
+function parcel(lot){
+  const [a,b]=point(lot.front_center_m), [nx,ny]=lot.street_normal_xy
+  const w=lot.frontage_m,d=lot.body_depth_m
+  const g=draw(map,'g',{class:'lot '+lot.archetype,transform:'matrix('+[ny,nx,-nx,ny,a,b].join(' ')+')'})
+  nodes.set(lot,g)
+  const label=lot.building_id+' · '+types[lot.archetype]+' · '+lot.floors+' 层'
+  draw(g,'title',{},label)
+  rect(g,-w/2,0,w,lot.depth_m,'ink',{class:'yard'})
+  rect(g,-w/2,0,w,d,'ink',{class:'building'})
+  const ridge=lot.design?.gable ? [[0,.32],[0,d-.32]] : [[-w/2+.28,d/2],[w/2-.28,d/2]]
+  line(g,ridge,'ink',.15,{class:'roof'})
+  line(g,[[-w*.23,.44],[w*.23,.44]],'white',.45,{class:'door'})
+  const angle=Math.atan2(nx,ny)*180/Math.PI
+  draw(g,'text',{class:'number',transform:'translate(0 '+(d/2)+') rotate('+(-angle)+')',y:.78},lot.building_id.slice(1))
+  g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!drag&&!filter)display(lot)})
+  g.addEventListener('pointerleave',()=>display(selected))
+  g.addEventListener('click',()=>{if(!moved)select(lot,false)})
+}
+function display(lot){
+  if(shown===lot)return
+  if(shown)nodes.get(shown).classList.remove('chosen')
+  shown=lot
+  nodes.get(lot).classList.add('chosen')
+  const [nx,ny]=lot.street_normal_xy
+  const bearing=Math.round(Math.atan2(nx,ny)*180/Math.PI+360)%360
+  const dir=['北','东北','东','东南','南','西南','西','西北'][Math.round(bearing/45)%8]
+  const meter=n=>number(n)+' m'
+  const details={
+    kind:types[lot.archetype],id:lot.building_id,
+    address:[lot.lot_id,lot.row_id,streets[lot.road_id],gradeName[lot.grade]].join('　/　'),
+    levels:lot.floors,height:number(lot.height_m),ridge:number(lot.ridge_m),
+    width:meter(lot.frontage_m),depth:meter(lot.depth_m),body:meter(lot.body_depth_m),
+    area:number(lot.frontage_m*lot.depth_m)+' m²',bearing:dir+' '+bearing+'°',
+    faces:lot.faces.toLocaleString('zh-CN'),signature:lot.facade_signature,
+    tag:[lot.building_id,types[lot.archetype],lot.floors+' 层'].join(' · ')
+  }
+  byId('swatch').className=lot.archetype
+  for(const [key,value] of Object.entries(details))byId(key).textContent=value
+}
+function select(lot,focus){
+  selected=lot
+  if(filter&&lot.archetype!==filter)syncFilter('')
+  display(lot)
+  byId('query').value=''
+  byId('query').placeholder=lot.building_id
+  if(focus&&zoom>1){
+    center=point(lot.front_center_m)
+    frame()
+  }
+}
+function syncFilter(key){
+  filter=key
+  for(const [lot,g] of nodes)g.classList.toggle('dim',!!key&&lot.archetype!==key)
+  for(const b of byId('legend').children)b.setAttribute('aria-pressed',String(b.dataset.key===key))
+}
+function legend(){
+  for(const [key,label] of Object.entries(types)){
+    const list=lots.filter(l=>l.archetype===key)
+    if(!list.length)continue
+    const button=document.createElement('button')
+    button.className='filter '+key
+    button.dataset.key=key
+    button.setAttribute('aria-pressed','false')
+    const count=document.createElement('b')
+    count.textContent=list.length
+    button.append(document.createElement('i'),label,count)
+    button.onclick=()=>{
+      const active=filter!==key
+      syncFilter(active?key:'')
+      if(active)select(list[0],true)
+    }
+    byId('legend').appendChild(button)
+  }
+}
+function frame(){
+  const radius=span/(2*zoom)
+  center=center.map(v=>clamp(v,radius,span-radius))
+  map.setAttribute('viewBox',[center[0]-radius,center[1]-radius,radius*2,radius*2].join(' '))
+  map.classList.toggle('magnified',zoom>1)
+  byId('reset').textContent=Math.round(zoom*100)+'%'
+}
+function scale(next,at){
+  const target=clamp(next,1,5)
+  if(at)center=center.map((v,i)=>v+at[i]*span*(1/zoom-1/target))
+  else if(zoom===1)center=point(selected.front_center_m)
+  zoom=target
+  frame()
+}
+function navigation(){
+  byId('plus').onclick=()=>scale(zoom*1.5)
+  byId('minus').onclick=()=>scale(zoom/1.5)
+  byId('reset').onclick=()=>scale(1)
+  map.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&zoom===1)return
+    e.preventDefault()
+    const r=map.getBoundingClientRect()
+    scale(zoom*(e.deltaY<0?1.15:1/1.15),[(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5])
+  },{passive:false})
+  map.onpointerdown=e=>{
+    moved=false
+    if(zoom>1)drag={x:e.clientX,y:e.clientY,start:[...center]}
+  }
+  map.onpointermove=e=>{
+    if(!drag)return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(Math.hypot(dx,dy)<4&&!moved)return
+    if(!moved)map.setPointerCapture(e.pointerId)
+    moved=true
+    const k=span/(zoom*map.getBoundingClientRect().width)
+    center=[drag.start[0]-dx*k,drag.start[1]-dy*k]
+    frame()
+  }
+  map.onpointerup=map.onpointercancel=map.onlostpointercapture=()=>{drag=undefined}
+  for(const id of ['cam','grid','num']){
+    const name='no'+id[0].toUpperCase()+id.slice(1)
+    byId(id).onclick=()=>byId(id).setAttribute('aria-pressed',String(!map.classList.toggle(name)))
+  }
+}
+function lookup(){
+  const query=byId('query')
+  query.oninput=()=>query.setCustomValidity('')
+  query.form.onsubmit=e=>{
+    e.preventDefault()
+    const id=query.value.trim().toUpperCase()
+    const key=/^[HP]?\d{1,3}$/.test(id)?id.replace(/^[HP]/,'').padStart(3,'0'):''
+    const item=lots.find(l=>id.startsWith('P')?l.lot_id==='P'+key:l.building_id==='H'+key)
+    if(!item){
+      query.setCustomValidity('没有找到这个编号。试试 H002。')
+      query.reportValidity()
+      return
+    }
+    select(item,true)
+  }
+  for(const [id,step] of [['prev',-1],['next',1]]){
+    byId(id).onclick=()=>{
+      const list=filter?lots.filter(l=>l.archetype===filter):lots
+      select(list[(list.indexOf(selected)+step+list.length)%list.length],true)
+    }
+  }
+}
+base()
+lots.forEach(parcel)
+labels()
+cameras()
+legend()
+navigation()
+lookup()
+select(selected,false)
+frame()
+byId('unit').textContent=cell
+byId('scope').textContent=lots.length+' 栋 · '+new Set(lots.map(l=>l.row_id)).size+' 排'
+</script>
+</body>
+</html>

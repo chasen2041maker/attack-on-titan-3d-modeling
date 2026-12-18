@@ -133,3 +133,9 @@ def report_facade(out, budgets, data, shots, include_renders):
         for k, r in results.items():
             page = page.replace("@@" + k + "@@", f"{r['seconds']:.1f}")
         (out / "index.html").write_text(page, encoding="utf8", newline="\n")
+
+
+if __name__ == "__main__":
+    from aotgen.qa.walk_report import main
+
+    main()

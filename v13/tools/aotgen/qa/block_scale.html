@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>量测 · 玛利亚主墙</title>
+<style>
+body{margin:0;background:#f6f3ea;font-family:"Microsoft Yahei",sans-serif}
+img,svg{position:absolute;inset:0;display:block}
+text{fill:#153d38;font-size:23px}
+.big{font:bold 48px Georgia}
+.name{font:700 30px "Microsoft YaHei"}
+.minor{font-size:19px;letter-spacing:.07em}
+.box{fill:#f6f3ea;fill-opacity:.94}
+.line{stroke:#173f38;stroke-width:2.2;fill:none}
+.rust{fill:#993c20}
+.rule{stroke:#993c20;stroke-width:2.5;fill:none}
+</style>
+<img src="Measure.png" width="1920" height="1080" alt="两个人体比例尺和 50 米主墙同框的实景白模">
+<svg width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect x="0" y="0" width="1920" height="78" fill="#163d37"/>
+<text x="54" y="50" style="fill:#f6f3ea;font-size:26px;font-weight:600">希干希纳　 /　 玛利亚墙尺度对照</text>
+<text x="1866" y="50" text-anchor="end" style="fill:#f6f3ea;font-size:22px;letter-spacing:.15em">845　·　M2　　　07 / 07</text>
+<path class="line" d="M189 105H320M189 974H320M252 105V974M243 114l18-18M243 983l18-18"/>
+<g id="ticks"></g>
+<rect x="325" y="140" width="369" height="134" class="box"/>
+<text x="352" y="188" class="name">玛利亚主墙</text>
+<text x="352" y="248" class="big">50.00 m</text>
+<path d="M1104 719H1216M1104 990H1216M1194 719V990M1185 728l18-18M1185 999l18-18" class="rule"/>
+<rect x="1232" y="731" width="349" height="131" class="box"/>
+<text x="1258" y="776" class="name rust">巨人比例尺</text>
+<text x="1258" y="831" class="big rust">15.00 m</text>
+<rect x="422" y="799" width="300" height="130" class="box"/>
+<text x="448" y="844" class="name">成人比例尺</text>
+<text x="448" y="900" class="big">1.70 m</text>
+<path d="M722 903H743L793 959H818M794 990H818M802 959V990M796 965l12-12M796 996l12-12" class="line"/>
+<rect x="0" y="1013" width="1920" height="67" fill="#f6f3ea"/>
+<text x="54" y="1056" class="minor">墙高约为 3.33 个 15 米巨人，或 29.41 个 1.70 米成人。两个人台均站在同一水平地面。</text>
+<text class="minor" x="1866" y="1056" text-anchor="end">透视镜头 31.5 mm　 /　 墙面距人台约 3.6 m</text>
+</svg>
+<script>
+const nodes=document.querySelector('#ticks')
+for(let i=0;i<=50;i++){
+  const y=974-869*i/50
+  const mark=document.createElementNS('http://www.w3.org/2000/svg','path')
+  mark.setAttribute('d','M252 '+y+' h'+(i%5?-10:-28))
+  mark.setAttribute('class','line')
+  nodes.append(mark)
+  if(i%5===0){
+    const t=document.createElementNS(mark.namespaceURI,'text')
+    t.textContent=i+' m'
+    t.setAttribute('x',165)
+    t.setAttribute('y',y+8)
+    t.setAttribute('text-anchor','end')
+    nodes.append(t)
+  }
+}
+</script>
+</html>
