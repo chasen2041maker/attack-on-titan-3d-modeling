@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>希干希纳 · 药剂铺立面量测</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f4f1e7}
+main{position:relative;margin:auto;width:min(100vw,1920px);aspect-ratio:16/9;overflow:hidden}
+svg,img{position:absolute;inset:0;width:100%;height:100%;display:block}
+text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:19px;fill:#264542;font-variant-numeric:tabular-nums}
+.title{font-size:49px;font-weight:bold;letter-spacing:2px}
+.section{font-size:26px;font-weight:bold}
+.measure,.bay{font-family:Arial,sans-serif;font-size:24px;font-weight:bold}
+.bay{font-size:19px;text-anchor:middle}
+.red{fill:#a74b34}
+.small,.minor{font-size:17px;fill:#536962}
+.kicker{font:700 17px Arial,sans-serif;letter-spacing:2px}
+.fine,.guide,.line,.axis,.vermilion{fill:none;stroke:#85928b;stroke-width:1.15}
+.guide{stroke:#65746e;stroke-dasharray:5 4}
+.line{stroke:#284843;stroke-width:1.6}
+.vermilion{stroke:#a74b34;stroke-width:1.7}
+.axis{stroke:#284843;stroke-width:2.4}
+</style></head>
+<body>
+<main aria-label="药剂铺街侧立面和入口净空、楼层高差及外挑尺寸">
+<svg viewBox="0 0 1920 1080" aria-hidden="true">
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse" x="960" y="$street">
+      <path d="M0 60V0H60" stroke="#cfd6ce" stroke-width="1" fill="none"/>
+    </pattern>
+  </defs>
+  <rect x="494" y="0" width="968" height="1080" fill="#fcfaf3"/>
+  <rect x="494" y="24" width="968" height="981" fill="url(#grid)"/>
+  <path class="fine" d="M494 0V1080M1462 0V1080" opacity=".55"/>
+</svg>
+<img src="data:image/png;base64,$image" width="1920" height="1080" alt="Blender 透明底药剂铺三层正立面">
+<svg viewBox="0 0 1920 1080" role="img" aria-labelledby="measure-title">
+  <title id="measure-title">成人身高 1.70 米。三开间各 2.40 米，两侧收边各 0.15 米。首层高 3.50 米，两层住宅各高 3 米。</title>
+  <defs>
+    <g id="adult" fill="#a74b34">
+      <path d="M-9 47L-9 39Q-20 29-18 16Q-17 3-4 1Q12 -3 17 11L17 20L22 27L18 29L18 32L16 34L17 37Q18 44 13 45L7 45L8 54L16 57L4 67L-19 55Z"/>
+      <path d="M-15 47L10 50L14 55L30 64Q35 66 37 77L40 106L43 115L45 141L47 158L50 167Q51 173 47 181L42 183L43 176L41 169L39 177L36 173L37 159L31 140L27 122L22 106L22 128L28 147L34 183L23 187L14 188L-12 191L-34 187L-29 153L-25 133L-28 112L-31 125L-35 154L-34 162L-32 168L-33 173L-36 174L-38 169L-38 178L-41 180L-46 174L-47 163L-45 155L-46 126L-43 112L-40 86Q-40 68-32 63L-17 55Z"/>
+      <path d="M-29 176L4 176L-2 213L-8 246L-10 256L-17 283L-23 311L-23 323L-13 331L-11 336L-13 340H-39L-40 333L-37 321L-35 308L-35 273L-32 252L-33 233L-34 209Z"/>
+      <path d="M0 179L29 175L29 205L26 238L28 253L27 269L26 292L29 318L35 325L47 331L49 337L47 340H14L11 335L11 319L6 296L1 264L3 252L-1 223Z"/>
+      <path d="M-26 128L24 129M-21 61L24 129M-40 269L-10 274M3 274L30 272" stroke="#f8eee1" opacity=".65" stroke-width="2.6" fill="none"/>
+      <path d="M9 132L33 126L35 147L30 155L14 156L10 153Z" stroke="#f8eee1" stroke-width="2"/>
+    </g>
+    <g id="tick"><path class="line" d="M-6 6L6 -6"/></g>
+  </defs>
+  <!-- 左栏显示门槛顶面到拱顶的竖向净空。 -->
+  <g transform="translate(50,0)">
+    <rect x="0" y="53" width="51" height="32" fill="#234541"/>
+    <text x="12" y="75" style="fill:#fcfaf3" class="kicker">M1</text>
+    <text x="67" y="75" class="kicker">845　/　SHIGANSHINA</text>
+    <text x="0" y="158" class="title">药剂铺立面</text>
+    <text x="1" y="200" font-size="21">希干希纳　·　三开间店住楼</text>
+    <path d="M0 236H392" class="axis"/>
+    <text x="0" y="284" class="section">正立面量测</text>
+    <text x="0" y="325" class="minor">图中尺寸以米计。中央图每格 1 米。</text>
+    <text x="0" y="362" class="minor">正射相机用于量测，单位长度投影恒定。</text>
+    <path d="M0 404H392" class="fine"/>
+    <text x="0" y="451" class="section">入口净空</text>
+    <text x="392" y="451" text-anchor="end" class="minor">局部放大</text>
+  </g>
+  <path d="M103 810.6V554.4A106 70 0 0 1 315 554.4V810.6Z" fill="#c7c5b8"/>
+  <path d="M118 810.6V554.4A91 56 0 0 1 300 554.4V810.6Z" fill="#fffdf6" stroke="#234541" stroke-width="2"/>
+  <path d="M104 810.6H314V833H104Z" fill="#b9b5a6" stroke="#234541"/>
+  <path d="M52 833H442" class="axis"/>
+  <use href="#adult" transform="translate(208 572.6) scale(.7)"/>
+  <path class="vermilion" d="M78 572.6H207M77 810.6H121M84 572.6V810.6M78 578.6L90 566.6M78 816.6L90 804.6"/>
+  <text x="71" y="692" class="measure red" text-anchor="middle" transform="rotate(-90 71 692)">1.70</text>
+  <path class="line" d="M209 498.4H350M315 810.6H350M342 498.4V810.6"/>
+  <use href="#tick" x="342" y="498.4"/><use href="#tick" x="342" y="810.6"/>
+  <text x="359" y="650" class="measure">2.23</text>
+  <text x="359" y="678" class="minor">至拱顶</text>
+  <path class="line" d="M118 843V870M300 843V870M118 861H300"/>
+  <use href="#tick" x="118" y="861"/><use href="#tick" x="300" y="861"/>
+  <text x="209" y="889" class="bay">1.30</text>
+  <text x="50" y="941" class="red">身高 1.70 米的成人站在门槛上，</text>
+  <text x="50" y="972" class="red">头顶距拱顶 0.53 米。</text>
+  <path d="M50 1006H442" class="fine"/>
+  <text x="50" y="1043" class="kicker">AOT　 /　 V13</text>
+  <text x="442" y="1043" text-anchor="end" class="minor">建筑尺度图　01</text>
+
+  <!-- 中央图与原始正射相机共用像素坐标。 -->
+  <path d="M530 $street H1424" class="axis"/>
+  <path d="M1287 $crest V$street M1416 $crest V$street" class="line"/>
+  <path d="M885 $crest H1418" class="guide"/>
+  $height_marks
+  <text x="1415" y="36" text-anchor="end" class="kicker">+ $crest_text m</text>
+  <path d="M544 $ridge H862 M935 $ridge H954" class="guide"/>
+  <text x="544" y="81" class="measure">$ridge_text m</text>
+  <text x="544" y="127" class="minor">屋脊最高点</text>
+  <text x="1399" y="550" class="section" text-anchor="middle" transform="rotate(-90 1399 550)">总高　$crest_text m</text>
+  <text x="1416" y="1036" text-anchor="end" class="minor">街面　±0.00</text>
+  <use href="#adult" transform="translate($person_x $person_y) scale(.3)"/>
+  <path class="vermilion" d="M570 $person_y H614M578 $person_y V$street M572 909.6l12 -12M572 1011.6l12 -12"/>
+  <text x="565" y="960" class="measure red" text-anchor="middle" transform="rotate(-90 565 960)">1.70</text>
+  <path class="line" d="M735 1036.6H1185M735 1061H911M1009 1061H1185"/>
+  $width_marks
+  <use href="#tick" x="735" y="1061"/><use href="#tick" x="1185" y="1061"/>
+  <text x="960" y="1068" text-anchor="middle" class="measure">7.50 m</text>
+  <text x="703" y="1037" class="minor" text-anchor="end">净开间</text>
+
+  <!-- 右栏示意采用同一水平方向和竖向缩放系数，不夸大挑出长度。 -->
+  <g transform="translate(1514,0)">
+    <text x="0" y="75" class="section">逐层外挑</text>
+    <text x="354" y="75" text-anchor="end" class="minor">侧面示意</text>
+    <path d="M0 103H354" class="axis"/>
+    <text x="0" y="146" class="minor">上层沿街面各向外伸出 0.50 米。</text>
+    <g transform="translate(0,192)">
+      <path d="M4 0H209V120H189V240H169V380H4Z" fill="#e2dfd0"/>
+      <path d="M4 0H209V120H189V240H169V380" fill="none" stroke="#294a46" stroke-width="4"/>
+      <path d="M4 120H189M4 240H169" class="line"/>
+      <path d="M5 380H354" class="axis"/>
+      <path d="M169 0V240M189 0V120" class="guide"/>
+      <text x="27" y="66">三层住宅</text>
+      <text x="27" y="187">二层住宅</text>
+      <text x="27" y="318">首层店铺</text>
+      <path d="M189 120H209M169 240H189" stroke="#a74b34" stroke-width="7"/>
+      <path d="M202 120l32 -34H334M182 240l32 -34H317" class="vermilion"/>
+      <text x="257" y="76" class="measure red">0.50</text>
+      <text x="236" y="196" class="measure red">0.50</text>
+      <text x="218" y="346" class="minor">街道方向</text>
+      <path d="M297 339H339l-8 -6M339 339l-8 6" class="line"/>
+    </g>
+    <text x="0" y="642" class="section">首层尺寸</text>
+    <path d="M0 664H354" class="axis"/>
+    <text x="0" y="709">临街总宽</text><text x="354" y="709" text-anchor="end" class="measure">7.50 m</text>
+    <text x="0" y="756">净开间</text><text x="354" y="756" text-anchor="end" class="measure">3 × 2.40 m</text>
+    <text x="0" y="803">两端收边</text><text x="354" y="803" text-anchor="end" class="measure">2 × 0.15 m</text>
+    <path d="M0 830H354" class="fine"/>
+    <text x="0" y="873">橱窗窗台</text><text x="354" y="873" text-anchor="end" class="measure">0.86 m</text>
+    <text x="0" y="920">门前踏步</text><text x="354" y="920" text-anchor="end" class="measure">0.16 m</text>
+    <text x="0" y="968" class="minor">窗台和踏步均从街面起算。</text>
+    <path d="M0 1006H354" class="fine"/>
+    <text x="0" y="1043" class="minor">正立面比例尺</text>
+    <g transform="translate(154,1033)">
+      <path d="M0 4V-7H60V4ZM120 4V-7H180V4Z" fill="#264542"/>
+      <rect x="0" y="-7" width="180" height="11" fill="none" stroke="#264542"/>
+      <text y="24" class="minor">0</text><text x="57" y="24" class="minor">1</text>
+      <text x="115" y="24" class="minor">2</text><text x="165" y="24" class="minor">3 m</text>
+    </g>
+  </g>
+</svg>
+</main></body></html>

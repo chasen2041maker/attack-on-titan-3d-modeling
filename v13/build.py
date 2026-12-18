@@ -1,4 +1,4 @@
-"""第十三版唯一构建入口。M0 仅开放规格校验和定位清单。"""
+"""第十三版构建入口。支持选址规格与 M1 单栋药剂铺。"""
 
 import argparse
 from pathlib import Path
@@ -14,19 +14,33 @@ CHECK_TIMEOUT_SECONDS = 120
 
 def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=["sample_block"], required=True)
-    parser.add_argument("--stage", choices=["spec"], required=True)
+    parser.add_argument("--target", choices=["sample_block", "facade"], required=True)
+    parser.add_argument(
+        "--stage",
+        choices=["spec", "assets", "assemble", "build", "render", "report", "all"],
+        required=True,
+    )
+    parser.add_argument(
+        "--offline", action="store_true", help="只校验本地贴图和烘焙，不下载"
+    )
+    parser.add_argument("--cpu", action="store_true", help="显存不足时显式回退至 CPU")
+    parser.add_argument(
+        "--shots", nargs="+", choices=["detail", "facade", "roof", "scale"]
+    )
     parser.add_argument("--seed", type=int, default=845)
     parser.add_argument("--spec", type=Path, default=ROOT / "spec")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--plan", type=Path, help="附加生成 M0 叠加图，使用冻结的 plan.png"
     )
-    return parser.parse_args(argv)
+    opts = parser.parse_args(argv)
+    if (opts.target == "sample_block") != (opts.stage == "spec"):
+        parser.error("M1 仅限 facade，完整街区当前只开放 spec 阶段")
+    return opts
 
 
 def main():
-    """只接受显式的规格阶段，校验失败时返回非零退出码。"""
+    """使用指定 Blender 进行单栋制作。规格检查可直接在 Python 下运行。"""
     if "bpy" in sys.modules:
         import bpy
 
@@ -38,7 +52,13 @@ def main():
         ):
             raise RuntimeError("请用指定的 Blender 4.5.17 在后台从出厂设置启动")
         argv = sys.argv[sys.argv.index("--") + 1 :]
-        arguments(argv)
+        opts = arguments(argv)
+        if opts.target == "facade":
+            sys.path.insert(0, str(ROOT / "tools"))
+            from aotgen.core.produce import build
+
+            build(opts)
+            return
         # JSON Schema 由本机 Python 校验，不改动 Blender 附带的解释器。
         python = shutil.which("python")
         if not python:
@@ -50,6 +70,8 @@ def main():
         )
         return
     options = arguments(sys.argv[1:])
+    if options.target != "sample_block":
+        raise RuntimeError("单栋生成需要 Blender 4.5.17 LTS")
     sys.path.insert(0, str(ROOT / "tools"))
     from aotgen.core.plan import run
 

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>希干希纳 · 药剂铺　|　第十三版 M1</title>
+<style>
+:root {
+  --paper:#f6f3ea; --ink:#183f37; --muted:#546961; --line:#b5b9aa;
+  --rust:#9f482e; --white:#fffef9; --night:#102823; --accent:#efb28e;
+  --song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
+main {width:min(93%,1750px); margin:clamp(18px,3vh,42px) auto; border-top:3px solid var(--ink)}
+header,nav,.line,.bar,.controls,footer,.stamp,.sub,.caption,.status {display:flex; align-items:center; gap:16px}
+header,.line,.bar,footer,.caption,.status {justify-content:space-between}
+header {padding:22px 0 20px}
+h1,h2,p,figure {margin:0}
+h1,h2 {font-family:var(--song); line-height:1.22}
+h1 {font-size:clamp(30px,2.65vw,47px); letter-spacing:.055em}
+.stamp svg {width:67px; color:var(--ink)}
+.stamp small {display:block; color:var(--rust); font:bold 12px/1.6 "Microsoft YaHei",sans-serif; letter-spacing:.18em; margin-bottom:6px}
+a,button {font:inherit; color:inherit; text-decoration:none; cursor:pointer}
+button {background:none; border:0; padding:0}
+button svg,a svg {width:1.22em; height:1.22em; flex-shrink:0}
+a:focus-visible,button:focus-visible {outline:3px solid var(--rust); outline-offset:3px}
+nav {gap:clamp(14px,2vw,32px); font-size:14px}
+nav a,.open,.zoom,.controls button {display:inline-flex; align-items:center; justify-content:center; gap:8px}
+nav a:hover,.zoom:hover {color:var(--rust)}
+.open {padding:11px 19px; background:var(--ink); color:var(--white)}
+.open:hover {background:var(--rust); color:var(--white)}
+#guide {background:var(--white); padding:16px 22px; margin-bottom:14px; font-size:14px}
+#guide b {overflow-wrap:anywhere}
+#guide p + p {margin-top:6px}
+.line {border-top:1px solid var(--line); padding:11px 0 14px; line-height:1.45; font-size:14px}
+.line p,.caption p,footer {color:var(--muted)}
+.gallery {display:grid; grid-template-columns:minmax(0,1fr) clamp(282px,22vw,380px); align-items:start; gap:clamp(20px,2vw,34px)}
+.photo {width:100%; display:block; aspect-ratio:16/9; background:var(--white); cursor:zoom-in}
+img {width:100%; display:block; object-fit:contain; aspect-ratio:16/9}
+.caption {padding:17px 0 5px}
+h2 {font-size:clamp(22px,1.6vw,29px); display:flex; align-items:center; gap:13px}
+.num {color:var(--rust); font:italic 1em Georgia}
+.caption p {font-size:14px; margin-top:6px}
+.zoom {font-size:14px; text-decoration:underline; text-underline-offset:6px; flex-shrink:0}
+aside {border-top:2px solid var(--ink); min-width:0}
+.status {padding:12px 0 10px; font-weight:bold}
+.status span {font-family:Consolas,monospace; font-weight:normal; color:var(--muted)}
+#list {display:grid}
+.shot {display:grid; align-items:center; grid-template-columns:49% 1fr; gap:15px; padding:clamp(11px,1.1vw,21px) 0; text-align:left; border-top:1px solid var(--line)}
+.shot:hover strong,.shot[aria-current=true] strong {color:var(--rust)}
+.shot[aria-current=true] img {outline:2px solid var(--rust); outline-offset:2px}
+.shot strong {display:block; font-size:clamp(15px,1.14vw,20px); letter-spacing:.035em; font-weight:600}
+.shot small {display:block; font-size:13px; color:var(--muted); margin-top:5px; font-variant-numeric:tabular-nums}
+.sub {justify-content:space-between; border-top:1px solid var(--line); padding-top:14px; font-size:13px; color:var(--muted)}
+.controls {gap:7px}
+.controls button {border:1px solid var(--line); width:40px; height:36px; color:var(--ink)}
+.controls button:hover {background:var(--ink); color:var(--white); border-color:var(--ink)}
+footer {border-top:1px solid var(--line); margin-top:16px; padding-top:14px; font-size:13px; flex-wrap:wrap; gap:8px}
+footer span {color:var(--rust); font-weight:600; letter-spacing:.04em}
+.error {padding:18px; color:var(--rust); font-weight:600}
+[hidden] {display:none!important}
+dialog {width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; border:none; margin:0; padding:0; color:var(--white); background:var(--night)}
+dialog[open] {display:flex; flex-direction:column}
+dialog::backdrop {background:var(--night)}
+body:has(dialog[open]) {overflow:hidden}
+.bar {flex:none; min-height:66px; padding:10px 22px; font-size:14px; gap:12px}
+.bar b {font-size:16px}
+.bar button {padding:7px 12px; min-height:40px; color:var(--white); font-variant-numeric:tabular-nums}
+.bar button:hover,.bar button[aria-pressed=true] {color:var(--night); background:var(--paper)}
+.bar button:focus-visible {outline-color:var(--accent)}
+.bar .controls button {width:42px; color:var(--white)}
+.bar .controls button[data-zoom] {width:auto; min-width:50px; white-space:nowrap}
+.bar .controls button:hover {color:var(--night); background:var(--paper)}
+#close {font-size:20px; line-height:1}
+#view {position:relative; overflow:hidden; flex:1; touch-action:none; user-select:none; cursor:grab; background:#0b1916}
+#view:active {cursor:grabbing}
+#full {position:absolute; inset:0 auto auto 0; width:auto; height:auto; max-width:none; max-height:none; pointer-events:none; transform-origin:0 0}
+#view .error {color:var(--accent)}
+#hint {color:#c2cfc7; font-size:13px; text-align:center}
+#factor {font:15px Consolas,monospace; margin-left:auto}
+@media (min-width:1051px) and (max-height:850px) {
+  main {margin-block:15px}
+  header {padding:12px 0}
+  .stamp svg {width:57px}
+  .line {padding:8px 0 12px}
+  .caption {padding-top:12px}
+}
+@media (max-width:1050px) {
+  .gallery {grid-template-columns:1fr}
+  aside {border-top:0}
+  .status {display:none}
+  #list {grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px}
+  .shot {display:block; padding:0; border:0}
+  .shot strong {margin-top:9px; font-size:15px}
+  .shot small {margin-top:1px}
+  .sub {padding-top:10px; margin-top:15px}
+  header {padding:18px 0}
+  .stamp svg {width:50px}
+  nav {font-size:13px}
+  .line {font-size:13px; gap:8px; flex-wrap:wrap}
+  .open {padding:10px 13px}
+}
+@media (max-width:730px) {
+  main {width:92%}
+  header {display:block}
+  .stamp {gap:10px}
+  .stamp small {font-size:11px}
+  h1 {font-size:clamp(24px,6.3vw,32px)}
+  nav {margin-top:15px; justify-content:space-between; gap:5px}
+  nav a {gap:5px}
+  nav a:not(.open) svg {display:none}
+  .line {font-size:12px; gap:4px}
+  .line p {display:flex; flex-wrap:wrap; column-gap:10px}
+  .line p span {white-space:nowrap}
+  .gallery {gap:15px}
+  .caption {align-items:flex-start; position:relative; padding-top:13px}
+  h2 {font-size:21px}
+  .zoom {position:absolute; right:0; top:14px; font-size:12px}
+  .caption p {font-size:13px; margin-top:9px}
+  #list {grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .shot strong {font-size:14px; display:inline-block; margin-top:7px}
+  .shot small {font-size:11px; display:inline-block; margin-left:8px}
+  .sub {font-size:12px}
+  .bar {font-size:12px; padding:8px 10px; gap:4px; min-height:54px}
+  .bar b {font-size:14px}
+  .bar button {padding:6px}
+  #hint {display:none}
+  #factor {margin:0}
+  .bar:first-child .controls {gap:1px}
+  .bar .controls button[data-zoom] {min-width:42px}
+  #close {min-width:32px}
+}
+@media (max-width:360px) {
+  .bar b {font-size:12px}
+  .bar .controls button[data-zoom] {min-width:36px; padding:4px}
+  .shot small {display:block; margin-left:0}
+  .open {padding:9px 6px}
+  .open svg {display:none}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="lens" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8M10 6v8"/></g></symbol>
+</svg>
+<main>
+<header>
+  <div class="stamp">
+    <svg aria-hidden="true" viewBox="0 0 72 78" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 71h64M10 71V49h52v22M7 47V30h58v17zM4 30 36 4l32 26M13 30 36 10l23 20M36 11v19M18 30l17-11 19 11M7 30l14 17V30L7 47m58-17L51 47V30l14 17M27 47V34h18v13M36 34v13M14 67V54h10v13zM48 67V54h10v13zM29 71V60a7 7 0 0 1 14 0v11"/>
+      <path d="M30 70V60a6 6 0 0 1 12 0v10Z" stroke="none" fill="var(--rust)"/>
+    </svg>
+    <div><small>845 年　／　第十三版　 M1</small><h1>希干希纳 · 药剂铺</h1></div>
+  </div>
+  <nav aria-label="随附文件">
+    <a href="M1.md">发布报告 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="bench.md">性能记录 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <button class="open" aria-controls="guide" aria-expanded="false">如何打开工程 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </nav>
+</header>
+<section id="guide" hidden>
+  <p>解压完整包，用 Blender 4.5.17 LTS 打开本页同一文件夹内的 <b>apothecary.blend</b>。请把 <b>v13</b> 和 <b>textures</b> 两个文件夹留在旁边，换电脑时一起复制。</p>
+  <p>初始为实体视图。鼠标放到模型上，按住中键旋转，滚轮缩放，Shift 加中键平移，小键盘 0 返回相机。按 F12 渲染当前相机，可看到贴图和晨光。</p>
+</section>
+<div class="line"><strong>单栋样板　／　三开间 · 三层店住楼</strong><p><span>晨间 08:30</span>　<span>太阳高度 20°</span>　<span>CUDA</span>　<span>自适应采样上限 512</span>　<span>1080p</span></p></div>
+<section class="gallery" aria-label="样板图集">
+  <figure>
+    <button class="photo" aria-label="按原始大小查看当前图片"><img id="hero" src="facade.png" alt="药剂铺临街立面"></button>
+    <p id="error" class="error" hidden>图片加载失败，请检查页面同目录下的图片文件。</p>
+    <figcaption class="caption">
+      <div aria-live="polite"><h2><span id="num" class="num">01</span><span id="name">临街立面</span></h2><p id="note"></p></div>
+      <button class="zoom"><svg aria-hidden="true"><use href="#lens"/></svg>查看原图</button>
+    </figcaption>
+  </figure>
+  <aside>
+    <div class="status">镜头与量测 <span id="index">01 / 04</span></div>
+    <div id="list">
+      <button class="shot" aria-current="true" data-note="看二、三层向街面外挑的距离，以及斜撑和梁头的衔接。"><img src="facade.png" alt="木构药剂铺临街立面"><span><strong>临街立面</strong><small>@@facade@@ 秒</small></span></button>
+      <button class="shot" data-note="看石拱下的门板、铁件磨痕和橱窗里的药柜。"><img src="detail.png" alt="药剂铺入口、石砌门拱及临街橱窗"><span><strong>门窗近景</strong><small>@@detail@@ 秒</small></span></button>
+      <button class="shot" data-note="沿瓦片搭口看向屋脊，检查老虎窗、烟囱与坡屋面的交接。"><img src="roof.png" alt="陶瓦与烟囱、老虎窗的局部"><span><strong>屋顶特写</strong><small>@@roof@@ 秒</small></span></button>
+      <button class="shot" data-note="以 1.70 米成人和 1 米网格核对门洞、层高与外挑。正投影仅供量测。"><img src="scale_plate.png" alt="药剂铺正立面与成人参照、门洞和层高标注"><span><strong>建筑尺度</strong><small>@@scale@@ 秒</small></span></button>
+    </div>
+    <div class="sub"><span>左右键切换 · 点图放大</span><div class="controls">
+      <button aria-label="上一张" data-step="-1"><svg aria-hidden="true"><use href="#left"/></svg></button>
+      <button aria-label="下一张" data-step="1"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </div></div>
+  </aside>
+</section>
+<footer><span>845 年 · 陷落前</span><p>建筑与陈设按画面推断。远处的树与地平线为摄影棚背景，窗后只搭建浅景。</p></footer>
+</main>
+<dialog aria-label="图片放大查看">
+  <div class="bar">
+    <b id="fullTitle" aria-live="polite"></b>
+    <div class="controls">
+      <button data-zoom="fit">适应窗口</button>
+      <button data-zoom="1">100%</button>
+      <button data-zoom="2">2 倍</button>
+    </div>
+    <button id="close" aria-label="关闭大图" title="关闭大图（Esc）" autofocus>×</button>
+  </div>
+  <div id="view"><img id="full" alt="" draggable="false"><p class="error" hidden>原图未能加载，请检查同目录图片。</p></div>
+  <div class="bar">
+    <div class="controls">
+      <button aria-label="上一张" data-step="-1"><svg aria-hidden="true"><use href="#left"/></svg></button>
+      <button aria-label="下一张" data-step="1"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </div>
+    <span id="hint">拖动查看　·　滚轮或双指缩放　·　左右键切换　·　Esc 关闭</span>
+    <div class="controls"><button id="out" aria-label="缩小">−</button><span id="factor"></span><button id="in" aria-label="放大">+</button></div>
+  </div>
+</dialog>
+<script>
+const find = selector => document.querySelector(selector)
+find('.open').onclick = () => {
+  const guide = find('#guide')
+  guide.hidden = !guide.hidden
+  find('.open').setAttribute('aria-expanded', String(!guide.hidden))
+}
+const shots = Array.from(document.querySelectorAll('.shot'))
+const modal = find('dialog')
+const stage = find('#view')
+const full = find('#full')
+const hero = find('#hero')
+const pointers = new Map()
+const number = value => String(value).padStart(2, '0')
+const limit = (value, low, high) => Math.max(low, Math.min(high, value))
+let current = 0
+let ratio = 1
+let left = 0
+let topOffset = 0
+let fitToView = false
+let target = [.5, .5]
+
+function choose(index) {
+  current = (index + shots.length) % shots.length
+  const selected = shots[current]
+  const source = selected.querySelector('img')
+  const title = selected.querySelector('strong').textContent
+  shots.forEach((item, i) => item.setAttribute('aria-current', String(i === current)))
+  hero.alt = source.alt
+  hero.src = source.src
+  find('#name').textContent = title
+  find('#note').textContent = selected.dataset.note
+  find('#num').textContent = number(current + 1)
+  find('#index').textContent = number(current + 1) + ' / ' + number(shots.length)
+  find('#fullTitle').textContent = number(current + 1) + '　' + title
+  if (modal.open) showFull([.5,.5])
+}
+
+function draw() {
+  if (!full.naturalWidth || !modal.open) return
+  const w = stage.clientWidth - full.naturalWidth * ratio
+  const h = stage.clientHeight - full.naturalHeight * ratio
+  left = w >= 0 ? w / 2 : limit(left, w, 0)
+  topOffset = h >= 0 ? h / 2 : limit(topOffset, h, 0)
+  full.style.transform = 'translate(' + left + 'px,' + topOffset + 'px) scale(' + ratio + ')'
+  find('#factor').textContent = Math.round(100 * ratio) + '%'
+  document.querySelectorAll('[data-zoom]').forEach(button => {
+    const match = fitToView ? button.dataset.zoom === 'fit' : Number(button.dataset.zoom) === ratio
+    button.setAttribute('aria-pressed', String(match))
+  })
+}
+
+function fit() {
+  return Math.min(stage.clientWidth / full.naturalWidth, stage.clientHeight / full.naturalHeight)
+}
+
+function zoom(value, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+  if (!full.naturalWidth || !modal.open) return
+  fitToView = value === 'fit'
+  const next = fitToView ? fit() : limit(Number(value), Math.min(fit(), 1), Math.max(fit(), 4))
+  left = x - (x - left) * next / ratio
+  topOffset = y - (y - topOffset) * next / ratio
+  ratio = next
+  draw()
+}
+
+function center() {
+  if (!full.naturalWidth || !modal.open) return
+  if (fitToView) ratio = fit()
+  left = stage.clientWidth / 2 - target[0] * full.naturalWidth * ratio
+  topOffset = stage.clientHeight / 2 - target[1] * full.naturalHeight * ratio
+  draw()
+}
+
+function showFull(point) {
+  pointers.clear()
+  target = point
+  full.alt = hero.alt
+  find('#view .error').hidden = true
+  full.src = hero.src
+  if (full.complete) center()
+}
+
+function openPhoto(point) {
+  ratio = 1
+  fitToView = false
+  modal.showModal()
+  showFull(point)
+}
+
+function locationInStage(e) {
+  const rect = stage.getBoundingClientRect()
+  return [e.clientX - rect.left,e.clientY - rect.top]
+}
+
+function pinch() {
+  const [a,b] = Array.from(pointers.values())
+  return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]
+}
+
+hero.onload = () => { find('#error').hidden = true }
+hero.onerror = () => { find('#error').hidden = false }
+full.onload = center
+full.onerror = () => { find('#view .error').hidden = false }
+find('.photo').onclick = event => {
+  const box = hero.getBoundingClientRect()
+  const point = [(event.clientX-box.left)/box.width, (event.clientY-box.top)/box.height]
+  openPhoto(event.detail ? point : [.5,.5])
+}
+find('.zoom').onclick = () => openPhoto([.5,.5])
+find('#close').onclick = () => modal.close()
+modal.onclose = () => pointers.clear()
+shots.forEach((button,i) => { button.onclick = () => choose(i) })
+document.querySelectorAll('[data-step]').forEach(button => {
+  button.onclick = () => choose(current + Number(button.dataset.step))
+})
+document.querySelectorAll('[data-zoom]').forEach(button => {
+  button.onclick = () => zoom(button.dataset.zoom)
+})
+find('#in').onclick = () => zoom(ratio * 1.25)
+find('#out').onclick = () => zoom(ratio / 1.25)
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    choose(current + (event.key === 'ArrowRight' ? 1 : -1))
+  }
+})
+stage.addEventListener('wheel', event => {
+  event.preventDefault()
+  zoom(ratio * (event.deltaY < 0 ? 1.15 : 1 / 1.15),...locationInStage(event))
+}, {passive:false})
+stage.onpointerdown = event => {
+  if (event.button !== 0) return
+  stage.setPointerCapture(event.pointerId)
+  pointers.set(event.pointerId, locationInStage(event))
+}
+stage.onpointermove = event => {
+  if (!pointers.has(event.pointerId)) return
+  const before = pointers.size === 2 ? pinch() : pointers.get(event.pointerId)
+  pointers.set(event.pointerId, locationInStage(event))
+  const after = pointers.size === 2 ? pinch() : pointers.get(event.pointerId)
+  if (pointers.size === 2) zoom(ratio * after[2] / before[2],before[0],before[1])
+  left += after[0]-before[0]
+  topOffset += after[1]-before[1]
+  draw()
+}
+stage.onlostpointercapture = event => pointers.delete(event.pointerId)
+window.addEventListener('resize', () => { if (fitToView) center(); else draw() })
+choose(0)
+</script>
+</body>
+</html>
