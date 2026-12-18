@@ -197,7 +197,8 @@
     "master": {
       "enum": [
         "M_Plaster", "M_Timber", "M_RoofTile", "M_Stone", "M_WallMasonry",
-        "M_Cobble", "M_DirtRoad", "M_Water", "M_Glass", "M_Metal"
+        "M_Cobble", "M_DirtRoad", "M_Water", "M_Glass", "M_Metal",
+        "M_Leaf", "M_Ceramic", "M_Fabric", "M_Food", "M_Emission"
       ]
     },
     "source": {
