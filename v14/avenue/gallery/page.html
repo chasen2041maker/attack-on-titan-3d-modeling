@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>希干希纳区 · 两门之间</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#gallery">
+      <svg viewBox="0 0 52 56" aria-hidden="true">
+        <path fill="currentColor" d="M3 4H49V31Q49 43 26 53Q3 43 3 31Z"/>
+        <g fill="none" stroke="var(--paper)" stroke-width="1.6">
+          <path d="M7 8H45V30Q45 40 26 48Q7 40 7 30Z"/>
+          <path d="M10 17H42M11 18A15 15 0 1 0 41 18M16 18A10 10 0 1 0 36 18M21 18A5 5 0 1 0 31 18M26 18V36"/>
+        </g>
+        <path fill="var(--paper)" d="M23 13H29V19H23ZM24 32H28V36H24Z"/>
+      </svg>
+      <span>希干希纳区<small>SHIGANSHINA</small></span>
+    </a>
+    <nav aria-label="切换内容">
+      <a href="#gallery" aria-current="page">主街图集</a>
+      <a href="#walk">步行指南</a>
+    </nav>
+    <div class="edition">845 年 <b>／</b> V14 · 03</div>
+  </header>
+  <main>
+    <noscript>请在浏览器中启用 JavaScript，或在 shots 文件夹直接打开原图。</noscript>
+    <section id="gallery">
+      <div class="headline">
+        <div><i>03</i><h1>两门之间</h1></div>
+        <p id="dimensions"></p>
+        <a class="jump" href="#walk">在 Blender 里步行 <span>→</span></a>
+      </div>
+      <div class="layout">
+        <article>
+          <p id="empty" hidden>目前没有可用的渲染图。可先打开步行指南查看街道。</p>
+          <div id="images">
+            <figure>
+              <button id="open" class="photo" aria-label="放大渲染图">
+                <img id="main" alt="">
+                <span id="preview" hidden>渲染小样</span>
+                <span class="loupe">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6M6 10h8m-4-4v8"/></svg> 放大
+                </span>
+              </button>
+              <div class="failure" hidden>图片加载失败。请检查文件是否保留在原目录中。<button>重新加载</button></div>
+              <figcaption>
+                <div class="caption">
+                  <div class="title" aria-live="polite"><b id="count"></b><h2 id="title"></h2></div>
+                  <a id="original" target="_blank" rel="noopener">原图 ↗</a>
+                  <button data-step="-1" aria-label="上一张">←</button>
+                  <button data-step="1" aria-label="下一张">→</button>
+                </div>
+                <p id="note"></p>
+                <a href="#walk" id="goto-cannon" hidden></a>
+                <details id="parameters"><summary>机位与渲染参数</summary><div id="facts"></div><a id="metadata" target="_blank" rel="noopener">机位记录 ↗</a></details>
+              </figcaption>
+            </figure>
+            <div class="rail" id="photos" role="group" aria-label="切换渲染机位"></div>
+          </div>
+        </article>
+        <aside id="route">
+          <div class="aside-top"><h2>沿街选景</h2><span class="north">北 <svg viewBox="0 0 14 20" aria-hidden="true"><path d="M7 0L14 20L7 15L0 20Z"/></svg></span></div>
+          <div class="route">
+            <svg id="detail" viewBox="-57 -213 114 426" preserveAspectRatio="xMidYMid meet" aria-label="两门之间的主街地块图">
+              <defs>
+                <g id="plan">__MAP__</g>
+                <path id="pointer" d="M-11 2L0 -21L11 2L0 -2Z" />
+              </defs>
+              <use href="#plan"/>
+              <g id="pin" class="pin"><circle r="9"/><use href="#pointer"/></g>
+            </svg>
+            <button data-zone="north"><strong>内门</strong><span>玛利亚墙</span></button>
+            <button data-zone="street"><strong>主街</strong><span>南北贯通</span></button>
+            <button data-zone="south"><strong>南门</strong><span>突出区外门</span></button>
+          </div>
+          <div class="locator">
+            <svg id="overview" viewBox="-433 -245 866 532" aria-label="机位在全区的位置">
+              <use href="#plan"/>
+              <g id="location" class="pin"><circle r="31"/><use href="#pointer" transform="scale(4)"/></g>
+            </svg>
+            <div><button data-zone="city"><strong>全区</strong><span>俯瞰与接墙</span></button><p id="direction"></p></div>
+          </div>
+          <p class="key">图上标出机位，尖端指向取景方向。</p>
+        </aside>
+      </div>
+    </section>
+    <section id="walk" hidden>
+      <div class="headline">
+        <div><i>03</i><h1>从内门走到南门</h1></div>
+        <p id="walk-distance"></p>
+        <a class="jump" href="#gallery">返回主街图集 <span>→</span></a>
+      </div>
+      <div class="walk-layout">
+        <article id="walk-gallery">
+          <figure id="walk-figure">
+            <button class="photo" id="walk-open" aria-label="放大步行截图"><img id="walk-img" alt=""><span class="loupe">放大 ↗</span></button>
+            <div class="failure" hidden>截图加载失败。请检查 walk-frames 文件夹。<button>重新加载</button></div>
+            <figcaption>
+              <div class="caption"><h2 id="walk-name" aria-live="polite"></h2><a id="walk-original" target="_blank" rel="noopener">原图 ↗</a></div>
+              <p>以下是步行模式的实体预览。点击视点查看截图，进入 Blender 后按对应的数字键跳转。</p>
+            </figcaption>
+          </figure>
+          <div class="rail" id="walk-views" role="group" aria-label="切换步行视点"></div>
+        </article>
+        <aside class="instructions">
+          <h2>第一次步行</h2>
+          <ol>
+            <li>在 Windows 上完整解压，保留 <code>walk</code> 文件夹。使用 Blender 4.5.17 LTS。</li>
+            <li>在文件夹中双击 <strong>Start-Walk.cmd</strong>，等内门出现。直接打开 .blend 文件不会载入步行控制。</li>
+            <li>将鼠标放在三维画面里，按 <kbd>F6</kbd> 开始。用鼠标环视，按住 <kbd>W</kbd> 沿主街向南走。</li>
+          </ol>
+          <dl>
+            <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>前进、后退</dd>
+            <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>左移、右移</dd>
+            <dt><kbd>Shift</kbd></dt><dd>按住快走</dd>
+            <dt><kbd>1</kbd> – <kbd>6</kbd></dt><dd>用键盘上排数字跳转</dd>
+            <dt data-cannon="7" hidden><kbd>7</kbd></dt><dd data-cannon="7" hidden>内门纵轨炮</dd>
+            <dt data-cannon="8" hidden><kbd>8</kbd></dt><dd data-cannon="8" hidden>外门横轨炮</dd>
+            <dt><kbd>Esc</kbd></dt><dd>停步，放开鼠标</dd>
+          </dl>
+          <p id="return-guide" hidden>墙头是固定观景位，移动鼠标可转头。按 W、A、S、D 任一键，回到对应城门下的双玫瑰视点。</p>
+          <p>本次仅开放两门之间的主街及门外短段。卡住时，按 <kbd>1</kbd> 回到起点。</p>
+        </aside>
+      </div>
+    </section>
+    <footer><p>街巷、门体构造与纹章位置为建模推断。城墙高度沿用原作设定。</p><div id="files"></div></footer>
+  </main>
+  <dialog aria-label="放大查看">
+    <div class="viewer">
+      <div class="tools">
+        <strong id="view-name"></strong>
+        <button id="minus" aria-label="缩小">−</button><button id="scale" aria-label="还原到适合窗口大小"></button><button id="plus" aria-label="放大">＋</button>
+        <button id="close">关闭 ×</button>
+      </div>
+      <div id="canvas"><img alt="" id="full" draggable="false"></div>
+      <div class="tools foot">
+        <button data-step="-1" aria-label="大图上一张">←</button>
+        <p>滚轮缩放 · 拖动画面 · 双击还原</p>
+        <button data-step="1" aria-label="大图下一张">→</button>
+      </div>
+    </div>
+  </dialog>
+  <script id="data" type="application/json">__DATA__</script>
+  <script>__CODE__</script>
+</body>
+</html>
