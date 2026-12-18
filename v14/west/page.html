@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>希干希纳 · 城区踏查</title>
+<style>
+:root{--ink:#202d2c;--green:#155648;--accent:#cc502f;--paper:#f5f3eb;--line:#cbcbbf;--fade:#626b65;--grid:#bdbaa9}
+*{box-sizing:border-box}body{margin:0 auto;width:min(96%,1700px);padding:0 20px 40px;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}
+header,nav,.bar,.tools,footer,form{display:flex;align-items:center;gap:12px}header,footer,.bar,.tools{justify-content:space-between}header{padding:20px 0 16px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}h1,h2{font:700 32px/1.45 SimSun,serif;letter-spacing:.028em}h2{font-size:23px}small,.sub{color:var(--fade);font-size:13px}
+b,aside small{color:var(--green);font-weight:bold}a{color:var(--green);text-underline-offset:4px}button,input{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:none;padding:6px 13px;border-radius:3px}
+button:hover,button.active{color:var(--paper);background:var(--green);border-color:var(--green)}button:focus-visible,a:focus-visible{outline:2px solid var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(308px,1fr);gap:26px;margin:22px 0}section{min-width:0}
+#main{display:block;aspect-ratio:16/9;object-fit:contain;background:var(--ink);width:100%;cursor:zoom-in}
+.bar{margin-top:14px}#desc{margin-top:7px}#strip{display:flex;gap:9px;overflow-x:auto;padding:10px 0}#strip button{min-width:104px;flex:1;padding:3px;font-size:13px;border-color:transparent}#strip img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover;margin-bottom:3px}
+.tools{margin:5px 0 13px}#num,#stat,#coord,.mono{font:13px/1.6 Consolas,monospace}
+aside{padding-left:22px;border-left:1px solid var(--line)}aside p{margin:11px 0}svg{width:100%;display:block;background:#efeddf;margin:11px auto;border:1px solid var(--line)}
+#houses polygon{fill:#a69f88;cursor:pointer}#houses polygon:hover,#houses .selected{fill:var(--accent)}#route{pointer-events:none;stroke:var(--green);stroke-width:3;fill:none;stroke-linejoin:round}#pins circle{fill:var(--paper);stroke:var(--green);stroke-width:2.7;cursor:pointer}#pins .active{fill:var(--accent);stroke:white}
+input{max-width:108px;cursor:text}form{margin:14px 0}#houseInfo{min-height:3.5em;border-left:3px solid var(--accent);padding-left:10px}
+footer{border-top:1px solid var(--line);padding:16px 0}dialog{max-width:100vw;max-height:100vh;margin:auto;background:transparent;border:none;padding:0}dialog::backdrop{background:#081411f7}dialog img{display:block;max-width:100vw;max-height:99vh;cursor:zoom-out}
+@media(max-width:980px){main{grid-template-columns:1fr}header,footer,.bar{flex-wrap:wrap}aside{border-left:none;padding:0}body{padding:0 10px}nav{gap:5px}button{padding:6px 9px;font-size:14px}h1{font-size:28px}}
+</style></head>
+<body><header><div><b id="edition"></b><h1 id="title"></h1></div><nav>
+<button data-id="frames">正式渲染</button><button data-id="details">巡查图</button><button data-id="walk">步行实测</button>
+</nav></header>
+<main><section><a id="zoom" href="#"><img id="main" alt=""></a>
+<div class="bar"><h2 id="name"></h2><span id="stat"></span></div><p id="desc"></p>
+<div id="strip"></div>
+<div class="tools"><span class="sub">点击看大图　← → 切换</span><nav><button id="prev" aria-label="上一张">←</button><span id="num"></span><button id="next" aria-label="下一张">→</button></nav></div></section>
+<aside><small>SHIGANSHINA　／　845</small><h2>城区索引</h2>
+<p><b>步行 @LENGTH@ 米</b>　·　966 栋　·　上北下南</p>
+<svg id="map" viewBox="-390 -40 780 448" aria-label="街区平面和行走路线">
+<path d="M-372 4 H372 A372 372 0 0 1 -372 4 Z" fill="#e6e3d3" stroke="#5c665e" stroke-width="9"/>
+<path d="M130 4V355" stroke="#96b9bb" stroke-width="28"/><g id="houses"></g>
+<polyline id="route" points="@ROUTE@"/><g id="pins"></g><circle id="find" r="12" opacity="0" pointer-events="none" stroke="#cc502f" fill="none" stroke-width="3"/>
+</svg>
+<div class="tools"><span id="coord"></span><button id="all">全城</button></div>
+<form><label for="query">楼号</label><input id="query" placeholder="H174" maxlength="4" autocomplete="off"><button>定位</button></form>
+<p id="houseInfo">点击建筑查看层数与开间，点击圆点切换机位。红圈标出检索结果。</p>
+<p id="extra"></p><p><b>自由行走</b>　解压整包后双击 <span class="mono">Start-Walk.cmd</span>。用鼠标转头，WASD 移动，Shift 快走，P 自动导览，Esc 退出，F6 重新进入。</p>
+<p><b>查看精模</b>　双击 <span class="mono">Start-Detail.cmd</span>，用鼠标中键旋转，滚轮缩放。按小键盘 0 切换相机视角。</p></aside></main>
+<footer><small>复原研究 · 街坊、经营内容和室内布置均为场景推定，含简化远景。巡查图用于检查构图与衔接。</small><nav><a href="report.md">实测报告</a><a href="bench.json">数据</a></nav></footer>
+<dialog><img id="large" alt="大图"></dialog>
+<script>
+const data=@CATALOG@;
+const $=s=>document.querySelector(s),set=(id,v)=>$(id).textContent=v;
+let group='frames',ix=0;
+function shape(parent,type,attrs){
+ const s=document.createElementNS('http://www.w3.org/2000/svg',type);
+ for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v);
+ $(parent).append(s);return s
+}
+function lookup(k){
+ const record=data.homes[k];$('#find').setAttribute('opacity',0);
+ if(!record){set('#houseInfo','未找到该楼号，请输入 H001 至 H966。');return}
+ const p=$('#'+k),r=p.getBBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+ document.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));p.classList.add('selected');
+ const c=$('#find');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('opacity',1);
+ $('#query').value=k;
+ set('#houseInfo',k+'　'+record[1]+' 层　'+record[2]+' 开间　屋脊 '+record[3]+' m　'+'中心 ('+x.toFixed(1)+', '+(192-y).toFixed(1)+') m');
+ $('#map').setAttribute('viewBox',[x-105,y-60,210,120].join(' '));
+}
+function show(i){
+ const items=data[group];ix=(i+items.length)%items.length;
+ const m=items[ix];$('#main').src=m.src;$('#main').alt=m.title;$('#large').src=m.src;
+ set('#name',m.title);set('#desc',m.caption);set('#stat',m.meta);set('#num',(ix+1)+' / '+items.length);
+ set('#coord','X '+m.xy[0].toFixed(1)+'    Y '+m.xy[1].toFixed(1)+' m');
+ for(const sel of ['#strip button','#pins circle'])document.querySelectorAll(sel).forEach((el,j)=>el.classList.toggle('active',j===ix));
+ const strip=$('#strip'),el=strip.children[ix];strip.scrollLeft=el.offsetLeft-strip.offsetLeft-(strip.clientWidth-el.offsetWidth)/2;
+}
+function tab(id){
+ group=id;$('#strip').replaceChildren();$('#pins').replaceChildren();
+ document.querySelectorAll('header button').forEach(b=>b.classList.toggle('active',b.dataset.id===group));
+ data[group].forEach((m,i)=>{
+  const b=document.createElement('button'),img=new Image();img.src=m.src;img.alt='';b.append(img,document.createTextNode(m.title));
+  $('#strip').append(b);b.onclick=()=>show(i);
+  const pin=shape('#pins','circle',{cx:m.xy[0],cy:192-m.xy[1],r:7});pin.onclick=b.onclick;
+ });
+ show(0)
+}
+for(const [k,v] of Object.entries(data.homes))shape('#houses','polygon',{points:v[0],id:k}).onclick=()=>lookup(k);
+set('#title',data.title);set('#edition','希干希纳　/　V14 · '+data.edition);set('#extra',data.extra||'');
+$('form').onsubmit=e=>{e.preventDefault();lookup('H'+$('#query').value.toUpperCase().trim().replace(/^H/,'').padStart(3,'0'))};
+$('#all').onclick=()=>$('#map').setAttribute('viewBox','-390 -40 780 448');
+document.querySelectorAll('header button').forEach(b=>b.onclick=()=>tab(b.dataset.id));
+$('#prev').onclick=()=>show(ix-1);$('#next').onclick=()=>show(ix+1);
+$('#zoom').onclick=e=>{e.preventDefault();$('dialog').showModal()};$('dialog').onclick=()=>$('dialog').close();
+document.onkeydown=e=>{if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.key))show(ix+(e.key==='ArrowRight'?1:-1))};tab(group)
+</script></body></html>
