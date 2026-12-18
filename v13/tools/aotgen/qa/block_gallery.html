@@ -1,0 +1,74 @@
+<style>
+.gallery{grid-template-columns:minmax(0,1fr) clamp(265px,21vw,360px)}
+.shot{grid-template-columns:33% 1fr;padding:clamp(4px,.65vw,11px) 0}
+.shot small{margin-top:1px;font-size:12px}
+.shot strong{font-size:clamp(14px,1vw,17px)}
+.shot img{max-height:68px;width:auto;max-width:100%}
+header{padding:15px 0}
+#list{grid-template-columns:1fr}
+.stamp svg{width:82px}
+nav{flex-wrap:wrap}
+nav a.guide-link{color:var(--rust);font-weight:600}
+#guide kbd{font:600 15px Consolas,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.status{padding:7px 0}
+footer{margin-top:12px}
+.summary{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.summary a{font-weight:bold;color:var(--ink)}
+@media(max-width:1050px) {
+  .gallery{grid-template-columns:1fr}
+  #list{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .shot img{width:100%;max-height:none}
+  .shot small {display:block;margin-left:0}
+  nav{gap:12px}
+  .stamp svg{width:55px}
+}
+@media(max-width:730px){
+  #list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summary{gap:8px}
+  nav{gap:7px}
+  .shot strong{font-size:14px}
+  .line span {font-size:12px}
+  .caption p{font-size:13px}
+}
+</style>
+<main>
+<header>
+  <div class="stamp">
+    <svg viewBox="0 0 96 68" fill="none" stroke="currentColor" stroke-width="2.15" aria-hidden="true">
+      <path d="M1 60H95M5 55V24L17 10l12 14v31M29 55V18L44 2l15 16v37M59 55V26l16-17 16 17v29M2 55H94M5 26H91M5 40H91M17 10v16M44 2v24M75 9v17M29 19h30M13 32H20M40 32H48M70 32H80M13 46H20M70 46H80M40 55v-7a4 4 0 0 1 8 0v7"/>
+      <path d="M9 65H87"/>
+    </svg>
+    <div><small>845 年　／　第十三版　 M2</small><h1>希干希纳 · 内门街区</h1></div>
+  </div>
+  <nav aria-label="工具">
+    <a class="guide-link" href="map.html">地块地图 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="bench.md">测速报告</a>
+    <button class="open" aria-controls="guide" aria-expanded="false">如何步行 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </nav>
+</header>
+<section id="guide" hidden>
+  <p>将整个压缩包解压到本地，双击本页旁边的 <b>Start-Walk.cmd</b>。启动器会查找 Blender 4.5.17 LTS。等主街显示后，把鼠标移到 3D 窗口。</p>
+  <p><kbd>F6</kbd> 开始步行，<kbd>W A S D</kbd> 移动，鼠标环视，<kbd>Shift</kbd> 快走。<kbd>1</kbd> 到主街，<kbd>2</kbd> 到桥上，<kbd>3</kbd> 到小巷，<kbd>4</kbd> 到集市。按 <kbd>Esc</kbd> 停在原处。</p>
+  <p>顶部工具栏可选六处机位和精、中、远三档模型。建议先用中档实体视图。仅看模型时可直接打开 <b>shiganshina-m2.blend</b>，请保留同级文件夹。</p>
+</section>
+<div class="line"><strong>白模审阅　／　200 × 200 米</strong><p><span>@@N@@ 栋建筑</span>　<span>@@ROWS@@ 排街屋</span>　<span>16 个步行单元</span>　<span>3 艘货船</span></p></div>
+<section class="gallery" aria-label="样板图集">
+  <figure>
+    <button class="photo" aria-label="放大查看"><img id="hero" src="G1.png" alt="从主街看内门"></button>
+    <p id="error" class="error" hidden>图片加载失败，请检查解压目录。</p>
+    <figcaption class="caption">
+      <div aria-live="polite"><h2><span id="num" class="num">01</span><span id="name">主街望内门</span></h2><p id="note"></p></div>
+      <button class="zoom"><svg aria-hidden="true"><use href="#lens"/></svg>查看原图</button>
+    </figcaption>
+  </figure>
+  <aside>
+    <div class="status">六处机位与量测 <span id="index">01 / 07</span></div>
+    <div id="list">@@SHOTS@@</div>
+    <div class="sub"><span>左右键切换 · 点图放大</span><div class="controls">
+      <button aria-label="上一张" data-step="-1"><svg aria-hidden="true"><use href="#left"/></svg></button>
+      <button aria-label="下一张" data-step="1"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </div></div>
+  </aside>
+</section>
+<footer><div class="summary"><span>GTX 1650　·　720p 离屏</span><p>实体步行 @@FPS@@ fps　/　跨格最长 @@MS@@ ms</p></div><p>晨间体量研究　·　Cycles 1080p　·　采样上限 512　·　布局为设计推断</p></footer>
+</main>
