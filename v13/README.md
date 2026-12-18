@@ -1,17 +1,48 @@
 # 希干希纳 · 第十三版
 
-当前节点为 **M0 契约与选址，等待用户确认**。[查看报告](docs/reports/M0.md) · [选址](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m0/site.png) · [实景和色板](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m0/art_board.png) · [离线审阅包](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m0/shiganshina-v13-m0.zip)
+**M1 单栋立面打样，等待确认**　[完整工程和四张图](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m1/shiganshina-v13-m1.zip) · [制作报告](docs/reports/M1.md) · [材质和来源](docs/materials_m1.md)
+
+完整解压后打开 `index.html`，点图可放大。用 Blender 4.5.17 LTS 打开同级的 `apothecary.blend`。请把 `v13/` 和 `textures/` 连同主文件一起保留。打开已有工程无需安装 Python 或运行脚本。默认显示实体颜色。鼠标中键旋转，滚轮缩放，Shift 加中键平移，小键盘 0 切换相机，F12 渲染。
+
+首层为药剂铺，上面两层为住宅。橱窗后有实物布景。远处树线用作摄影背景。本节点只看单栋，尚无街区漫游。
+
+**M0 契约与选址已确认**　[报告](docs/reports/M0.md) · [选址](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m0/site.png) · [实景和色板](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m0/art_board.png) · [离线审阅包](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m0/shiganshina-v13-m0.zip)
 
 - [契约](docs/contracts.md)规定规格、资产、插槽、材质、碰撞和单元的接口。[决策记录](docs/decisions.md)区分设定、实测与提案。
 - [美术圣经](docs/art_bible.md)记录参考来源、光照、风化和验收方式。[镜头清单](docs/golden.md)列出六个新镜头和五个旧机位。
-- 只开放 `spec` 阶段。当前没有新建筑、场景文件、场景测速或同机位对比渲染。后续阶段由[任务书](../docs/v13_codex_brief.md)逐项控制。
+- `sample_block` 只开放 `spec`。街区白模与同机位对比按[任务书](../docs/v13_codex_brief.md)逐项进行。
+
+## 重建单栋
+
+从仓库根目录运行，设置 `$bl` 为 Blender 4.5.17 LTS 可执行文件路径。系统 Python 环境见下文，另用 NumPy 2.5.0 生成风化遮罩。量测标注用 Playwright 1.61.0 和 Chromium，需在系统 Python 中准备好并执行 `python -m playwright install chromium`。生成器使用全新空场景。选择新的输出目录，避免覆盖已交付文件。
+
+```powershell
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target facade --stage all --seed 845 --out ../m1-rebuild
+```
+
+默认按清单下载和校验素材。可预先把 [textures-v13.zip](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m1/textures-v13.zip) 解压至输出目录，使其包含 `textures/`，然后在命令末尾加 `--offline`。完整工程已含贴图。默认 CUDA，需用 CPU 时加 `--cpu`。
+
+| `--stage` | 作用 |
+|---|---|
+| `assets` | 生成链接库并检查装配，保留库 |
+| `assemble` | 复用同种子库，校验并保存主文件 |
+| `build` | 生成库、清单和工程，跳过渲染 |
+| `render` | 复用库出图，可用 `--shots roof` 单独重拍 |
+| `report` | 按当前机位核对现有图和记录，更新测量报告及完整图集 |
+| `all` | 生成工程、渲染、量测和图集 |
+
+用两个独立输出目录核查重建和迁移。第二份只需运行 `--stage build`。下列命令会重开第一份，检查相对路径、图像解码并比较两份清单和重开后的场景。
+
+```powershell
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/tools/aotgen/qa/verify_facade.py -- ../m1-rebuild ../m1-second
+```
 
 ## 本地复核
 
 在仓库根目录运行。测试环境为 Python 3.13、jsonschema 4.26.0、pytest 8.4.2、Ruff 0.15.21。使用本机 Python 的 jsonschema 做离线 Draft 2020-12 校验。Blender 入口也调用 PATH 上的系统 Python，保持 Blender 自带环境原样。
 
 ```powershell
-python -m pytest -q v13/tools/aotgen/tests
+python -m pytest -q v13/tools/aotgen
 ruff format --check v13
 ruff check v13
 python v13/build.py --stage spec --target sample_block --seed 845 --out ../m0-check --plan 景点/plan.png
