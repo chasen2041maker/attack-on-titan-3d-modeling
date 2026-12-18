@@ -1,6 +1,8 @@
 # 本地白模、草稿和过去的预览仍在原目录保留
 /models/*
 !/models/*-v11.blend
+!/models/*-v12.blend
+!/models/hill-tree.blend
 /previews/*
 !/previews/v11-*.png
 /docs/local-history/

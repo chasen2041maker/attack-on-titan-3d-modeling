@@ -1,8 +1,11 @@
-"""希干希纳米制场景的会话内步行工具，使用 Blender 的 -P 参数加载。"""
+"""临时加载全境及城区机位工具，仅在米制城区启用步行。"""
 
+import importlib.util
 import math
+import sys
 import time
 from collections import defaultdict
+from pathlib import Path
 
 import bpy
 from mathutils import Vector
@@ -18,13 +21,25 @@ CELL_SIZE = 5.0
 NORMAL_SPEED = 2.55
 FAST_SPEED = 5.85
 MOUSE_SCALE = 0.0022
-TIMER_HZ = 60
+TIMER_HZ = 30
+TICK_INTERVAL = 1 / TIMER_HZ
+MIN_TICK = TICK_INTERVAL * 0.9
 MAX_DT = 0.095
 PITCH_LIMIT = math.radians(85)
 VIEW_DEPTH = 2.20
 KEYMAP = []
+STREAM = None
+WALK_REFRESH = 90.0
 UP = Vector((0, 0, 1))
 DOWN = -UP
+DECORATIONS = (
+    "水面",
+    "野花与草穗",
+    "横枝、细枝与当年生小枝",
+    "日光下的单叶",
+    "沿树皮攀爬的心形小叶",
+    "山丘 · 老藤",
+)
 
 
 def cell(x):
@@ -62,7 +77,8 @@ class Navigation:
         for obj in context.visible_objects:
             if obj.type != "MESH" or obj.display_type in {"BOUNDS", "WIRE"}:
                 continue
-            if "水面" in obj.name:
+            # 保留可见的房屋、道路及树干代理；这些物体只在渲染时隐藏。
+            if any(part in obj.name for part in DECORATIONS):
                 continue
             entry = Collider(obj.evaluated_get(self.graph))
             self._insert(entry)
@@ -191,6 +207,7 @@ class VIEW3D_OT_shiganshina_walk(bpy.types.Operator):
         ):
             self.report({"WARNING"}, "请切到希干希纳米制场景的主街透视视角")
             return {"CANCELLED"}
+        update_zone(context, rv)
         self.navigation = Navigation(context)
         axis = rv.view_rotation @ DOWN
         self.eyes = self.navigation.place(rv.view_location - axis * rv.view_distance)
@@ -198,14 +215,18 @@ class VIEW3D_OT_shiganshina_walk(bpy.types.Operator):
             self.report({"WARNING"}, "脚下没有可行走的地面，请切到主街或石桥")
             return {"CANCELLED"}
         self.yaw = math.atan2(axis.x, axis.y)
+        self.anchor = self.eyes.copy()
+        if STREAM:
+            STREAM.PAUSE_WALK = True
         self.pitch = math.asin(max(-1, min(1, axis.z)))
         self.keys = set()
+        self.look_pending = False
         self.area = context.area
         self.window = context.window
         self.rv = rv
         self.stamp = time.perf_counter()
         self.timer = context.window_manager.event_timer_add(
-            1 / TIMER_HZ, window=self.window
+            TICK_INTERVAL, window=self.window
         )
         self.area.header_text_set(
             "步行    WASD 移动    鼠标环视    Shift 加速    Esc / F6 停留退出"
@@ -224,22 +245,32 @@ class VIEW3D_OT_shiganshina_walk(bpy.types.Operator):
         self.rv.view_distance = VIEW_DEPTH
         self.rv.view_location = self.eyes + forward * VIEW_DEPTH
         self.area.tag_redraw()
+        self.look_pending = False
 
     def _tick(self, fast):
         now = time.perf_counter()
-        dt = min(now - self.stamp, MAX_DT)
+        elapsed = now - self.stamp
+        # 4.5 的 Event 不提供定时器来源。合并同一时段的多次计时和鼠标事件。
+        if elapsed < MIN_TICK:
+            return
         self.stamp = now
         a = ("W" in self.keys) - ("S" in self.keys)
         b = ("D" in self.keys) - ("A" in self.keys)
-        if not a and not b:
-            return
-        sn, cs = math.sin(self.yaw), math.cos(self.yaw)
-        velocity = Vector((sn * a + cs * b, cs * a - sn * b)).normalized()
-        velocity *= FAST_SPEED if fast else NORMAL_SPEED
-        self.eyes = self.navigation.advance(self.eyes, velocity, dt)
-        self._draw()
+        if a or b:
+            sn, cs = math.sin(self.yaw), math.cos(self.yaw)
+            velocity = Vector((sn * a + cs * b, cs * a - sn * b)).normalized()
+            velocity *= FAST_SPEED if fast else NORMAL_SPEED
+            target = self.navigation.advance(self.eyes, velocity, min(elapsed, MAX_DT))
+            if (target - self.eyes).length_squared > 0:
+                self.eyes = target
+                self._draw()
+                return
+        if self.look_pending:
+            self._draw()
 
     def cancel(self, context):
+        if STREAM:
+            STREAM.PAUSE_WALK = False
         if getattr(self, "timer", None) is not None:
             context.window_manager.event_timer_remove(self.timer)
             self.timer = None
@@ -255,6 +286,8 @@ class VIEW3D_OT_shiganshina_walk(bpy.types.Operator):
                 and event.value == "PRESS"
                 and not event.is_repeat
             ):
+                if self.look_pending:
+                    self._draw()
                 self.cancel(context)
                 return {"FINISHED"}
             if event.type in {"W", "A", "S", "D"}:
@@ -265,13 +298,19 @@ class VIEW3D_OT_shiganshina_walk(bpy.types.Operator):
             elif event.type == "MOUSEMOVE":
                 dx = event.mouse_x - event.mouse_prev_x
                 dy = event.mouse_y - event.mouse_prev_y
-                self.yaw += dx * MOUSE_SCALE
-                self.pitch = max(
-                    -PITCH_LIMIT, min(PITCH_LIMIT, self.pitch + dy * MOUSE_SCALE)
-                )
-                self._draw()
+                if dx or dy:
+                    self.yaw += dx * MOUSE_SCALE
+                    self.pitch = max(
+                        -PITCH_LIMIT, min(PITCH_LIMIT, self.pitch + dy * MOUSE_SCALE)
+                    )
+                    self.look_pending = True
             elif event.type == "TIMER":
                 self._tick(event.shift)
+                # 保持步行段内的空间索引稳定，仅离开邻域时刷新。
+                if STREAM and (self.eyes - self.anchor).length >= WALK_REFRESH:
+                    update_zone(context, self.rv)
+                    self.navigation = Navigation(context)
+                    self.anchor = self.eyes.copy()
             return {"RUNNING_MODAL"}
         except Exception:
             self.cancel(context)
@@ -320,6 +359,19 @@ def supported(context):
     )
 
 
+def activate_marker(context, marker, moved=False):
+    """切帧本身会刷新场景。仅在相同帧重设取景位置时，单独刷新相机。"""
+    scene = context.scene
+    if scene.frame_current != marker.frame or scene.frame_subframe:
+        scene.frame_set(marker.frame)
+        moved = False
+    if scene.camera != marker.camera:
+        scene.camera = marker.camera
+        moved = True
+    if moved:
+        context.view_layer.update()
+
+
 class VIEW3D_OT_wall_preset(bpy.types.Operator):
     bl_idname = "view3d.wall_preset"
     bl_label = "转到场景机位"
@@ -329,10 +381,10 @@ class VIEW3D_OT_wall_preset(bpy.types.Operator):
         scene = context.scene
         if not supported(context):
             return {"CANCELLED"}
-        if not any(m.frame == self.frame for m in presets(scene)):
+        marker = next((m for m in presets(scene) if m.frame == self.frame), None)
+        if marker is None:
             return {"CANCELLED"}
-        scene.frame_set(self.frame)
-        context.view_layer.update()
+        activate_marker(context, marker)
         c = scene.camera
         sp = context.space_data
         rv = sp.region_3d
@@ -402,12 +454,9 @@ class VIEW3D_OT_wall_capture(bpy.types.Operator):
         c.data.clip_end = sp.clip_end
         c.data.lens = sp.lens * 0.5
         c.data.sensor_width = 36
-        scene.frame_set(marker.frame)
-        scene.camera = c
+        activate_marker(context, marker, moved=True)
         sp.use_local_camera = True
         sp.camera = c
-        c.update_tag()
-        context.view_layer.update()
         self.report({"INFO"}, "已同步个人相机和近景树。按 F12 渲染。")
         return {"FINISHED"}
 
@@ -425,6 +474,47 @@ def register_views():
     bpy.types.VIEW3D_HT_header.prepend(draw_tools)
 
 
-if __name__ == "__main__":
+def start_workspace(metric, args):
+    """只识别 Blender 参数分隔符后、与当前工程匹配的启动视角。"""
+    if "--" not in args:
+        return None
+    option, prefix = ("--street", "03 ") if metric else ("--overview", "02 ")
+    if option not in args[args.index("--") + 1 :]:
+        return None
+    return next((ws for ws in bpy.data.workspaces if ws.name.startswith(prefix)), None)
+
+
+def update_zone(context, rv):
+    if STREAM and STREAM.RUN and STREAM.RUN.active:
+        STREAM.RUN.apply(rv, True)
+        context.view_layer.update()
+
+
+def enable_streaming(context, workspace):
+    global STREAM
+    path = Path(__file__).resolve().with_name("stream.py")
+    if not path.is_file():
+        print("未找到分区浏览脚本，使用普通实体视图。")
+        return
+    spec = importlib.util.spec_from_file_location("wall_stream", path)
+    controller = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    controller.register(context, workspace)
+    STREAM = controller
+
+
+def start(args):
+    """仅为当前会话启用浏览功能和指定的初始工作区。"""
     register_views()
-    register()
+    metric = bpy.context.scene.unit_settings.scale_length == 1
+    if metric:
+        register()
+    workspace = start_workspace(metric, args)
+    if workspace is not None and bpy.context.window is not None:
+        bpy.context.window.workspace = workspace
+    if bpy.context.scene.get("浏览分区数"):
+        enable_streaming(bpy.context, workspace)
+
+
+if __name__ == "__main__":
+    start(sys.argv)

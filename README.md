@@ -1,81 +1,67 @@
-# Attack on Titan 3D Modeling
+# 三重城墙与希干希纳 · 第十二版
 
-**第十一版 · 希干希纳与三重城墙**
+[完整 Blender 工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v12/attack-on-titan-v12.zip) · [高清相册](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v12/aot-gallery-v12.zip) · [单棵山丘大树](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v12/hill-tree.blend) · [保留的第十一版](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v11)
 
-[下载完整工程 ZIP · 326 MB](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v11/attack-on-titan-v11.zip)　·　[查看版本说明](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v11)
+![王宫前庭](景点/27.png)
 
-![希干希纳全城与南郊](previews/v11-skyline.png)
+## 先选一种打开方式
 
-[全城俯视图 · 3200 × 1800](previews/v11-plan.png)　·　[斜向鸟瞰 · 2368 × 1332](previews/v11-skyline.png)
+下载上面的 ZIP 并完整解压。完整包已经包含独立树和相册。Windows 下建议一次只开一份工程。Blender 4.5.17 LTS 已实测。Git 用户需要 Git LFS，进入仓库后运行 `git lfs pull`。GitHub 自动生成的 Source code 压缩包可能只带模型指针。
 
-北面主墙与南面的半圆城墙围出希干希纳。沿主街可以往返南北门，东侧运河上有四座石桥。整座城区已渲染远景，近景细化集中在主街、河港和山丘。两张鸟瞰图在整包上传后补充，单独放在仓库的 previews 目录。
-
-## 换一台电脑打开
-
-1. 安装 [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/)。项目在 Blender 4.5.17 LTS 验证，渲染默认走 CPU。
-2. 在 [公开下载页](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/tag/v11) 选 **attack-on-titan-v11.zip**，完整解压。项目主页的 Source code 压缩包可能只含大文件指针。
-3. 第一次先打开 **models/shiganshina-walk-v11.blend**。打开即在南门外，按 **F12** 渲染完整材质及光照。需要看全图时再打开 **models/attack-on-titan-world-v11.blend**。为减少占用，建议一次只开一份。
-
-| 工程 | 范围 | 顶部标签 |
+| 想看什么 | 双击打开 | 到哪里找 |
 | --- | --- | --- |
-| [希干希纳精细版](models/shiganshina-walk-v11.blend) · 约 118 MB | 用米计量，942 栋街屋、4 座桥、2 道门、6 个普通巨人及 3 个展示角色 | 01 三位巨人、02 山丘、03 主街、04 面包房、05 树下、06 铠之巨人、07 酒馆、08 石桥、09 书店、10 屋顶、11 女巨人 |
-| [三重城墙全境](models/attack-on-titan-world-v11.blend) · 约 192 MB | 三道城墙、12 个突出区、王都、林地、15 个普通巨人及 3 个展示角色 | 01 三位巨人、02 全境、03 王都、04 地下街、05 山丘、06 王宫前庭、07 西纳住宅、08 从墙上看、09 王都街景、10 南市、11 西纳全景 |
+| 直接看高清图 | `gallery.html` | 33 张静帧，左右键切换，滚轮缩放，拖动平移，F 全屏，0 复位 |
+| 转动整张地图 | `Start-World.cmd` | 默认 02 三重墙全境。03 王都、04 地下街、05 山丘、06 王宫前庭、09 王都街景、10 南市主街 |
+| 沿街走进商铺 | `Start-City.cmd` | 默认 03 南市主街。04 面包房、07 酒馆、08 石桥、09 书店，02 和 05 看山丘大树 |
+| 单独编辑大树 | [models/hill-tree.blend](models/hill-tree.blend) | 打开其他工程，点「文件 → 追加」，进入此文件，选「Collection → Hill Tree」。只选树干按 G 即可移动整棵树 |
 
-两份都是可编辑的独立工程，各自内嵌 10 张纹理。默认显示简化光照，移动更方便。开在其中一份的修改不会自动同步到另一份。若用 Git 获取，请先安装 Git LFS。
+若启动器找不到 Blender，可把 `blender.exe` 拖到对应的 CMD 文件上。另一个选择是把便携版解压到同级 `Blender` 文件夹中。启动器只为本次会话载入脚本，无需安装插件。macOS 和 Linux 可将命令中的 `blender` 替换为本机 Blender 4.5 的可执行文件路径，并在解压目录中运行其中一条。
 
-```shell
-git lfs install
-git clone https://github.com/chasen2041maker/attack-on-titan-3d-modeling.git
-cd attack-on-titan-3d-modeling
-git lfs pull
-git lfs fsck
+```sh
+blender --disable-autoexec models/attack-on-titan-world-v12.blend -P scripts/visit.py -- --overview
+blender --disable-autoexec models/shiganshina-walk-v12.blend -P scripts/visit.py -- --street
 ```
 
-## 在城区走动
+## 看景与漫游
 
-**Windows 快捷入口**　双击根目录的 **Start-City.cmd**。如果找不到 Blender，把 blender.exe 拖到出现的窗口中回车。这个入口只为当前会话加载 [漫游工具](scripts/visit.py)，不会改 Blender 全局设置。
+- 在三维画面里滚轮缩放，按住中键旋转，Shift 加中键平移。全境是正交视角，点顶部景点标签可以直达近景。需要切回透视时按小键盘 5。
+- 在城区版的主街透视图按 F6，WASD 移动，鼠标环视，Shift 加速，Esc 结束并停在当前位置。移动时合并重复的鼠标刷新，停住后不再持续要求重绘。主街、四座桥和三家店可走通。复杂装饰和树枝的碰撞经过简化。
+- 点击「选机位」后选景点，再按 F12 渲染。也可在普通透视图点「此处取景」，再按 F12 渲染自己的视角。F11 在渲染结果和工程间切换。顶部标签只改变浏览视角，F12 使用当前相机。
+- 默认开启「分区浏览」，远处林地和街区按块显示。点这个按钮可以暂时同时载入所有浏览分区。个别视角远处的小物件会在靠近后出现，首次切场景可能暂停片刻。相册适合直接查看高清结果。
+- 直接打开 [全境工程](models/attack-on-titan-world-v12.blend) 或 [米制城区工程](models/shiganshina-walk-v12.blend) 也可用 Blender 原生工具，不会载入分区切换、选机位和 F6 步行脚本。两份工程编辑互相独立。
 
-- 点三维视图上方的 **选机位**，选 **09 南市**。按 **F6** 后移动鼠标转头，W、A、S、D 控制前后左右，按住 Shift 加速。按 Esc 或 F6 结束步行。
-- 想看当前视角的高清效果，结束移动后点 **此处取景**，再按 **F12**。这会在时间线末尾建立或更新一台个人相机，保留原有展示机位。
-- 步行支持主街、石桥和三家店的通道。碰撞使用简化几何，少数道具和树枝仍可能穿过。没有走到房屋内部的入口时，建筑只展示外观。
+![三重墙全境](景点/c01.png)
 
-**直接打开 .blend**　不用插件也能查看和编辑。鼠标放在三维画面里，按 Shift 与数字 1 左边的键，进入 Blender 原生导航。WASD 移动，Q 降低，E 升高，左键确认，Esc 取消。顶部标签用于切换视口，F12 使用时间线所选相机。
+[王都鸟瞰](景点/c21.png) · [希干希纳俯视](景点/plan.png) · [斜向鸟瞰](景点/skyline.png) · [越墙长焦](景点/above.png)
 
-整包内的说明记录了最初的私有仓库状态。仓库现已公开，下载无需登录。
+## 画面与模型的范围
 
-## 看高清画面
+全境时间线有 28 个机位。前 26 个在城区版也能找到，27 和 28 是王宫前庭与王都街面。相册收录 28 幅对应画面及 5 幅单独取景，沿用第十一版已经交付的 14 张图，本次补齐 19 张。全城已有远景，近景集中在南市、河港、山丘和王宫周边。942 栋街屋中仅三家店完成可进入的底层内装。
 
-![从南门看三位巨人](previews/v11-101.png)
+原始细节和内嵌贴图保留给 F12。全境 31,429 株树按渲染相机距离切换细节。近处的阔叶树可共享山丘大树的枝叶、根和藤，松树、冷杉和巨树有各自造型。山丘大树有 204,288 片独立叶子。浏览网格是静态缓存，原件经手动修改后缓存不会自动重建。如需修改房屋排列，先保存副本并关闭分区浏览，在大纲中隐藏「仅供浏览」集合，启用相应原件的视口显示。正式渲染始终使用原件。
 
-将时间线当前帧设为下列数字，再按 **F12**。这些数字用于选择独立静帧机位。右上角集合 **28** 管理三位特殊巨人和蒸汽。关闭整个集合的视口及渲染可见性即可只保留无名巨人。
+## 同机对比
 
-| 时间线位置 | 画面 |
-| --- | --- |
-| 1 至 5 | 三位同框、超大型巨人、铠之巨人、女巨人、[南门与身高对照](previews/v11-105.png) |
-| 6 至 10 | [坡顶](previews/v11-97.png)、[城墙与老树](previews/v11-93.png)、[树下](previews/v11-94.png)、[主街](previews/v11-71.png)、[街心树](previews/v11-99.png) |
-| 11 至 14 | 面包房、酒馆、书店、[无名巨人](previews/v11-110.png) |
-| 15 至 17 | [超大型巨人](previews/v11-106.png)、[铠之巨人](previews/v11-108.png)、[女巨人](previews/v11-109.png)的面部细节 |
-| 18 至 26 | 全景、墙顶、石桥、树梢、城墙、无名巨人特写、仰视、屋顶、外门 |
-| 27 和 28 | 仅全境工程有这两个预设，分别看宫苑与王都街景 |
+在 GTX 1650、Blender 4.5.17 上，用 1280 × 720 实体视图离屏绘制相同的 13 个转动角度。每个地点去掉头 3 次，取其余 10 次同步绘制的中位数，表内单位为毫秒。数字越小，转动视角时等待越短。结果不包括打开文件、首次上传网格、切换分区或 F12 渲染的时间。机器、后台程序和视口尺寸会影响结果。
 
-![从墙内望向超大型巨人](previews/v11-above.png)
+| 工程与地点 | 第十一版 | 第十二版分区浏览 |
+| --- | ---: | ---: |
+| 全境 · 三重墙 | 562.9 | 39.5 |
+| 全境 · 王都与王宫 | 249.8 | 58.6 |
+| 全境 · 王宫前庭 | 272.6 | 31.3 |
+| 全境 · 王都街景 | 271.7 | 35.2 |
+| 全境 · 南市主街 | 263.1 | 25.9 |
+| 全境 · 山丘大树 | 267.4 | 55.4 |
+| 城区 · 主街 | 195.5 | 30.9 |
+| 城区 · 石桥 | 35.1 | 19.7 |
 
-上图是另取的长焦静帧。相机在米制场景的 (57.6, −84, 49.45)，朝向 (0.92, −276, 52.41)，镜头 302 mm，天空取样角度单独调整。
+分区缓存会增加文件大小。全境约 382 MB，城区约 126 MB，单棵树约 40 MB。对街心树和王宫前庭做了 480 × 270、每像素 3 次采样的固定参数回归测试，两个版本的 RGB 像素一致。
 
-## 山丘与树
+## 设定与来源
 
-![树下的野花与天空](previews/v11-97.png)
+本项目是个人静态三维建模练习，按 845 年场景制作，三位巨人同时摆放用于造型与比例展示。建筑位置、城内街区和王都布局含推定设计。没有官方三维模型或精确坐标。
 
-山丘大树有 204,288 片独立叶子，用树根、侧枝、藤叶、树皮裂纹和透光材质表现近景。全境有 31,429 棵树按活动相机距离选择细节。靠近的阔叶树复用这棵树的网格，松木、冷杉和长干巨树保留各自形态。远处使用简化树，避免给每一株都复制整套网格。只移动自由视口时，近景树仍以渲染相机为准。可在快捷入口中点 **此处取景** 更新。
+[建模空间资料](docs/aot_845_modeling_reference.md)区分原作、衍生、画面推断和未知信息。原设参考半径约 250、380、480 公里。此版按个人方案使用 140、320、480 公里，西纳以城市为主，城门按西纳独角兽、罗塞和玛利亚双玫瑰布置。全境部分景物放大，城区使用米制。
 
-| 调整前 | 第十一版 |
-| --- | --- |
-| ![旧版树](previews/v11-before.png) | ![新版树](previews/v11-93.png) |
-
-## 还原范围与参考
-
-这是个人静态三维建模练习。以 845 年为基础，三位巨人同框用于身高和造型展示，未按同一段剧情摆放。几何、发型、表情和铠甲按可见特征自行重建，无官方模型或精确坐标。城内只做了三间可进入的底层店铺。其他突出区和王都仍有远景建筑。
-
-- [建模空间资料](docs/aot_845_modeling_reference.md)保留原作、衍生、画面推断及未知标记。原参考半径约 250、380、480 公里，本版采用个人选定的 140、320、480 公里。西纳以城市为主。全境局部景物有放大处理，希干希纳精细版使用米制。城门按个人方案配徽章，西纳独角兽，罗塞和玛利亚双玫瑰。
-- 角色高度参照[巨人资料表](https://www.attackontitan.nl/en/titans/)，超大型 60 米、铠之 15 米、女巨人 14 米。造型参考[超大型巨人示意](https://shingekii.neocities.org/)、[海洋堂女型巨人介绍](https://kaiyodo.co.jp/items/revoltech/nr156/)和[山丘树画面](https://www.nownews.com/news/6296259)。
-- 木材、灰泥和铺路石纹理来自 Poly Haven 的 [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks)、[Rough Plaster Broken](https://polyhaven.com/a/rough_plaster_broken) 和 [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08)。天空由程序生成。
+- 造型参考 [巨人资料](https://www.attackontitan.nl/en/titans/)、[超大型巨人示意](https://shingekii.neocities.org/)、[铠之巨人介绍](https://kaiyodo.co.jp/items/revoltech/nr156/)及[山丘树画面](https://www.nownews.com/news/6296259)。
+- 木材、灰泥和铺路石使用 Poly Haven 的 [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks)、[Rough Plaster Broken](https://polyhaven.com/a/rough_plaster_broken) 和 [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08)。天空由程序生成。

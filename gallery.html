@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>三重城墙 · 景点相册</title>
+<style>
+:root {
+  --coal: #111819;
+  --paper: #f0ede3;
+  --muted: #abb6b3;
+  --line: #354041;
+  --well: #0a1012;
+  --tint: #263334;
+  --gold: #edca88;
+  --dark-gold: #ab8c54;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
+  --digits: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  --pad: clamp(14px, 1.8vw, 34px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; color: var(--paper); background: var(--coal);
+  font: 14px/1.5 "Microsoft YaHei UI", "PingFang SC", sans-serif;
+}
+button, a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  color: inherit; background: none; text-decoration: none; border: 0; padding: 0;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+button:disabled { color: var(--line); cursor: default; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+svg { display: block; width: 19px; height: 19px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.defs { position: absolute; width: 0; height: 0; }
+#album {
+  width: 100%; height: 100vh; height: 100dvh; display: grid;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--coal);
+}
+header {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  min-height: 70px; padding: 0 var(--pad); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.brand .mark { width: 39px; height: 39px; color: var(--gold); stroke-width: 1.65; }
+.brand strong { font: 700 22px/1.3 var(--serif); letter-spacing: .09em; }
+.brand small { font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+nav { display: flex; align-self: stretch; gap: clamp(16px, 2.5vw, 40px); overflow-x: auto; scrollbar-width: none; }
+nav button { white-space: nowrap; color: var(--muted); border-block: 2px solid transparent; letter-spacing: .06em; }
+nav button[aria-pressed="true"] { color: var(--gold); border-bottom-color: currentColor; }
+.step { display: flex; align-items: center; gap: 6px; justify-self: end; }
+.step button, .actions button, .actions a { min-width: 36px; height: 36px; border-radius: 4px; }
+.step svg { width: 22px; height: 22px; }
+#page { min-width: 6.4em; text-align: center; font: 14px/1 var(--digits); letter-spacing: .05em; }
+#page span { color: var(--muted); }
+main { display: grid; grid-template-columns: minmax(0,1fr) clamp(278px,21vw,385px); min-height: 0; }
+.viewer { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; min-height: 0; }
+#stage {
+  position: relative; isolation: isolate; overflow: hidden; background: var(--well);
+  user-select: none; touch-action: none; min-height: 0; cursor: zoom-in;
+}
+#stage.enlarged { cursor: grab; }
+#stage.dragging { cursor: grabbing; }
+#picture { position: absolute; top: 50%; left: 50%; max-width: none; transform-origin: 0 0; pointer-events: none; }
+#status {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; background: var(--well); gap: 12px; padding: 20px; text-align: center;
+  color: var(--muted); cursor: default;
+}
+#retry { color: var(--gold); border: 1px solid var(--dark-gold); padding: 6px 20px; }
+footer {
+  padding: 12px var(--pad); display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; min-height: 82px; border-top: 1px solid var(--line);
+}
+h1 { font: 700 clamp(20px,1.5vw,26px)/1.4 var(--serif); margin: 0; letter-spacing: .05em; }
+#meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+#position { color: var(--gold); }
+#size:not(:empty)::before { content: "   /   "; white-space: pre; color: var(--dark-gold); }
+.actions { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.actions #fit { font: 14px/1 var(--digits); min-width: 57px; }
+#one { font: 14px/1 var(--digits); }
+.actions a, .actions #full { padding: 0 9px; font-size: 13px; }
+.divider { height: 18px; margin: 0 8px; border-left: 1px solid var(--line); }
+#strip {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  gap: 15px 11px; padding: 16px 14px; border-left: 1px solid var(--line);
+}
+.thumb { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; text-align: left; font-size: 12px; color: var(--muted); }
+.thumb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumb canvas { width: 100%; aspect-ratio: 16/9; display: block; background: var(--tint); }
+.thumb[aria-current] canvas { outline: 2px solid var(--gold); outline-offset: -2px; }
+.thumb[aria-current] { color: var(--gold); }
+.thumb i { font: 12px/1 var(--digits); margin-right: 6px; color: var(--muted); }
+.thumb[aria-current] i { color: var(--gold); }
+#album.focus-mode { position: fixed; inset: 0; z-index: 10; }
+#album.focus-mode main { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr); }
+#album.focus-mode #strip, #album.focus-mode nav { display: none; }
+#album.focus-mode header { grid-template-columns: 1fr auto; min-height: 48px; }
+#album.focus-mode .brand .mark { width: 28px; height: 28px; }
+#album.focus-mode footer { padding-block: 7px; min-height: 0; }
+@media (hover: hover) {
+  .actions button:enabled:hover, .actions a:hover, .step button:enabled:hover { background: var(--tint); color: var(--gold); }
+  .thumb:hover, nav button:hover { color: var(--gold); }
+  .thumb:not([aria-current]):hover canvas { outline: 1px solid var(--dark-gold); outline-offset: -1px; }
+}
+@media (max-width: 1100px) {
+  .brand small { display: none; }
+  .actions #full span, .actions a span { display: none; }
+  .brand strong { font-size: 20px; }
+  main { grid-template-columns: minmax(0,1fr) 236px; }
+  #strip { gap: 12px 8px; padding: 12px 10px; }
+}
+@media (max-width: 920px), (max-aspect-ratio: 5/4) {
+  header { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; min-height: 0; padding-top: 10px; row-gap: 6px; }
+  .brand { gap: 8px; }
+  .brand .mark { width: 30px; height: 30px; }
+  .brand strong { font-size: 18px; }
+  nav { grid-area: 2 / 1 / 3 / -1; height: 39px; justify-content: space-between; }
+  nav button { font-size: 13px; }
+  main { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }
+  #strip {
+    display: flex; overflow-x: auto; overflow-y: hidden; gap: 12px;
+    border-left: 0; border-top: 1px solid var(--line); padding: 13px var(--pad);
+  }
+  .thumb { flex: 0 0 clamp(110px,20vw,145px); }
+  .step { gap: 0; }
+  #page { min-width: 5.5em; font-size: 13px; }
+  #album.focus-mode header { padding-top: 5px; }
+}
+@media (max-width: 570px) {
+  .actions { width: 100%; justify-content: space-between; }
+  footer { flex-direction: column; align-items: start; padding-block: 10px; gap: 6px; }
+  h1 { font-size: 19px; }
+  #meta { margin-top: 1px; }
+  .step button { min-width: 31px; }
+  nav { gap: 14px; }
+  .brand { gap: 6px; }
+  #page { font-size: 12px; }
+  .actions #full span, .actions a span { display: inline; }
+}
+@media (max-width: 650px) and (min-height: 720px) {
+  #strip { display: grid; grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: clamp(108px,30vw,148px); }
+}
+@media (max-width: 370px) {
+  .actions #full span, .actions a span { display: none; }
+  nav button { font-size: 12px; }
+  .brand strong { font-size: 16px; }
+  nav { gap: 10px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #album { grid-template-rows: auto minmax(0,1fr); }
+  header { display: flex; justify-content: space-between; min-height: 0; padding: 2px 12px; gap: 12px; }
+  .brand { display: none; }
+  nav { gap: 12px; }
+  main { grid-template-columns: minmax(0,1fr) 136px; grid-template-rows: minmax(0,1fr); }
+  #strip { display: grid; grid-template-columns: minmax(0,1fr); overflow-x: hidden; overflow-y: auto; padding: 8px; border: 0; }
+  footer, #album.focus-mode footer { padding: 4px 12px; min-height: 0; flex-direction: row; align-items: center; }
+  h1 { font-size: 15px; }
+  #meta { font-size: 11px; margin: 0; }
+  #size, .divider, .actions #full span, .actions a span { display: none; }
+  .actions { gap: 1px; width: auto; }
+  #album.focus-mode header { min-height: 0; padding-top: 0; justify-content: end; }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="larger" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="smaller" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+    <symbol id="outside" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 4h7v7M20 4 10 14"/></symbol>
+  </defs>
+</svg>
+<div id="album">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="19" stroke-dasharray="25 4.845" stroke-dashoffset="-2.4"/>
+        <circle cx="24" cy="24" r="13" stroke-dasharray="16 4.42" stroke-dashoffset="-2.2"/>
+        <circle cx="24" cy="24" r="7"/>
+        <path d="M24 1v11M24 36v11M1 24h11M36 24h11"/>
+        <path d="m24 19 2 6-2 4-2-4z" fill="currentColor" stroke="none"/>
+      </svg>
+      <strong>三重城墙</strong><small>景点相册</small>
+    </div>
+    <nav id="filters" aria-label="按地点浏览"></nav>
+    <div class="step">
+      <button id="prev" aria-label="上一张" title="上一张（←）"><svg><use href="#left"/></svg></button>
+      <div id="page"><b id="index"></b><span id="total"></span></div>
+      <button id="next" aria-label="下一张" title="下一张（→）"><svg><use href="#right"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="viewer" aria-label="大图查看">
+      <div id="stage" tabindex="0" title="滚轮缩放，拖动查看，双击放大或复位">
+        <img id="picture" alt="" draggable="false" decoding="async" fetchpriority="high">
+        <div id="status" role="status"><span id="notice">正在打开图片…</span><button id="retry" hidden>重新加载</button></div>
+      </div>
+      <footer>
+        <div aria-live="polite" aria-atomic="true">
+          <h1 id="title"></h1>
+          <div id="meta"><span id="position"></span><span id="size"></span></div>
+        </div>
+        <div class="actions" role="group" aria-label="查看工具">
+          <button id="out" title="缩小（−）" aria-label="缩小"><svg><use href="#minus"/></svg></button>
+          <button id="fit" title="适应窗口（0）" aria-label="适应窗口"></button>
+          <button id="in" title="放大（+）" aria-label="放大"><svg><use href="#plus"/></svg></button>
+          <button id="one" title="实际像素（1）" aria-label="实际像素">1:1</button>
+          <div class="divider"></div>
+          <a id="open" target="_blank" rel="noopener" title="在新标签页打开原图" aria-label="打开原图"><svg><use href="#outside"/></svg><span>原图</span></a>
+          <button id="full" title="全屏（F）" aria-label="全屏"><svg><use href="#larger"/></svg><span>全屏</span></button>
+        </div>
+      </footer>
+    </section>
+    <aside id="strip" aria-label="景点缩略图"></aside>
+  </main>
+</div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const album = byId('album'), strip = byId('strip'), stage = byId('stage'), image = byId('picture');
+const groups = ['全部', '全景', '王都', '希干希纳', '山丘', '墙外'];
+const scenes = [
+  ['27', 2, '王宫前庭'], ['c01', 1, '三重城墙全境'], ['c21', 2, '王都鸟瞰'],
+  ['28', 2, '王都街景'], ['skyline', 1, '希干希纳鸟瞰'], ['plan', 1, '希干希纳俯视'],
+  ['09', 3, '南市主街'], ['10', 3, '街心树荫'], ['20', 3, '石桥与水街'],
+  ['11', 3, '麦穗面包房'], ['12', 3, '铜杯酒馆'], ['13', 3, '蓝页书店'],
+  ['25', 3, '屋顶与城墙'], ['26', 3, '石拱与门环'],
+  ['06', 4, '花丛里的老树'], ['07', 4, '风吹过山丘'], ['08', 4, '老树荫下'],
+  ['21', 4, '光与树梢'], ['22', 4, '朝南望城墙'],
+  ['above', 5, '越墙长焦'], ['18', 5, '墙顶与荒野'], ['19', 5, '从城顶看巨人'],
+  ['05', 5, '南门与旧道'], ['01', 5, '南门外的巨人'], ['24', 5, '站在巨人脚下'],
+  ['02', 5, '超大型巨人'], ['15', 5, '眼窝与齿列'], ['03', 5, '铠之巨人'],
+  ['16', 5, '铁面特写'], ['04', 5, '女巨人的架势'], ['17', 5, '女巨人近景'],
+  ['14', 5, '无名巨人'], ['23', 5, '无名巨人特写']
+].map(([id, group, title]) => ({id, group, title, src: '景点/' + id + '.png'}));
+const number = value => String(value).padStart(2, '0');
+const frame = scene => /^\d\d$/.test(scene.id);
+function label(scene) {
+  if (frame(scene)) return (Number(scene.id) > 26 ? '全境工程' : 'Blender') + ' · 第 ' + scene.id + ' 帧';
+  if (scene.id.startsWith('c')) return '全境工程 · 相机 ' + scene.id.slice(1);
+  return '独立取景';
+}
+
+let shown = scenes;
+let current, loaded = false, scale = 1, minScale = 1, dx = 0, dy = 0;
+const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value));
+const capacity = () => Math.max(4, minScale * 4);
+function paint() {
+  if (!loaded) return;
+  const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+  dx = clamp(dx, Math.max(0, (w - stage.clientWidth) / 2));
+  dy = clamp(dy, Math.max(0, (h - stage.clientHeight) / 2));
+  image.style.transform = 'translate(' + (dx-w/2) + 'px,' + (dy-h/2) + 'px) scale(' + scale + ')';
+  byId('fit').textContent = Math.round(scale * 100) + '%';
+  byId('out').disabled = scale <= minScale;
+  byId('in').disabled = scale >= capacity();
+  stage.classList.toggle('enlarged', scale > minScale);
+}
+function fit() {
+  if (!loaded) return;
+  minScale = Math.min(stage.clientWidth / image.naturalWidth, stage.clientHeight / image.naturalHeight, 1);
+  scale = minScale;
+  dx = dy = 0;
+  paint();
+}
+function zoom(target, x=0, y=0) {
+  if (!loaded || !scale) return;
+  const next = Math.max(minScale, Math.min(capacity(), target));
+  dx = x - (x - dx) * next / scale;
+  dy = y - (y - dy) * next / scale;
+  scale = next;
+  paint();
+}
+function centerOf(event) {
+  const box = stage.getBoundingClientRect();
+  return [event.clientX - box.left - box.width/2, event.clientY - box.top - box.height/2];
+}
+function load() {
+  loaded = true;
+  byId('size').textContent = image.naturalWidth + ' × ' + image.naturalHeight;
+  byId('status').hidden = true;
+  fit();
+}
+function fail() {
+  byId('notice').textContent = '无法打开 ' + current.src + '。请确认相册和「景点」文件夹已一起解压。';
+  byId('retry').hidden = false;
+}
+function select(scene) {
+  current = scene;
+  const index = shown.indexOf(scene);
+  byId('index').textContent = number(index + 1);
+  byId('total').textContent = ' / ' + number(shown.length);
+  byId('title').textContent = scene.title;
+  byId('position').textContent = label(scene);
+  byId('size').textContent = '';
+  byId('fit').textContent = '适应';
+  byId('open').href = scene.src;
+  document.title = scene.title + ' · 三重城墙';
+  byId('status').hidden = false;
+  byId('notice').textContent = '正在打开图片…';
+  byId('retry').hidden = true;
+  loaded = false;
+  image.alt = scene.title;
+  image.src = scene.src;
+  for (const item of scenes) {
+    if (item === scene) item.button.setAttribute('aria-current','true');
+    else item.button.removeAttribute('aria-current');
+  }
+  reveal();
+}
+function reveal() {
+  current.button.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+function advance(step) {
+  select(shown[(shown.indexOf(current) + step + shown.length) % shown.length]);
+}
+function filter(group) {
+  shown = group ? scenes.filter(s => s.group === group ||
+    (group === 1 && s.id === 'c21') || (group === 3 && ['plan','skyline'].includes(s.id))) : scenes;
+  for (const item of scenes) item.button.hidden = !shown.includes(item);
+  Array.from(byId('filters').children).forEach((el, index) => el.setAttribute('aria-pressed', String(index === group)));
+  strip.scrollTo(0,0);
+  select(shown.includes(current) ? current : shown[0]);
+}
+
+// 缩略图按可见范围逐张解码，画到小画布后释放原图引用。
+const queue = new Set();
+let decoding = false;
+async function decodeVisible() {
+  if (decoding) return;
+  decoding = true;
+  while (queue.size) {
+    const button = queue.values().next().value;
+    queue.delete(button);
+    if (button.hidden) continue;
+    const canvas = button.firstElementChild;
+    const pic = new Image();
+    pic.src = button.dataset.src;
+    try {
+      await pic.decode();
+      const factor = Math.max(canvas.width / pic.width, canvas.height / pic.height);
+      const w = pic.width * factor, h = pic.height * factor;
+      canvas.getContext('2d').drawImage(pic, (canvas.width-w)/2, (canvas.height-h)/2, w, h);
+      observer.unobserve(button);
+    } catch {
+      const context = canvas.getContext('2d');
+      context.fillStyle = getComputedStyle(button).color;
+      context.font = '22px sans-serif';
+      context.fillText('无法打开', 16, 38);
+    }
+  }
+  decoding = false;
+}
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) queue.add(entry.target);
+    else queue.delete(entry.target);
+  }
+  decodeVisible();
+}, {root:strip, rootMargin:'140px'});
+function thumbnail(scene) {
+  const button = document.createElement('button');
+  const canvas = document.createElement('canvas');
+  canvas.width = 304; canvas.height = 171;
+  canvas.setAttribute('aria-hidden','true');
+  const caption = document.createElement('span');
+  if (frame(scene)) {
+    const index = document.createElement('i');
+    index.textContent = scene.id;
+    caption.append(index);
+  }
+  caption.append(scene.title);
+  button.className = 'thumb';
+  button.dataset.src = scene.src;
+  button.title = scene.title + ' · ' + label(scene);
+  button.setAttribute('aria-label', button.title);
+  button.append(canvas, caption);
+  button.onclick = () => select(scene);
+  strip.append(button);
+  scene.button = button;
+  observer.observe(button);
+}
+function setMode(active) {
+  album.classList.toggle('focus-mode', active);
+  const name = active ? '退出全屏' : '全屏';
+  const full = byId('full');
+  full.querySelector('span').textContent = name;
+  full.querySelector('use').setAttribute('href', active ? '#smaller' : '#larger');
+  full.title = name + '（F）';
+  full.setAttribute('aria-label', name);
+  if (!active) reveal();
+}
+async function toggleFull() {
+  if (document.fullscreenElement) {
+    await document.exitFullscreen();
+  } else if (album.classList.contains('focus-mode')) {
+    setMode(false);
+  } else {
+    setMode(true);
+    try {
+      await album.requestFullscreen();
+    } catch {
+      // 不允许原生全屏的浏览器仍然使用隐藏目录的页面全屏。
+      setMode(true);
+    }
+  }
+}
+document.addEventListener('fullscreenchange', () => setMode(Boolean(document.fullscreenElement)));
+byId('prev').onclick = () => advance(-1);
+byId('next').onclick = () => advance(1);
+byId('fit').onclick = fit;
+byId('one').onclick = () => zoom(1);
+byId('in').onclick = () => zoom(scale * 1.4);
+byId('out').onclick = () => zoom(scale / 1.4);
+byId('full').onclick = toggleFull;
+byId('retry').onclick = () => select(current);
+strip.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || strip.scrollWidth <= strip.clientWidth || event.deltaX) return;
+  event.preventDefault();
+  strip.scrollLeft += event.deltaY;
+}, {passive:false});
+image.onload = load;
+image.onerror = fail;
+new ResizeObserver(fit).observe(stage);
+
+const pointers = new Map();
+const gap = () => {
+  const [a,b] = pointers.values();
+  return Math.hypot(a[0]-b[0], a[1]-b[1]);
+};
+stage.onpointerdown = event => {
+  if (!loaded || event.button !== 0) return;
+  stage.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, centerOf(event));
+  if (scale > minScale) stage.classList.add('dragging');
+};
+stage.onpointermove = event => {
+  const old = pointers.get(event.pointerId);
+  if (!old || !loaded) return;
+  const oldGap = pointers.size === 2 ? gap() : 0;
+  const point = centerOf(event);
+  pointers.set(event.pointerId, point);
+  if (oldGap > 0) {
+    const [a,b] = pointers.values();
+    zoom(scale * gap() / oldGap, (a[0]+b[0])/2, (a[1]+b[1])/2);
+  } else if (pointers.size === 1 && scale > minScale) {
+    dx += point[0] - old[0];
+    dy += point[1] - old[1];
+    paint();
+  }
+};
+stage.onlostpointercapture = event => {
+  pointers.delete(event.pointerId);
+  if (!pointers.size) stage.classList.remove('dragging');
+};
+stage.ondblclick = event => {
+  if (scale > minScale) fit();
+  else zoom(Math.max(1, minScale * 2), ...centerOf(event));
+};
+stage.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  zoom(scale * Math.pow(1.2, -Math.sign(event.deltaY)), ...centerOf(event));
+}, {passive:false});
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const actions = {
+    ArrowLeft: () => advance(-1), ArrowRight: () => advance(1),
+    Home: () => select(shown[0]), End: () => select(shown[shown.length-1]),
+    '0':fit, '1': () => zoom(1), '=':byId('in').onclick, '+':byId('in').onclick,
+    '-':byId('out').onclick, f:toggleFull,
+    Escape: () => album.classList.contains('focus-mode') ? toggleFull() : fit()
+  };
+  const action = actions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  if (action) {
+    event.preventDefault();
+    action();
+  }
+});
+groups.forEach((name, i) => {
+  const choice = document.createElement('button');
+  choice.textContent = name;
+  choice.onclick = () => filter(i);
+  byId('filters').append(choice);
+});
+scenes.forEach(thumbnail);
+filter(0);
+</script>
+</body>
+</html>
