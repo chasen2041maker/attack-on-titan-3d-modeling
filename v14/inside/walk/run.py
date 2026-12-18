@@ -1,0 +1,122 @@
+"""在独立的图形界面进程中复测室内脚本的输入和绘制。"""
+
+from pathlib import Path
+import json
+import subprocess
+import time
+import tempfile
+import argparse
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from west.walk.run import _window, _gpu, _execute
+
+HERE = Path(__file__).resolve().parent
+
+
+def run_input(blender, folder, output):
+    """仅向专用 Blender 测试窗口内投递事件，结果验证同一次启动。"""
+    model = (folder / "shiganshina-walk.blend").resolve(strict=True)
+    starter = (folder / "walk/start.py").resolve(strict=True)
+    output.mkdir(parents=True, exist_ok=True)
+    target = (output / "walk_input.json").resolve()
+    start = time.time()
+    args = [
+        str(blender),
+        "--factory-startup",
+        "--disable-autoexec",
+        "--enable-event-simulate",
+        str(model),
+        "--python-exit-code",
+        "2",
+        "-P",
+        str(starter),
+        "-P",
+        str(HERE / "test_input_blender.py"),
+        "--",
+        str(target),
+        str(start),
+    ]
+    with tempfile.TemporaryFile() as log:
+        try:
+            subprocess.run(
+                args,
+                check=True,
+                timeout=60,
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                **_window(),
+            )
+            report = json.loads(target.read_text(encoding="utf8"))
+            if report["status"] != "complete" or report["start_utc"] != start:
+                raise RuntimeError("按键测试未完成")
+        except Exception:
+            log.seek(0)
+            print(log.read().decode("utf8", errors="replace")[-1500:])
+            raise
+    print("INSIDE_INPUT", list(report["events"]), flush=True)
+
+
+def run(blender, folder, output):
+    """对给定步行包在独立进程实绘，报错时保留部分数据并打印最后一段日志。"""
+    target = output / "walk_bench.json"
+    output.mkdir(parents=True, exist_ok=True)
+    model = folder / "shiganshina-walk.blend"
+    starter = folder / "walk/start.py"
+    before = _gpu()
+    with tempfile.TemporaryFile() as log:
+        start = time.time()
+        args = [
+            str(blender),
+            "--factory-startup",
+            "--disable-autoexec",
+            str(model.resolve(strict=True)),
+            "--python-exit-code",
+            "2",
+            "-P",
+            str(starter.resolve(strict=True)),
+            "-P",
+            str(HERE / "bench.py"),
+            "--",
+            str(target.resolve()),
+            str(start),
+        ]
+        try:
+            samples = _execute(args, start, log, before)
+            report = json.loads(target.read_text(encoding="utf8"))
+            if report["status"] != "complete" or report["start_utc"] != start:
+                raise RuntimeError("本轮步行测试没有完整数据")
+        except Exception:
+            log.seek(0)
+            print(log.read().decode("utf8", errors="replace")[-1500:])
+            raise
+    report.update(
+        model_bytes=model.stat().st_size,
+        gpu0_before_mib=before,
+        gpu0_elapsed_s_used_mib=samples,
+        gpu0_peak_mib=max((v for _, v in samples), default=None),
+    )
+    target.write_text(
+        json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+        encoding="utf8",
+    )
+    print(
+        "INSIDE_COMPLETE",
+        report["open_s"],
+        report["max_static_ms"],
+        report["gpu0_peak_mib"],
+        {key: r["fps"] for key, r in report["walk"].items()},
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("blender", type=Path)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--input-only", action="store_true")
+    parsed = parser.parse_args()
+    task = run_input if parsed.input_only else run
+    task(parsed.blender, parsed.folder, parsed.output)
