@@ -24,21 +24,30 @@ def device(scene, cpu):
     scene.cycles.device = "GPU"
 
 
-def render(out, preset, shots=None, cpu=False):
+def render(out, preset, shots=None, cpu=False, comparison=False):
     scene = bpy.context.scene
+    refs = ()
+    if comparison:
+        from aotgen.qa.compare import IDS, verify
+
+        refs = IDS
+        scene.render.use_stamp_filename = False
     device(scene, cpu)
     for light in ("morning", "evening") if preset == "both" else (preset,):
         daylight.change(out, light)
-        cameras = (*VIEWS, "Garrison")
+        cameras = (*VIEWS, *refs) if comparison else (*VIEWS, "Garrison")
         for key in shots or cameras:
             if key not in cameras:
                 raise ValueError(key)
             camera = scene.objects[key]
             scene.camera = camera
+            if key in refs:
+                verify(camera)
+                verify(camera.evaluated_get(bpy.context.evaluated_depsgraph_get()))
             daylight.frame(scene, key)
             name = light + "_" + key
             scene.render.filepath = str(out / (name + ".png"))
-            print("M3_START", name, flush=True)
+            print("M4_START" if comparison else "M3_START", name, flush=True)
             start = time.perf_counter()
             if bpy.ops.render.render(write_still=True) != {"FINISHED"}:
                 raise RuntimeError(name)
@@ -67,4 +76,4 @@ def render(out, preset, shots=None, cpu=False):
                     ],
                 ),
             )
-            print("M3_RENDER", name, elapsed, flush=True)
+            print("M4_RENDER" if comparison else "M3_RENDER", name, elapsed, flush=True)
