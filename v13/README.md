@@ -1,6 +1,12 @@
 # 希干希纳 · 第十三版
 
-**M1 单栋立面打样，等待确认**　[完整工程和四张图](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m1/shiganshina-v13-m1.zip) · [制作报告](docs/reports/M1.md) · [材质和来源](docs/materials_m1.md)
+**M2 内门白模街区，等待确认**　[下载完整工程](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m2/shiganshina-v13-m2.zip) · [七张图和制作报告](docs/reports/M2.md) · [步行说明](tools/aotgen/walk/README.md)
+
+本轮看 200 × 200 米的街区布局和比例。解压后打开 `index.html`，可切换六个机位、量测图和地块地图。输入楼号即可查看用途和尺寸。白模通过浅色材质区分木构、墙身和水面，正式贴图安排在 M3。
+
+**在 Windows 上步行**　安装 Blender 4.5.17 LTS 后双击 `Start-Walk.cmd`。鼠标移到 3D 视口，按 F6 开始。WASD 移动，鼠标转向，Shift 快走，数字键 1 至 4 切换主街、石桥、背巷和集市，Esc 退出步行。直接打开 `shiganshina-m2.blend` 可检查模型和相机。主文件引用同一包里的 48 个资产库，请保留全部子目录。
+
+**M1 单栋立面打样已确认**　[完整工程和四张图](https://github.com/chasen2041maker/attack-on-titan-3d-modeling/releases/download/v13-m1/shiganshina-v13-m1.zip) · [制作报告](docs/reports/M1.md) · [材质和来源](docs/materials_m1.md)
 
 完整解压后打开 `index.html`，点图可放大。用 Blender 4.5.17 LTS 打开同级的 `apothecary.blend`。请把 `v13/` 和 `textures/` 连同主文件一起保留。打开已有工程无需安装 Python 或运行脚本。默认显示实体颜色。鼠标中键旋转，滚轮缩放，Shift 加中键平移，小键盘 0 切换相机，F12 渲染。
 
@@ -10,7 +16,19 @@
 
 - [契约](docs/contracts.md)规定规格、资产、插槽、材质、碰撞和单元的接口。[决策记录](docs/decisions.md)区分设定、实测与提案。
 - [美术圣经](docs/art_bible.md)记录参考来源、光照、风化和验收方式。[镜头清单](docs/golden.md)列出六个新镜头和五个旧机位。
-- `sample_block` 只开放 `spec`。街区白模与同机位对比按[任务书](../docs/v13_codex_brief.md)逐项进行。
+- [任务书](../docs/v13_codex_brief.md)列出了各阶段的交付范围。样板街区与单栋打样使用独立目录。
+
+## 重建内门街区
+
+在仓库根目录运行。将 `$bl` 设为 Blender 4.5.17 LTS 的程序路径。系统 Python 需装好下文的 jsonschema 与 Playwright，并准备 Chromium。白模无需下载贴图。完整构建会用 CUDA 出图，随后在独立进程中测试加载和 GPU 绘制，需有可用的 Windows 图形桌面。仅检查几何和工程时可加 `--stage build`。
+
+```powershell
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --seed 845 --out ../m2-rebuild
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/build.py -- --target sample_block --stage build --seed 845 --out ../m2-second
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 2 -P v13/tools/aotgen/qa/verify_block.py -- ../m2-rebuild ../m2-second
+```
+
+第一步的 `all` 也可分开执行 `build`、`render`、`report`。在 `render` 末尾加 `--shots G1 G3` 可重拍指定镜头。整套审阅页需要 G1–G6 和 Measure 的原片及记录。第三条命令比较两份清单和导航数据，重开第一份工程，核验外链、网格与变换，再重走固定路线。
 
 ## 重建单栋
 
