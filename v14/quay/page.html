@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>希干希纳 · 运河两岸 | 04</title>
+<style>
+:root{color-scheme:dark;--bg:#101e20;--panel:#172a2c;--sand:#edc78b;--ivory:#f4f0e3;--muted:#a9c0b9;--rules:#365050;--ink:#152b2d;--white:white;--water:#366467;--paper:#d6cfb7;--house:#a7a38b;--carmine:#a34229;--shade:#0c1618ad;--soft:#e5ddc7;--serif:"Noto Serif CJK SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none}button{border:0;background:none;padding:0}a:hover,button:hover{color:var(--sand)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:3px}[hidden]{display:none!important}
+.wrap{width:min(1520px,94%);margin:auto}
+header,.brand,nav,.row,.head,.spec,.tools,.controls{display:flex;align-items:center}header,.row,.head,.spec{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--rules);margin-bottom:24px;gap:15px}
+.brand{gap:15px}.logo{width:57px;color:var(--sand)}h1,h2{font-family:var(--serif);margin:0;font-weight:600}
+h1{font-size:24px;letter-spacing:.1em;line-height:1.28}small,.numeric{color:var(--sand);letter-spacing:.14em;font:11px/1.6 Consolas,monospace}
+nav{gap:6px;font-size:14px}nav button{border-radius:4px;padding:8px 14px;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--ink);background:var(--sand)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,21vw,320px);gap:24px}
+article{min-width:0}figure{--divider:50%;position:relative;aspect-ratio:16/9;margin:0;background:var(--panel);overflow:hidden;border-radius:5px}
+figure img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--divider)) 0 0)}
+#split{position:absolute;inset:0;cursor:ew-resize;touch-action:none}
+#split span{position:absolute;top:16px;left:16px;color:var(--white);background:var(--shade);border-radius:4px;padding:4px 12px;font-size:12px}
+#split .now{left:auto;right:16px}
+#rail{position:absolute;left:var(--divider);top:0;width:2px;height:100%;background:var(--white)}
+#rail:after{content:"↔";font-size:22px;position:absolute;transform:translate(-50%,-50%);left:1px;top:50%;display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:var(--ivory);color:var(--ink)}
+#slider{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#split:focus-within #rail:after{outline:3px solid var(--sand)}
+#light{position:absolute;right:12px;bottom:12px;padding:6px 13px;border-radius:4px;background:var(--shade);font-size:13px}
+.head{gap:12px;margin-top:17px}.tools{gap:10px}.tools button{width:38px;height:38px;border-radius:50%;border:1px solid var(--rules);font-size:21px}
+h2{font-size:clamp(22px,2vw,31px);letter-spacing:.07em}
+#label{font-size:12px}.lead{color:var(--muted);margin:6px 0 19px}
+#strip{display:flex;gap:10px;overflow:auto;padding:2px 0 8px;scrollbar-width:thin}
+#strip button{min-width:106px;flex:1;font-size:13px;text-align:left;color:var(--muted)}
+#strip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;opacity:.72;margin-bottom:7px}
+#strip button[aria-pressed=true] img,#strip button:hover img{opacity:1;outline:2px solid var(--sand);outline-offset:-2px}
+#strip button[aria-pressed=true]{color:var(--sand)}
+aside{border:1px solid var(--rules);padding:18px;background:var(--panel);border-radius:5px;align-self:start}
+.row strong{font-size:16px;font-weight:500}.row .numeric{font-size:13px}
+#map{display:block;margin:14px 0 8px;width:100%;height:auto;max-height:41vh;border-radius:3px;background:var(--paper);color:var(--ink);font-size:7px}
+#map text{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:2px;stroke-linejoin:round}
+.foot{display:flex;gap:18px;font-size:12px;color:var(--muted);align-items:center}
+.foot span:before{content:"";display:inline-block;margin-right:7px;border-radius:50%;height:8px;width:8px;background:var(--sand)}
+.foot span:last-child:before{height:2px;width:13px;background:var(--ivory);border-radius:0;vertical-align:middle}
+h3{margin:17px 0 10px;border-top:1px solid var(--rules);font-size:16px;font-weight:500;padding-top:12px}
+aside p{font-size:13px;color:var(--muted);margin:9px 0}aside b{color:var(--ivory);font-family:Consolas,monospace;font-weight:500}
+kbd{font-family:Consolas,monospace;border:1px solid var(--rules);border-radius:4px;padding:1px 6px;color:var(--sand);white-space:nowrap}
+.controls{gap:12px;font-size:13px;margin-top:15px;color:var(--sand);flex-wrap:wrap}
+.controls a{border-bottom:1px dotted var(--sand)}
+footer{border-top:1px solid var(--rules);color:var(--muted);padding:17px 0 22px;margin:19px auto 0;font-size:12px}
+#fail{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--panel);z-index:3}
+#fail button{color:var(--sand)}
+@media(max-width:970px){main{grid-template-columns:1fr}aside{display:grid;gap:20px;grid-template-columns:1fr 1fr}h3{margin:0}header{flex-wrap:wrap}#map{max-height:330px}}
+@media(max-width:610px){.wrap{width:92%}header{margin-bottom:14px;padding:16px 0}h1{font-size:21px}.logo{width:44px}nav{width:100%;font-size:13px;gap:0;justify-content:space-between}nav button{padding:6px 9px}.lead{font-size:14px}#label{font-size:10px;letter-spacing:0}aside{display:block}h3{margin-top:20px}.tools{gap:5px}.tools button{height:31px;width:31px}#split span{font-size:10px;top:8px;left:8px}#split .now{right:8px}#light{font-size:11px;bottom:6px;right:6px}}
+#stops g{cursor:pointer;outline:none}#stops circle{fill:var(--ink);stroke:var(--ivory);stroke-width:.8}#stops text{fill:var(--ivory);font-family:Consolas,monospace;font-size:7px;stroke:none;text-anchor:middle}
+#stops g:is([aria-pressed=true],:hover,:focus-visible) circle{fill:var(--sand);stroke:var(--ink)}
+#stops g:is([aria-pressed=true],:hover,:focus-visible) text{fill:var(--ink)}
+</style>
+<body><div class="wrap">
+<header>
+<div class="brand"><svg viewBox="0 0 60 52" fill="none" stroke="currentColor" stroke-width="1.8" class="logo" aria-hidden="true">
+<path d="M3 17h54v18h-3a7 7 0 0 0-14 0h-2a8 9 0 0 0-16 0h-2a7 7 0 0 0-14 0H3zM2 12h56M8 12V6h5v6m34 0V6h5v6M30 12V1 M9 41q5-4 10 0t10 0 10 0 10 0M17 47q5-4 10 0t10 0 10 0"/></svg>
+<div><small>SHIGANSHINA　/　845　·　V14.04</small><h1>希干希纳 · 运河两岸</h1></div></div>
+<nav aria-label="图集"><button data-set="frames">沿河渲染</button><button data-set="compare">原位对照</button><button data-set="details">勘景小样</button><button data-set="walk">步行视角</button></nav>
+</header>
+<main>
+<article>
+<figure id="frame">
+<img id="hero" alt="河岸场景">
+<div id="split" hidden><img id="old" src="reference/G2.png" alt="M4 旧版桥心"><span>第十三版</span><span class="now">第十四版</span><div id="rail"></div><input id="slider" type="range" min="0" max="100" value="50" aria-label="原图可见比例"></div>
+<a id="light" href="shots/Cargo.png" target="_blank" rel="noopener">查看原图 ↗</a>
+<div id="fail" hidden>此图未能加载，请确认已经完整解压。<button id="retry">重新读取</button></div>
+</figure>
+<div class="head"><div><small id="label"></small><h2 id="title" aria-live="polite"></h2></div>
+<div class="tools" id="tools"><button id="back" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div>
+</div>
+<p class="lead" id="caption"></p>
+<div id="strip" aria-label="选择画面"></div>
+</article>
+<aside><section>
+<div class="row"><strong>河岸导览</strong><span class="numeric">@LENGTH@ m</span></div>
+<svg id="map" viewBox="53 -2 156 190" preserveAspectRatio="xMidYMid meet" role="group" aria-label="沿河导览路线和当前镜头所在位置，上北下南">
+<rect x="50" y="-8" height="210" width="170" fill="var(--paper)"/>
+<g fill="var(--house)" stroke="var(--soft)" stroke-width=".55">@BUILDINGS@</g>
+<path d="M115.46 -3H144.54V194H115.46Z" fill="var(--water)"/>
+<g fill="var(--soft)" stroke="var(--house)" stroke-width=".75">
+<path d="M50 0H210V10H50Z M101 161H159V168H101Z M115 104H119.56V144H115Z M138.44 75H145V129H138.44Z"/>
+</g>
+<path d="M160 -2V190" stroke="var(--house)" stroke-dasharray="2 2" fill="none"/>
+<polyline points="@ROUTE@" stroke="var(--ivory)" stroke-width="2.9" fill="none" stroke-linejoin="round"/>
+<polyline points="@ROUTE@" stroke="var(--carmine)" stroke-width="1.18" fill="none" stroke-linejoin="round"/>
+<g><text x="101" y="20">北水闸</text><text x="77" y="121">西码头</text><text x="157" y="97">东岸货台</text><text x="117" y="181">石桥</text><text x="169" y="150">东街</text>
+<path d="M193 30V17l-3 6m3-6 3 6" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="190.3" y="14">N</text></g>
+<g id="pin"><circle r="5" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.3"/><circle r="1.6" fill="var(--ink)"/></g>
+<g id="stops"></g>
+</svg>
+<div class="foot"><span id="location">当前机位</span><span>导览路线</span></div></section>
+<section><h3>进城走一走</h3>
+<p>在解压后的文件夹中双击 <b>Start-Walk.cmd</b>，把鼠标移入三维画面，按 <kbd>F6</kbd> 开始。</p>
+<p><kbd>P</kbd> 沿河导览　<kbd>1–7</kbd> 跳到各处</p>
+<p><kbd>WASD</kbd> 接管　<kbd>Shift</kbd> 快走</p>
+<p><kbd>Esc</kbd> 停步并保留当前视角</p>
+<p>查看完整几何请双击 <b>Start-Detail.cmd</b>，中键拖动，滚轮拉近。此入口保留全部房屋，关闭实体视图阴影。</p>
+<div class="controls"><a href="report.md">验收记录 ↗</a><a href="shiganshina-quay.blend" download>精模工程 ↗</a></div></section>
+</aside>
+</main>
+<footer>Blender 4.5.17 LTS　·　左右方向键切图　·　步行视角取自轻量工程。桥位、货栈和水闸造型属于场景推定。</footer>
+</div>
+<script>
+const catalog = @CATALOG@;
+const el = id => document.getElementById(id);
+const tabs = [...document.querySelectorAll("nav button")];
+const compare = {...catalog.frames[1],title:"同一座桥，两次清晨",caption:"拖动分界线，左边为第十三版 M4，右边为本批。两张图使用相同的 32 mm 机位。注意右岸的木吊机、闸后河湾和水面倒影。"};
+catalog.compare = [compare];
+let active = "frames", current = 0;
+function show(n) {
+ const list = catalog[active];
+ current = (n + list.length) % list.length;
+ const view = list[current];
+ el("fail").hidden = true;
+ el("hero").src = view.src;
+ el("hero").alt = view.title;
+ el("light").href = view.src;
+ el("title").textContent = view.title;
+ el("caption").textContent = view.caption;
+ el("label").textContent = String(current+1).padStart(2,"0")+" / "+String(list.length).padStart(2,"0")+"　　"+view.meta;
+ const [x,y] = view.xy;
+ const aerial = x>201;
+ el("pin").style.display = aerial || active==="walk"?"none":"";
+ el("pin").setAttribute("transform","translate("+x+" "+(192-y)+")");
+ el("stops").style.display = active==="walk"?"":"none";
+ [...el("stops").children].forEach((item,i)=>item.setAttribute("aria-pressed",String(i===current)));
+ el("location").textContent = active==="walk"?"点数字选景":aerial?"俯看全段":"当前机位";
+ const choices=[...el("strip").children];
+ choices.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)));
+ if(choices[current]) {
+   const tile=choices[current], strip=el("strip");
+   if(tile.offsetLeft<strip.scrollLeft+strip.offsetLeft || tile.offsetLeft+tile.offsetWidth>strip.offsetLeft+strip.scrollLeft+strip.clientWidth) strip.scrollLeft=tile.offsetLeft-strip.offsetLeft-strip.clientWidth/2+tile.offsetWidth/2;
+ }
+}
+function choose(group) {
+ active = group;
+ tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.set===group)));
+ const same = active==="compare";
+ el("split").hidden=!same;
+ el("tools").hidden=same;
+ el("strip").replaceChildren();
+ if(!same) catalog[group].forEach((view,i)=>{
+   const b=document.createElement("button"), thumb=document.createElement("img");
+   thumb.alt="";thumb.src=view.src;
+   b.append(thumb,document.createTextNode((group==="walk"?(i+1)+"　":"")+view.title));
+   b.onclick=()=>show(i);
+   el("strip").append(b);
+ });
+ show(0);
+}
+el("hero").onerror=()=>{el("fail").hidden=false};
+el("old").onerror=()=>{if(active==="compare") el("fail").hidden=false};
+el("retry").onclick=()=>{if(active==="compare") el("old").src="reference/G2.png";show(current)};
+el("slider").oninput=e=>el("frame").style.setProperty("--divider",e.target.value+"%");
+tabs.forEach(t=>t.onclick=()=>choose(t.dataset.set));
+el("back").onclick=()=>show(current-1);
+el("next").onclick=()=>show(current+1);
+document.addEventListener("keydown",e=>{
+ if (e.altKey||e.metaKey||e.ctrlKey||e.target===el("slider")) return;
+ if (active==="walk" && /^[1-7]$/.test(e.key)) show(Number(e.key)-1);
+ if (e.key==="ArrowRight"||e.key==="ArrowLeft") {
+   if(active==="compare") {
+     el("slider").valueAsNumber+=e.key==="ArrowLeft"?-5:5;
+     el("slider").dispatchEvent(new Event("input"));
+   } else show(current+(e.key==="ArrowRight"?1:-1));
+   e.preventDefault();
+ }
+});
+catalog.walk.forEach(({title,xy},i)=>{
+ const svg = type=>document.createElementNS("http://www.w3.org/2000/svg",type);
+ const spot=svg("g"),r=svg("circle"),t=svg("text");
+ spot.setAttribute("transform","translate("+xy[0]+" "+(192-xy[1])+")");
+ spot.setAttribute("role","button");
+ spot.setAttribute("aria-label",title);
+ spot.setAttribute("tabindex","0");
+ r.setAttribute("r",5.6);
+ t.setAttribute("y","2.4");
+ t.textContent=String(i+1);
+ spot.append(r,t);
+ spot.onclick=()=>show(i);
+ spot.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){show(i);e.preventDefault()}};
+ el("stops").append(spot);
+});
+choose("frames");
+</script></body></html>

@@ -1,0 +1,110 @@
+"""打包第四批河岸工程并验证贴图及逐文件校验值。"""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from avenue import pack
+from avenue.pack import CACHE, SKIP, SUMS, _sha, _verify, _write, _sums
+from quay.metrics import HERO, INSPECTION, collect
+
+SCENE = "shiganshina-v14-04"
+TEXTURES = SCENE + "-textures"
+MANIFEST = "textures-quay.json"
+REQUIRED = {
+    "index.html",
+    "report.md",
+    "shiganshina-quay.blend",
+    "shiganshina-walk.blend",
+    "Start-Walk.cmd",
+    "Start-Detail.cmd",
+    "walk/detail.py",
+    "viewport-fast.json",
+    "walk/start.py",
+    "walk/quay.json",
+    "bench.json",
+    "build_manifest.json",
+    MANIFEST,
+}
+REQUIRED.update(f"shots/{key}.png" for key in HERO + INSPECTION)
+
+
+def _files(folder):
+    files = {}
+    for path in sorted(folder.rglob("*")):
+        rel = path.relative_to(folder)
+        if any(p.startswith(".") or p.lower() in CACHE for p in rel.parts):
+            continue
+        if rel.as_posix() == SUMS or SKIP.search(path.name):
+            continue
+        if path.is_symlink() or not path.resolve().is_relative_to(folder):
+            raise ValueError(f"不打包外链 {rel}")
+        if path.is_file():
+            files[rel.as_posix()] = path
+    missing = REQUIRED.difference(files)
+    if missing:
+        raise FileNotFoundError(f"缺少沿河文件 {sorted(missing)}")
+    return files
+
+
+def _textures(output, m4, manifest):
+    files = pack._textures(output, m4, manifest)
+    files[MANIFEST] = files.pop(pack.MANIFEST)
+    files["README.md"] = (
+        files["README.md"]
+        .decode()
+        .replace("第三批", "第四批")
+        .replace(pack.MANIFEST, MANIFEST)
+        .encode()
+    )
+    return files
+
+
+def _archive(path, files):
+    digests = {name: _sha(src) for name, src in files.items()}
+    # 在压缩前复核一次，避免清单检查后源图片被替换。
+    for item in json.loads(files[MANIFEST]).values():
+        name = item["file"]
+        if path.stem == TEXTURES:
+            name = "textures/" + name
+        elif item["source"] != "V14":
+            continue
+        if digests[name] != item["sha256"]:
+            raise ValueError(f"打包期间贴图发生变化 {name}")
+    _write(path, files, _sums(digests))
+    _verify(path, digests)
+    return _sha(path)
+
+
+def package(output, m4, target):
+    """读取成品和 M4 目录，向独立目标写入双包与校验单。返回包名到 SHA256 的映射，缺项或校验失败时抛错。"""
+    output, m4, target = (Path(p).resolve() for p in (output, m4, target))
+    if any(target.is_relative_to(src) for src in (output, m4)):
+        raise ValueError("分发目录须在成品和 M4 目录之外")
+    if json.loads((output / "bench.json").read_bytes()) != collect(output):
+        raise ValueError("性能记录与当前文件不一致")
+    scene = _files(output)
+    scene[MANIFEST] = scene[MANIFEST].read_bytes()
+    textures = _textures(output, m4, scene[MANIFEST])
+    target.mkdir(parents=True, exist_ok=True)
+    hashes = {}
+    with tempfile.TemporaryDirectory(dir=target) as stage:
+        staging = Path(stage)
+        for root, files in ((SCENE, scene), (TEXTURES, textures)):
+            path = staging / f"{root}.zip"
+            hashes[path.name] = _archive(path, files)
+        sums = staging / f"{SCENE}-{SUMS}"
+        sums.write_bytes(_sums(hashes))
+        for filename in (*hashes, sums.name):
+            (staging / filename).replace(target / filename)
+    return hashes
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for option in ("--output", "--m4", "--target"):
+        parser.add_argument(option, type=Path, required=True)
+    print(_sums(package(**vars(parser.parse_args()))).decode(), end="")
