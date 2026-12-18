@@ -105,7 +105,10 @@ def _validate_angles(run, budget):
     count = budget["angles"]
     if len(set(run["yaw_deg"])) != count or run["warmups_per_view"] <= 0:
         raise ValueError("视口转角不足或未预热")
-    for mode in MODES:
+    modes = [*MODES]
+    if "material_repeat" in run:
+        modes.append("material_repeat")
+    for mode in modes:
         views = run[mode]["views"]
         for key in VIEWS:
             row = views[key]
@@ -276,6 +279,11 @@ def _viewport(r):
         item = r["metrics"][key]
         lines.append(
             f"- {name}最慢机位 {r[mode]['slowest_view']}，{item['observed']:.3f} ms，预算 ≤ {item['limit']} ms，{MARK[item['status']]}。"
+        )
+    if "material_repeat" in r:
+        repeat = r["material_repeat"]
+        lines.append(
+            f"- 紧接着按相同方法重测材质预览，最慢机位 {repeat['slowest_view']} 为 {repeat['median_ms']:.3f} ms。复测仅供判断首轮开销，不替代首轮判定。"
         )
     walk = r["walk"]
     fps = r["metrics"]["solid_walk_fps_min"]

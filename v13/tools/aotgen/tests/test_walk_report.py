@@ -126,6 +126,21 @@ def test_renderer_metadata(folder, device, samples, expected):
     assert report["realtime_status"] == "pass"
 
 
+def test_material_repeat_never_replaces_first_sweep(folder):
+    data = _gpu()
+    data["material"] = _sweep(68)
+    data["material_repeat"] = _sweep(41)
+    _dump(folder, "walk_bench.json", data)
+    result = walk_report.write_report(folder)
+    assert result["realtime_status"] == "fail"
+    assert result["metrics"]["eevee_preview_ms_max"]["observed"] == 68
+    assert result["material_repeat"]["median_ms"] == 41
+    data["material_repeat"]["views"]["G1"]["angles_ms"].pop()
+    _dump(folder, "walk_bench.json", data)
+    with pytest.raises(ValueError):
+        walk_report.collect(folder)
+
+
 def test_duplicate_samples_not_accepted(folder):
     data = _gpu()
     data["yaw_deg"][1] = data["yaw_deg"][0]

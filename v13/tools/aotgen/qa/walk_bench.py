@@ -285,6 +285,8 @@ class Trial:
             self.stage = "material"
             return COMPILE_WAIT_S
         RESULT["material"] = _static(self.buf, space, region)
+        # 连续重复同一组角度，区分首次切入和已浏览一轮后的表现。预算仍取首轮。
+        RESULT["material_repeat"] = _static(self.buf, space, region)
         RESULT["studio_light"] = space.shading.studio_light
         if all(
             RESULT["material"]["views"][name]["last_frame_sha256"]
