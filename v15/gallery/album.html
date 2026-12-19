@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>希干希纳  ·  原野与城</title>
+<style>
+:root{--paper:#f3f0e6;--ink:#203c32;--quiet:#53695d;--faint:#c7c9b8;--tint:#e9eadb;--accent:#aa4428;--white:#fffef9;--serif:Georgia,"Songti SC","Source Han Serif SC","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.7 "Microsoft Yahei UI","PingFang SC",sans-serif}
+a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button{padding:0;border:0;background:none}
+a:hover,button:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header,main,footer{width:min(94%,1550px);margin:auto}
+header,nav,.title,.actions,.note,.tags,.keys,footer,.corners{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid var(--ink);padding:14px 0 10px}
+.logo{display:flex;align-items:center;gap:12px;font:600 21px var(--serif);letter-spacing:.16em}
+.logo svg{width:44px;height:44px}
+nav a{font-size:13px}
+small,.cap,.number{font:600 11px/1.4 Georgia,serif;letter-spacing:.19em}
+.title{margin:22px 0 17px}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(26px,2.4vw,42px)/1.2 var(--serif);letter-spacing:.12em}
+.number{color:var(--accent);margin-bottom:5px}
+.cap{color:var(--quiet)}
+.actions{font:italic 19px Georgia;gap:6px}
+.actions button{width:39px;height:39px;border-radius:50%;border:1px solid var(--faint);display:grid;place-items:center}
+.actions button:hover{background:var(--ink);color:var(--white)}
+.actions span{margin-right:12px;font-variant-numeric:tabular-nums}
+svg{stroke:currentColor;fill:none;stroke-width:1.45}
+.actions svg,#zoom svg{width:20px;height:20px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,23%);gap:2.4%}
+#photo{position:relative;display:block;cursor:zoom-in;width:100%;background:var(--tint)}
+#scene{width:100%;display:block;aspect-ratio:16/9;object-fit:contain}
+#zoom{position:absolute;right:16px;bottom:16px;background:#1d312adb;color:white;padding:9px;display:grid}
+.note{padding:11px 0;gap:10px;color:var(--quiet);font-size:12px;flex-wrap:wrap}
+.note a,#compare{border-bottom:1px solid var(--faint)}#compare{color:var(--accent)}
+#plate{font-family:Consolas,monospace;letter-spacing:.01em}
+aside{border-top:3px double var(--ink);border-bottom:1px solid var(--faint);display:flex;flex-direction:column;margin-bottom:43px;justify-content:space-between}
+#description{font-family:var(--serif);font-size:16px;line-height:1.85;min-height:4em;margin:7px 0 13px}
+.tags{font-size:12px;padding-top:15px}
+.tags b{color:var(--accent)}
+#map{background:var(--tint);width:100%;min-height:120px;max-height:300px;height:min(17vw,28vh);display:block;margin-top:3px}
+#map .body{fill:#677461;stroke:none}
+#map .alleys{stroke:#b7bc9d;stroke-width:3}
+#map polyline{stroke:var(--accent);stroke-width:4;stroke-linejoin:round}
+#map .wall{stroke:#344e44;stroke-width:11}
+#map text{stroke:none;fill:var(--ink);font-size:34px}
+#map .pin{fill:var(--accent);stroke:var(--white);stroke-width:5}
+#map .river{stroke:#93b1b4;stroke-width:20}
+.corners{font:12px/1.7 var(--serif);color:var(--quiet);margin:5px 0 10px}
+#where{font:11px/1.7 Consolas,monospace}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 0 12px}
+.keys button{display:grid;text-align:center;font-size:12px;border-top:1px solid var(--faint);padding-top:7px}
+.keys b{font:600 15px Georgia,serif}
+.keys .active{border-color:var(--accent);color:var(--accent)}
+.guide{border-top:1px solid var(--faint);padding:12px 0;font-size:13px}
+.guide b{font:600 14px Consolas,monospace}
+#strip{display:flex;gap:14px;overflow:auto;padding:8px 1px 18px;scrollbar-width:thin;scrollbar-color:var(--quiet) var(--tint);scroll-snap-type:x proximity}
+#strip button{width:clamp(128px,11vw,174px);text-align:left;flex-shrink:0;position:relative;scroll-snap-align:start;font-size:12px}
+#strip img{width:100%;display:block;aspect-ratio:16/9;margin-bottom:7px;opacity:.75}
+#strip b{font:italic 14px Georgia;color:var(--quiet);margin-right:7px}
+#strip button[aria-current=true] img,#strip button:hover img{opacity:1}
+#strip button[aria-current=true]{color:var(--accent);font-weight:700}
+#strip button[aria-current=true]:before{content:"";position:absolute;top:-6px;width:100%;border-top:3px solid var(--accent)}
+#guide{border-top:1px solid var(--ink);padding:26px 0 8px;margin-top:24px;display:grid;grid-template-columns:1fr 1.3fr 1.25fr;gap:28px}
+h2{font:600 27px var(--serif);letter-spacing:.1em}
+h3{font:600 19px var(--serif);margin-bottom:9px}
+#guide p{color:var(--quiet);margin-bottom:12px}
+kbd{display:inline-block;background:var(--tint);padding:0 5px;border:1px solid var(--faint);border-radius:4px;font:600 13px/1.55 Consolas,monospace}
+footer{margin-top:20px;border-top:1px solid var(--faint);font-size:12px;padding:14px 0 32px;flex-wrap:wrap}
+dialog{background:#12251f;border:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:0;color:white}
+dialog img{width:100%;height:100%;object-fit:contain}
+dialog .actions{position:absolute;right:16px;top:16px;background:#12251fbf;padding:8px;border-radius:40px}
+dialog button{font:22px Georgia}
+@media(max-width:1130px){aside{margin-bottom:12px}.guide{display:none}.spread{gap:18px}.keys{padding:0 0 6px}#description{font-size:14px;min-height:3em}.tags{padding-top:8px}}
+@media(max-width:920px){.spread{display:flex;flex-direction:column;gap:8px}aside{order:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}.sketch{grid-column:2;grid-row:1/3}.keys{align-self:end}#map{height:180px}.title{margin:16px 0}.logo{font-size:18px}.logo svg{width:35px;height:35px}#guide{grid-template-columns:auto auto}#guide>div:first-child{grid-column:1/-1}.note{font-size:11px}}
+@media(max-width:640px){header,main,footer{width:92%}header{flex-wrap:wrap;gap:6px;padding-top:9px}.logo{font-size:17px}nav{width:100%;gap:4px}nav a{font-size:12px}.number{font-size:9px}.actions{font-size:14px;gap:4px}.actions span{margin-right:3px}.actions button{width:31px;height:31px}.title{gap:4px}h1{font-size:23px}.cap{font-size:10px}aside{display:block}#map{height:210px}#description{margin:5px 0;min-height:0}.keys{padding:6px 0 12px}.keys button{font-size:13px}#guide{display:block}#guide h3{margin-top:12px}#zoom{bottom:6px;right:6px;padding:5px}.note{font-size:10px;gap:3px}#strip{gap:10px}#strip button{width:121px}#plate{max-width:80%}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="./index.html"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23"/><path d="M7 32Q25 24 43 32M10 36Q25 30 40 36M13 40Q25 36 37 40M25 29V13M25 26L13 19M25 23L37 16M25 20L18 13M13 24C2 17 16 9 19 11C21 5 33 5 33 12C46 11 46 25 35 24"/></svg>希干希纳 <small>845</small></a><nav><a href="#guide">漫游按键 ↓</a><a href="./atlas.html">三墙方位图 ↗</a><a href="../第十四版-08/index.html">全城图册 ↗</a></nav></header>
+<main><div class="title"><div><div class="number">XV &nbsp; / &nbsp; FIELD NOTES</div><h1 id="name" aria-live="polite">原野与城</h1></div>
+<div class="actions"><span id="count"></span><button aria-label="上一张" data-step="-1"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button><button aria-label="下一张" data-step="1"><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></div></div>
+<div class="spread">
+<section><button id="photo" aria-label="放大当前照片"><img id="scene" alt=""><span id="zoom"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></span></button><div class="note"><span id="plate"></span><button id="compare" hidden>对比步行画面</button><a id="original" target="_blank" rel="noopener">查看原图 ↗</a></div></section>
+<aside><div><div class="tags"><span class="cap">SHIGANSHINA</span><b id="mark"></b></div><p id="description"></p></div>
+<div class="sketch"><svg id="map" viewBox="-466 -560 932 920" aria-label="城区与近郊路线，红点代表本张相机的地面投影">
+<path class="river" d="M137 -182 L137 150"/>
+<path class="wall" d="M-466 -184H466M-375 -184a375 375 0 0 0 750 0"/>
+__ROUTES__
+<path d="M359 -427l20 -62 20 62-20 -16z" fill="currentColor"/><text x="365" y="-505">N</text>
+<text x="-406" y="-487">磨坊</text><text x="27" y="-386">老栎</text><text x="-416" y="-213">内门</text><text x="38" y="261">南门</text>
+<path d="M-403 265v14m0-7h100m0-7v14" stroke-width="4"/><text x="-403" y="319">100 m</text>
+<circle id="spot" r="16" class="pin"/></svg><div class="corners"><span id="location">机位投影</span><span id="where"></span></div></div>
+<div class="keys" id="keys"></div>
+<div class="guide">打开 <b>Start-Walk.cmd</b>，鼠标移到视窗按 <kbd>F6</kbd>，再按上方快捷键到达对应地点。</div></aside>
+</div><section id="strip" aria-label="按拍摄地点浏览"></section>
+<section id="guide"><div><p class="cap">WALKING GUIDE</p><h2>从城里走到山丘</h2></div><div><h3>进入步行版</h3><p>完整解压后，双击 <b>Start-Walk.cmd</b>。鼠标移进 Blender 画面，按 <kbd>F6</kbd> 开始，按 <kbd>F1</kbd> 直接到树前。用鼠标转身，<kbd>WASD</kbd> 移动，按住 <kbd>Shift</kbd> 快走。</p><p><kbd>P</kbd> 沿当前地点所属路线导览，按第二次或移动即可接管。按 <kbd>Esc</kbd> 停步。</p></div>
+<div><h3>切换地点与画质</h3><p><kbd>1</kbd> 到 <kbd>0</kbd> 依次到主街、桥、小巷、广场、内门、南门、木轮、后院、码头、水闸。加按 <kbd>Shift</kbd> 进入十间室内，<kbd>F7</kbd> 和 <kbd>F8</kbd> 切到高处。</p><p>步行使用简化的实体预览。<b>Start-Preview.cmd</b> 可查看材质。看精细树冠和光影，双击 <b>Start-Detail.cmd</b> 后按 <kbd>F12</kbd> 渲染，或直接点开上方原图。</p></div></section></main>
+<footer><span>BLENDER &nbsp; 4.5.17 &nbsp; · &nbsp; CYCLES &nbsp; / &nbsp; 第十五版</span><a href="report.md">本地复核记录 ↗</a></footer>
+<dialog aria-label="放大浏览"><img id="large" alt=""><div class="actions"><button data-step="-1" aria-label="上一张">←</button><button data-step="1" aria-label="下一张">→</button><button aria-label="关闭" id="close">×</button></div></dialog>
+<script>
+const data=__PLATES__;
+const el=id=>document.getElementById(id),modal=document.querySelector("dialog"),format=n=>String(n).padStart(2,"0");
+let current=0,walking=false;
+const file=item=>(walking&&item.walking?"walk-frames/":"frames/")+item.name+".png";
+const stops=["老栎","磨坊","南门","农场","望城"];
+function select(index,scroll=true){
+ current=(index+data.length)%data.length;
+ const p=data[current];
+ walking=walking&&p.walking;
+ const url=file(p),formal=p.source==="final";
+ el("compare").hidden=!p.walking;
+ el("compare").textContent=walking?"返回渲染图":"对比步行画面";
+ el("name").textContent=p.title;el("count").textContent=format(current+1)+" / "+format(data.length);
+ el("scene").src=url;el("scene").alt=p.title;el("original").href=url;
+ el("plate").textContent=walking?"Blender · 实体视图 · 1280 × 720":"Cycles · "+p.lens+" mm · "+p.width+" × "+p.height+" · "+p.samples+" 采样上限";
+ el("description").textContent=p.caption;
+ el("mark").textContent=(walking?"步行":formal?"精渲":"预览")+(p.key?"　/　按 "+p.key:"　/　摄影机");
+ el("where").textContent="X "+p.x+"  Y "+p.y+" m";
+ const outside=Math.abs(p.x)>446||p.y>541||p.y< -340;
+ el("location").textContent=outside?"机位在图外":"机位投影";
+ el("spot").style.display=outside?"none":"";
+ el("spot").setAttribute("cx",p.x);el("spot").setAttribute("cy",-p.y);
+ Array.from(el("keys").children).forEach(k=>k.classList.toggle("active",p.key===k.dataset.hotkey));
+ Array.from(el("strip").children).forEach((b,i)=>b.setAttribute("aria-current",i===current));
+ const active=el("strip").children[current];
+ if(scroll)el("strip").scrollLeft=active.offsetLeft-el("strip").offsetLeft-el("strip").clientWidth/2+active.offsetWidth/2;
+ if(modal.open){el("large").src=url;el("large").alt=p.title}
+}
+data.forEach((p,i)=>{
+ const b=document.createElement("button"),img=new Image(),n=document.createElement("b");
+ img.src=file(p);img.alt="";n.textContent=format(i+1);
+ b.append(img,n,p.title);b.onclick=()=>select(i);el("strip").append(b);
+});
+stops.forEach((label,i)=>{
+ const b=document.createElement("button"),n=document.createElement("b"),key="F"+(i+1);
+ const index=data.findIndex(p=>p.key===key);if(index<0)return;
+ b.dataset.hotkey=key;n.textContent=key;b.append(n,label);b.onclick=()=>select(index);el("keys").append(b);
+});
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>select(current+Number(b.dataset.step)));
+el("compare").onclick=()=>{walking=!walking;select(current,false)};
+el("photo").onclick=()=>{modal.showModal();select(current)};
+el("close").onclick=()=>modal.close();
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();select(current+(e.key==="ArrowRight"?1:-1))}
+});
+select(0,false);
+</script></body></html>

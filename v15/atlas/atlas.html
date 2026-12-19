@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三墙方位复核图 · 希干希纳 845</title>
+<style>
+:root{--ink:#173a33;--muted:#4c665c;--paper:#f6f4eb;--panel:#fcfbf6;--line:#b8c4b3;--map:#ecefe1;--rust:#a13c21;--leaf:#1a6659;--pale:#e4eade;--water:#74a3ad;--focus:#b84020;--serif:"STSong","SimSun",serif;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;background:var(--paper)}
+button,select,a{font:inherit;color:inherit}
+a{text-decoration-thickness:1px;text-underline-offset:4px}
+button,select{cursor:pointer;border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:3px}
+button:hover,select:hover{background:var(--pale)}
+a:hover{color:var(--rust)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#shell{max-width:1510px;margin:auto;padding:26px clamp(18px,3.7vw,55px)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{font-family:var(--serif);line-height:1.25}
+h1{font-size:clamp(28px,2.6vw,40px);letter-spacing:2px}
+h2{font-size:27px}
+h3{font-size:19px}
+.code,.num,td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.code{font-size:13px;letter-spacing:1.5px;font-weight:700;color:var(--leaf)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:16px}
+header .code{margin-bottom:4px}
+nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav a{font-size:14px}
+nav .primary{background:var(--ink);padding:10px 16px;color:var(--panel);text-decoration:none;border-radius:3px}
+nav .primary:hover{background:var(--leaf)}
+.meta{color:var(--muted);padding:12px 0 16px;display:flex;justify-content:space-between;align-items:center;gap:8px 15px;flex-wrap:wrap;font-size:14px}
+.caution{color:var(--rust);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.76fr) minmax(373px,1fr);gap:clamp(12px,1.55vw,24px);align-items:start}
+.mapPanel,aside{border:1px solid var(--line);background:var(--panel);min-width:0}
+.toolbar,.row,.pager,.legend{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.toolbar{padding:12px 15px;border-bottom:1px solid var(--line)}
+.pager{gap:4px}
+.pager button{min-width:34px;height:34px;padding:0 8px}
+#amount{width:47px;font:14px var(--mono);text-align:center}
+.map{background:var(--map);position:relative;isolation:isolate}
+#plot{display:block;width:100%;cursor:grab;aspect-ratio:840/680;user-select:none;touch-action:pan-y}
+#plot.dragging{cursor:grabbing}
+#plot text,#detail text{user-select:none;pointer-events:none}
+.key{font-size:15px;fill:var(--muted)}
+.name{font-size:17px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--map);stroke-width:4.5;stroke-linejoin:round}
+.gate{cursor:pointer}
+.gate .point{fill:var(--panel);stroke:var(--leaf);stroke-width:2.25}
+.gate.canon .point{fill:var(--leaf)}
+.gate.derivative .point{stroke:var(--ink);fill:var(--ink)}
+.gate:hover .point,.gate.active .point,.gate:focus .point{stroke:var(--rust);fill:var(--rust)}
+.gate:hover .name,.gate.active .name,.gate:focus .name{fill:var(--rust)}
+.gate:focus{outline:none}
+.gate .halo{stroke:var(--rust);fill:none;opacity:0;stroke-width:1.5}
+.gate.active .halo,.gate:focus .halo{opacity:1}
+.compass{font:700 17px var(--mono);fill:var(--ink);letter-spacing:1px}
+.scale{font:14px var(--mono);fill:var(--ink)}
+.legend{border-top:1px solid var(--line);padding:12px 15px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend b{color:var(--ink)}
+.legend span{display:flex;align-items:center;gap:7px}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--leaf)}
+i.empty{background:none;border:2px solid var(--leaf)}
+i.diamond{background:var(--ink);transform:rotate(45deg);border-radius:0;width:9px;height:9px}
+aside{padding:19px 21px 14px}
+#select{max-width:53%;font-size:14px}
+#title{margin:9px 0 6px}
+.provenance{font-size:13px;color:var(--muted)}
+.provenance b{color:var(--ink);font-weight:600;margin-right:13px}
+.measures{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-block:1px solid var(--line);padding:10px 0;margin:15px 0}
+dt{font-size:13px;color:var(--muted)}
+dd{font-size:15px}
+dd em{font:600 26px/1.35 var(--mono);font-style:normal}
+dd+dd{font-size:13px}
+.measures div+div{border-left:1px solid var(--line);padding-left:15px}
+table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:400}
+th:first-child{text-align:left;color:var(--ink)}
+td,th{padding:4px 0}
+td{font-size:14px}
+small{font-size:13px;color:var(--muted)}
+#detail{display:block;width:100%;max-height:222px;background:var(--map);margin:9px 0}
+.joint{margin-top:9px;color:var(--ink)}
+details{margin-top:13px;border-top:1px solid var(--line)}
+summary{cursor:pointer;padding-top:11px;color:var(--leaf);font-weight:600;font-size:14px}
+details p,.foot{color:var(--muted);font-size:13px;margin-top:8px}
+.foot{margin-top:18px;padding-top:11px;border-top:1px solid var(--line);display:flex;gap:20px;justify-content:space-between;align-items:start}
+.foot .code{white-space:nowrap}
+.noWrap{white-space:nowrap}
+#failure{color:var(--rust)}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1.35fr) minmax(352px,1fr)}aside{padding:15px}.name{font-size:19px}.legend .tip{display:none}.meta{font-size:13px}#shell{padding:18px}}
+@media(max-width:880px){main{grid-template-columns:1fr}.mapPanel{max-width:740px;width:100%;margin:auto}aside{padding:16px 21px}.foot{flex-wrap:wrap}.name{font-size:18px}#detail{max-height:265px}#shell{max-width:740px}}
+@media(max-width:540px){#shell{padding:15px 10px}.meta{font-size:12px}.toolbar{padding:9px}h3{font-size:17px}.name{font-size:24px}.key{font-size:20px}.scale{font-size:19px}.compass{font-size:21px}nav{gap:12px}nav a{font-size:13px}nav .primary{padding:8px 10px}.legend{font-size:12px;padding:9px}.legend b{font-size:12px}aside{padding:13px}td,th{font-size:12px}.toolbar .pager button{padding:0 6px;min-width:30px;height:32px}#amount{font-size:13px;width:41px}.foot{gap:4px}}
+</style>
+</head>
+<body>
+<div id="shell">
+<header>
+<div><p class="code">845　／　V15　·　地理规格</p><h1>三墙方位复核图</h1></div>
+<nav aria-label="查看工程">
+<a href="../第十四版-08/index.html">V14 · 全城图册 ↗</a>
+<a class="primary" href="./index.html">V15 · 希干希纳与两门外各一公里 ↗</a>
+</nav>
+</header>
+<div class="meta"><span>上北下南，王都为原点。墙间距离按 <strong id="ratio"></strong> 换算，墙高和街道保留实尺。</span><span class="caution">仅供方位复核　·　未生成全图</span></div>
+<div role="alert" id="failure"></div>
+<main>
+<section class="mapPanel" aria-labelledby="mapTitle">
+<div class="toolbar">
+<h3 id="mapTitle">十二处内门</h3>
+<div class="pager" aria-label="地图缩放">
+<button id="less" title="缩小" aria-label="缩小">−</button><span id="amount">100%</span><button id="more" aria-label="放大" title="放大">＋</button><button id="fit">全图</button><button id="locate">定位</button>
+</div>
+</div>
+<div class="map">
+<svg id="plot" viewBox="0 0 840 680" aria-labelledby="mapTitle">
+<defs>
+<pattern id="grid" width="27.5" height="27.5" patternUnits="userSpaceOnUse" x="420" y="340"><path d="M27.5 0H0V27.5" stroke="#667c65" fill="none" stroke-width=".55" opacity=".25"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#526957" stroke-width="1" opacity=".4"/></pattern>
+</defs>
+<g id="board"></g>
+<g id="north" transform="translate(64 73)">
+<text text-anchor="middle" y="-32" class="compass">N</text>
+<path d="M0 -24L9 15L0 9L-9 15Z" stroke="#173a33" fill="#fcfbf6"/><path d="M0 -24L0 9L-9 15Z" fill="#173a33"/>
+<path d="M-18 0H18" stroke="#173a33" stroke-width="1"/>
+</g>
+<g transform="translate(30 632)" id="scale" class="scale"></g>
+</svg>
+</div>
+<div class="legend">
+<b>方位依据</b><span><i></i>原作明确</span><span><i class="diamond"></i>衍生</span><span><i class="empty"></i>推断</span><span class="tip">点门址查看，滚轮缩放，拖动平移</span>
+</div>
+</section>
+<aside aria-label="当前门址">
+<div class="row"><div class="code" id="kicker"></div><select id="select" aria-label="选择门址"></select></div>
+<h2 id="title" aria-live="polite"></h2>
+<p class="provenance">名称 <b id="labelBasis"></b>方位 <b id="basis"></b>精确坐标 <b>推断</b></p>
+<dl class="measures">
+<div><dt>王都至内门 · 实距</dt><dd><em id="real"></em> km</dd></div>
+<div><dt>王都至内门 · 工程</dt><dd><em id="model"></em> km</dd></div>
+</dl>
+<table aria-label="两门地面坐标">
+<thead><tr><th>坐标 / m</th><th>内门</th><th>外门</th></tr></thead>
+<tbody>
+<tr><th>世界 X, Y</th><td id="inWorld"></td><td id="outWorld"></td></tr>
+<tr><th>局部 X, Y</th><td id="inLocal"></td><td id="outLocal"></td></tr>
+</tbody>
+</table>
+<small id="height"></small>
+<svg id="detail" viewBox="-462 -271 924 556" role="img" aria-label="从主墙朝外看的局部门址示意"></svg>
+<small id="inference"></small>
+<p class="joint" id="sag"></p>
+<details id="facts"><summary>两端接头与校核数据</summary>
+<table><thead><tr><th>中心线 / m</th><th>局部 X, Y</th><th>世界 X, Y</th></tr></thead><tbody id="ends"></tbody></table>
+<p id="explain"></p><p id="street"></p></details>
+</aside>
+</main>
+<footer class="foot"><p id="source"></p><span class="code">锚点与曲率　/　01</span></footer>
+<noscript>请启用浏览器的 JavaScript 查看离线工程图。</noscript>
+</div>
+<script type="application/json" id="data">__ATLAS_DATA__</script>
+<script>
+"use strict";
+let data;
+const byId = id => document.getElementById(id);
+const say = (id,value) => { byId(id).textContent=value; };
+const num = value => Number(value.toFixed(3)).toString().replace("-", "−");
+const point = v => v.slice(0,2).map(num).join(", ");
+const plot = byId("plot"), board = byId("board");
+const strokes = {sina:"#9e7145",rose:"#537654",maria:"#235f55"};
+const palette = {sina:"#eee1c7",rose:"#d5dfc9",maria:"#e4e9d8"};
+const cx=420, cy=340;
+let factor;
+const index = new Map();
+const state = {zoom:1,x:cx,y:cy,selected:"shiganshina",pointer:null};
+let line;
+
+function draw(parent,tag,attrs,content) {
+  const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));
+  if(content!==undefined) node.textContent=content;
+  parent.append(node);
+  return node;
+}
+function label(parent,x,y,value,kind="name",align="middle"){
+  return draw(parent,"text",{x,y,class:kind,"text-anchor":align,"dominant-baseline":"middle"},value);
+}
+function rings(){
+  for(const row of [...data.walls].reverse()){
+    const r=row.radius_m*factor;
+    draw(board,"circle",{cx,cy,r,fill:palette[row.wall],stroke:strokes[row.wall],"stroke-width":1.8});
+    draw(board,"circle",{cx,cy,r:r-3.6,stroke:"url(#hatch)",fill:"none","stroke-width":5.4});
+    draw(board,"circle",{cx,cy,r:r-6.1,stroke:strokes[row.wall],fill:"none","stroke-width":.75});
+    const arcRadius=r+(row.wall==="sina"?16:-24);
+    const key="curve-"+row.wall;
+    draw(board,"path",{id:key,d:"M"+(cx-arcRadius)+" "+cy+"a"+arcRadius+" "+arcRadius+" 0 0 1 "+arcRadius+" "+(-arcRadius),fill:"none"});
+    const text=draw(board,"text",{class:"key","text-anchor":"middle"});
+    draw(text,"textPath",{href:"#"+key,startOffset:"50%"},row.label+" · "+num(row.radius_m/1000)+" km");
+  }
+  draw(board,"rect",{width:840,height:680,fill:"url(#grid)"});
+  draw(board,"path",{d:"M420 37V643M92 340H748",stroke:"#7e8d76","stroke-dasharray":"4 6",fill:"none"});
+  for(let j=0;j<120;j++){
+    const mark=j%5===0;
+    draw(board,"path",{d:"M420 60v"+(mark?-9:-4),stroke:"#728575","stroke-width":mark?1.1:.65,transform:"rotate("+(j*3)+" 420 340)"});
+  }
+  for(const [x,y,t] of [[420,21,"北"],[779,340,"东"],[420,661,"南"],[61,340,"西"]])label(board,x,y,t,"compass");
+  line=draw(board,"path",{stroke:"#a13c21","stroke-width":1.4,"stroke-dasharray":"5 5",fill:"none"});
+  draw(board,"rect",{x:414,y:334,width:12,height:12,fill:"#173a33",transform:"rotate(45 420 340)"});
+  label(board,420,311,"王都");
+}
+function pin(entry) {
+  const [x,y]=entry.inner.world_m;
+  const sx=cx+factor*x,sy=cy-factor*y;
+  const kind=entry.direction_basis==="原作明确"?"canon":entry.direction_basis==="衍生"?"derivative":"unknown";
+  const g=draw(board,"g",{id:"pin-"+entry.id,transform:"translate("+sx+" "+sy+")",role:"button",tabindex:0,
+    class:"gate "+kind,"aria-label":entry.wall_label+" · "+entry.display_name_zh+" · "+entry.direction_label});
+  draw(g,"title",{},entry.display_name_zh+"，"+entry.direction_label+"，方位"+entry.direction_basis);
+  draw(g,"circle",{r:28,fill:"transparent"});
+  draw(g,"circle",{r:15,class:"halo"});
+  if (kind==="derivative") draw(g,"rect",{class:"point",x:-6,y:-6,width:12,height:12,transform:"rotate(45)"});
+  else draw(g,"circle",{r:7.3,class:"point"});
+  const tag=label(g,x===0?22:0,x===0?0:entry.wall==="rose"?-34:34,entry.display_name_zh.replace("（未命名）",""),"name",x===0?"start":"middle");
+  tag.style.pointerEvents="all";
+  g.addEventListener("click",()=>{if(!state.dragged)choose(entry.id);});
+  g.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(entry.id);}
+  });
+  g.addEventListener("focus",e=>{
+    if(e.target.matches(":focus-visible")&&state.zoom>1){state.x=sx;state.y=sy;redraw();}
+  });
+  byId("select").add(new Option(entry.direction_label+" · "+entry.display_name_zh,entry.id));
+  index.set(entry.id,{entry,g,sx,sy});
+}
+function redraw() {
+  const w=840/state.zoom,h=680/state.zoom;
+  const bounded=(v,limit,full)=>Math.max(limit/2,Math.min(full-limit/2,v));
+  state.x=bounded(state.x,w,840);state.y=bounded(state.y,h,680);
+  plot.setAttribute("viewBox",[state.x-w/2,state.y-h/2,w,h].join(" "));
+  for(const {sx,sy,g} of index.values()) {
+    g.setAttribute("transform","translate("+sx+" "+sy+") scale("+(1/Math.sqrt(state.zoom))+")");
+  }
+  const scale=byId("scale");
+  scale.replaceChildren();
+  const km=state.zoom>2?5:10;
+  const width=km*1000*factor*state.zoom;
+  draw(scale,"path",{d:"M0 3v-8 M0 0H"+width+"v-5 M"+width/2+" 0v-4",stroke:"#173a33","stroke-width":2,fill:"none"});
+  label(scale,0,19,km+" km · 工程","scale","start");
+  for(const [id,x,y] of [["scale",30,632],["north",64,73]]){
+    byId(id).setAttribute("transform","translate("+(state.x+(x-cx)/state.zoom)+" "+(state.y+(y-cy)/state.zoom)+") scale("+(1/state.zoom)+")");
+    byId(id).style.pointerEvents="none";
+  }
+  say("amount",Math.round(100*state.zoom)+"%");
+  byId("less").disabled=state.zoom<=1;
+  byId("more").disabled=state.zoom>=5;
+}
+function zoom(f,x=state.x,y=state.y) {
+  const z=Math.min(5,Math.max(1,state.zoom*f));
+  state.x=x+(state.x-x)*state.zoom/z;
+  state.y=y+(state.y-y)*state.zoom/z;
+  state.zoom=z;
+  redraw();
+}
+function locate(){
+  const {sx,sy}=index.get(state.selected);
+  state.x=sx;state.y=sy;state.zoom=Math.max(2.5,state.zoom);redraw();
+}
+function bind() {
+  byId("more").onclick=()=>zoom(1.4);
+  byId("less").onclick=()=>zoom(1/1.4);
+  byId("fit").onclick=()=>{state.zoom=1;redraw();};
+  byId("locate").onclick=locate;
+  byId("select").onchange=e=>choose(e.target.value);
+  plot.addEventListener("wheel",e=>{
+    e.preventDefault();
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse());
+    zoom(Math.exp(Math.min(.33,Math.max(-.33,-e.deltaY*.002))),p.x,p.y);
+  },{passive:false});
+  plot.addEventListener("pointerdown",e=>{
+    if(e.button!==0)return;
+    state.dragged=false;
+    state.pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:state.x,startY:state.y};
+  });
+  plot.addEventListener("pointermove",e=>{
+    const p=state.pointer;
+    if(!p||p.id!==e.pointerId||state.zoom<=1)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(!state.dragged&&Math.hypot(dx,dy)<5)return;
+    state.dragged=true;plot.setPointerCapture(e.pointerId);plot.classList.add("dragging");
+    const factor=840/plot.getBoundingClientRect().width/state.zoom;
+    state.x=p.startX-dx*factor;state.y=p.startY-dy*factor;redraw();
+  });
+  const release=()=>{state.pointer=null;plot.classList.remove("dragging");};
+  for(const key of ["pointerup","pointercancel","lostpointercapture"])plot.addEventListener(key,release);
+  window.addEventListener("pointerup",release);
+}
+function detail(a){
+  const shape=byId("detail");
+  shape.replaceChildren();
+  const frame=a.frame, r=frame.span_m/2;
+  const inner=-a.inner.local_m[1],outer=-a.outer.local_m[1];
+  const w=frame.thickness_m;
+  const ink=strokes[a.wall];
+  draw(shape,"path",{d:"M"+(-r)+" "+inner+"a"+r+" "+r+" 0 0 0 "+(2*r)+" 0Z",fill:"#d8e1ce"});
+  if(!a.template_only){
+    const streets=data.shiganshina_streets;
+    const water=streets.canal;
+    const x=water.center_x_m;
+    const end=inner+Math.sqrt((r-8)**2-x*x);
+    draw(shape,"path",{d:"M"+x+" "+inner+"V"+end,stroke:"#74a3ad","stroke-width":water.width_m});
+    const path=(pts,color,width)=>draw(shape,"polyline",{points:pts.map(([x,y])=>[x,-y].join(",")).join(" "),
+       stroke:color,"stroke-width":width,fill:"none","stroke-linejoin":"round"});
+    streets.roads.forEach(road=>path(road.points_m,"#6f8269",Math.max(road.width_m,3)));
+    path(streets.gate_path_local_m,"#a13c21",streets.width_m);
+    const [u,v]=streets.bridge.center_m;
+    draw(shape,"rect",{x:u-20,y:-v-6,width:40,height:12,fill:"#f9f2df",stroke:"#31534a","stroke-width":2});
+  }else{
+    draw(shape,"path",{d:"M0 "+inner+"V"+outer,stroke:"#a13c21","stroke-width":3,"stroke-dasharray":"9 7"});
+    label(shape,0,-16,"同宽推演","key").setAttribute("style","font-size:36px");
+  }
+  const rise=x=>x*x/(frame.radius_m+Math.sqrt(frame.radius_m**2-x*x));
+  const points=Array.from({length:87},(_,j)=>{const x=(j-43)*10;return [x,inner-rise(x)].join(",");});
+  draw(shape,"polyline",{points:points.join(" "),stroke:ink,fill:"none","stroke-width":w});
+  const shift=inner-rise(r), depth=outer-shift;
+  draw(shape,"path",{d:"M"+(-r)+" "+shift+" a"+r+" "+depth+" 0 0 0 "+(2*r)+" 0",stroke:ink,fill:"none","stroke-width":w});
+  for(const sign of [-1,1]){
+    draw(shape,"circle",{cx:sign*r,cy:shift,r:10.5,fill:"#fcfbf6",stroke:ink,"stroke-width":5});
+    label(shape,sign*r,shift-41,sign<0?"接点 A":"接点 B","key").setAttribute("style","font-size:32px");
+  }
+  for(const [y,title,d] of [[inner,"内门",-1],[outer,"外门",1]]){
+    draw(shape,"rect",{x:-12,y:y-14,width:24,height:28,fill:"#a13c21",stroke:"#fcfbf6","stroke-width":3});
+    label(shape,0,y+46*d,title,"key").setAttribute("style","font-size:33px;fill:#803522");
+  }
+  label(shape,431,outer+38,"局部 −Y ↓","key","end").setAttribute("style","font:27px Consolas,monospace");
+}
+function choose(id) {
+  state.selected=id;
+  const {entry:a,sx,sy}=index.get(id);
+  for(const [key,{g}] of index){
+    g.classList.toggle("active",key===id);
+    g.setAttribute("aria-pressed",String(key===id));
+  }
+  if(state.zoom>1){state.x=sx;state.y=sy;redraw();}
+  line.setAttribute("d","M420 340L"+sx+" "+sy);
+  byId("select").value=id;
+  say("title",a.display_name_zh);
+  say("kicker",a.wall_label+"之墙 · "+a.direction_label);
+  say("labelBasis",a.name_basis);say("basis",a.direction_basis);
+  say("real",num(a.inner.radius_real_km));say("model",num(a.inner.radius_m/1000));
+  say("inWorld",point(a.inner.world_m));say("outWorld",point(a.outer.world_m));
+  say("inLocal",point(a.inner.local_m));say("outLocal",point(a.outer.local_m));
+  say("height","地面 Z = 0 m，墙顶 Z = "+a.frame.height_m+" m。局部 −Y 朝"+a.direction_label+"。");
+  detail(a);
+  say("inference",a.template_only?"缺少该区尺寸。借用希干希纳 "+a.frame.span_m+" 米弧宽推演外门与接点，不作放样依据。":"局部图按 V13、V14 规格展示推定路网。橙线为门间主街，蓝线为运河。");
+  say("sag","距门轴 "+a.frame.span_m/2+" m 处，主墙向王都弯入 "+num(a.joints[0].sagitta_m)+" m。");
+  const ends=byId("ends");ends.replaceChildren();
+  a.joints.forEach((joint,i)=>{
+    const row=ends.insertRow();
+    row.append(document.createElement("th"));
+    row.cells[0].textContent=i?"接点 B":"接点 A";
+    row.insertCell().textContent=point(joint.local_centerline_m);
+    row.insertCell().textContent=point(joint.world_centerline_m);
+  });
+  say("explain","表中为主墙中心线。按 "+a.frame.thickness_m+" m 假定墙厚，接缝弦中点相对解析外侧面的偏差为 "+num(a.joints[0].chord_midpoint_offset_m*1000)+" mm。图上不放大此偏差。");
+  const s=data.shiganshina_streets;
+  say("street",a.template_only?"该区没有采用希干希纳街道数据。":"核对 "+s.checked_road_count+" 条路的规格，主街两端接门，宽 "+s.width_m+" m，长 "+num(s.length_m)+" m。石桥中心与河道中线对齐。");
+}
+try {
+  data=JSON.parse(byId('data').textContent);
+  factor=272/data.walls.at(-1).radius_m;
+  rings();
+  data.anchors.forEach(pin);
+  bind();choose(state.selected);redraw();
+  say("ratio","1 ∶ "+num(1/data.distance_scale));
+  const distances=data.walls.slice(1).map(w=>num(w.gap_to_inner_m/1000));
+  say("source","三墙实距采用个人设定。由内至外，两段墙间距离在工程中分别为 "+distances.join(" 和 ")+" km。方位与名称分开标注，所有精确门址均为推断。资料来自 V13 世界与城区规格、V14 道路扩建规格。");
+} catch(err) {
+  say("failure","复核图未能载入，请重新生成本地文件。");
+  throw err;
+}
+</script></body></html>
