@@ -173,7 +173,9 @@ def _shell(lot, design, lod, skin=None):
             upper(m, lot, design, i, z, h, y)
         if skin is not None:
             skin.facade(key, w, depth, y, low, z + h)
-        trim_floor(m, y, z, h, w, n, design["pattern"], offset)
+        trim_floor(
+            m, y, z, h, w, n, design["pattern"], offset, lot.get("quiet_avenue", False)
+        )
         if lod < 2:
             _flank(m, lot, w, depth, y, z, h, n)
         z += h

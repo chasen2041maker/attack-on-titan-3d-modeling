@@ -9,6 +9,9 @@ import sys
 import bpy
 import numpy as np
 
+for folder_name in ("v15", "v14", "v13/tools"):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / folder_name))
+
 
 TREE_TYPES = {
     "oak",
@@ -576,6 +579,36 @@ def verify_layout(sets, items, report, walk):
     return types
 
 
+def check_cropland(sets):
+    """按实际集合实例的变换复核用地，场景中没有图层清单的漏项也需计入。"""
+    from clay.build import specification
+    from quay.river.channel import Channel
+    from farmstead import KINDS
+    from math import hypot
+
+    shape = Channel.load(specification()).shape
+    forbidden = {"wheat", "hedge", *KINDS}
+    outside = Counter()
+    checked = Counter()
+    for key, rows in sets.items():
+        kind = key.removeprefix("AS_").rsplit("_", 2)[0]
+        if kind not in forbidden:
+            continue
+        checked[kind] += len(rows)
+        for x, y, *_ in rows:
+            if y < shape.front(x) and hypot(x, y - shape.center) > shape.near:
+                outside[kind] += 1
+    require(
+        not outside and checked["mill"] and checked["wheat"],
+        ("农用物件越界或农庄缺失", outside),
+    )
+    return dict(
+        outside_forbidden_count=sum(outside.values()),
+        outside_forbidden=dict(outside),
+        inside=dict(checked),
+    )
+
+
 def countryside(scene, folder, mode, land):
     walk = mode == "walk"
     group = scene.collection.children["Landscape_" + mode]
@@ -599,6 +632,7 @@ def countryside(scene, folder, mode, land):
         groups[proto.rsplit("_", 1)[1]] += len(rows)
     summary = dict(
         objects=len(group.objects),
+        land_use=check_cropland(sets),
         types=dict(types),
         levels=dict(groups),
         prototypes=len(sets),

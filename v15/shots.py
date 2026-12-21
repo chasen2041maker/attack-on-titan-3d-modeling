@@ -32,13 +32,16 @@ def setup(scene, shots, height):
         cameras._camera(key, spec, scene)
     for key in (*shots, *EXTRAS):
         cam = scene.objects[key]
-        cam.data.clip_end = 3260
+        cam.data.clip_end = 7200
         cam.data.dof.use_dof = key not in {"Dawn", "Bird", "LongRoad"}
         cam.data.dof.focus_distance = (
             36 if key in ("Crest", "Tree", "Mill", "Harvest") else 17
         )
         cam.data.dof.aperture_fstop = 7.1
     scene["countryside"] = list(shots) + list(EXTRAS)
+    for obj in scene.objects:
+        if obj.type == "CAMERA":
+            obj.data.clip_end = max(7200, obj.data.clip_end)
 
 
 def aim(scene, key):

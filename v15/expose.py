@@ -12,6 +12,25 @@ sys.path.insert(2, str(Path(__file__).resolve().parents[1] / "v13/tools"))
 from shots import aim
 
 
+def select_camera(scene, key):
+    from avenue.cameras import _camera
+
+    ref = key.removesuffix("Open")
+    aim(scene, "G1" if ref == "Sign" else ref)
+    if ref == "Sign":
+        spec = ((4.906, -0.663, 1.871), (6.053, 2.118, 2.321), 58, "主街店招")
+        if "Sign" not in scene.objects:
+            _camera("Sign", spec, scene)
+        scene.camera = scene.objects["Sign"]
+        scene.camera.data.dof.use_dof = False
+    blade = scene.objects.get("SM_Sluice_Blade")
+    if blade is not None:
+        blade.location.z = blade["lift_m"] if ref != key else 0.0
+    elif ref != key:
+        raise ValueError("当前版本没有升降水闸")
+    bpy.context.view_layer.update()
+
+
 def run(folder, mode, keys):
     scene = bpy.context.scene
     if scene.get("stage") != "V15" or scene.get("walk_only"):
@@ -43,7 +62,7 @@ def run(folder, mode, keys):
     dest = folder / ("frames" if mode in {"review", "final"} else "proofs")
     dest.mkdir(exist_ok=True)
     for key in keys:
-        aim(scene, key)
+        select_camera(scene, key)
         cam = scene.camera
         bpy.context.view_layer.update()
         file = dest / f"{key}.png"
@@ -55,6 +74,12 @@ def run(folder, mode, keys):
             name=key,
             camera_matrix=[list(v) for v in cam.matrix_world],
             lens=cam.data.lens,
+            solar_vector=list(scene.objects["DaySun"].location),
+            camera_name=cam.name,
+            resolution_px=[
+                scene.render.resolution_x * scene.render.resolution_percentage // 100,
+                scene.render.resolution_y * scene.render.resolution_percentage // 100,
+            ],
             device=scene.cycles.device,
             mode=mode,
             samples=scene.cycles.samples,

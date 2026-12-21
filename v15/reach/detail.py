@@ -30,6 +30,9 @@ def open_detail():
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(folder))
     try:
+        from walk import gate_panel
+
+        gate_panel.register()
         bpy.context.preferences.use_preferences_save = False
         bpy.context.preferences.system.viewport_aa = "FXAA"
         for area in bpy.context.screen.areas:

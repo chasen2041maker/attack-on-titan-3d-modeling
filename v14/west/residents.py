@@ -73,10 +73,26 @@ def margin(item):
     }
 
 
+def replaced_seals(lots):
+    """旧样板店徽贴在挂板两侧。整合新木刻或改回民窗后，两处都不应悬空留徽。"""
+    points = []
+    for lot in lots:
+        if not (lot.get("quiet_avenue") or lot.get("street_display") is False):
+            continue
+        x, y, _ = lot["front_center_m"]
+        nx, ny = lot["street_normal_xy"]
+        u = (lot["frontage_m"] - 0.014) / 2 - 0.305
+        points.append((x + ny * u + nx * 0.65, y - nx * u + ny * 0.65))
+    return points
+
+
 def locations(district, catalog):
     items = read(district.source / "dressing.json")["items"]
+    replaced = replaced_seals(district.plan["lots"])
     for i, item in enumerate(items):
         x, y, _ = item["xyz"]
+        if item["key"] == "seal" and any(dist((x, y), p) < 0.002 for p in replaced):
+            continue
         if lanes.displaced(item) or margin(item):
             continue
         fine = not district.walk and x < 1 and (8 < y < 110 or y < -20)

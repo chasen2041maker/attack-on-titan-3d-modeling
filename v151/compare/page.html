@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>希干希纳 · 同机位对照 15.1</title>
+<style>@@CSS@@</style>
+<body>
+<header><div class="shell mast">
+<svg width="52" height="48" viewBox="0 0 52 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 40V10h48v30H34V29a8 8 0 0 0-16 0v11Z M2 14h48 M15 40V29a11 11 0 0 1 22 0v11M8 17v20m36-20v20M13 7h26M21 4h10"/></svg>
+<div><strong>希干希纳</strong><i>SHIGANSHINA　 /　 845</i></div>
+<nav><a href="#evidence">复核数据</a><a href="biomes/heatmap.svg" target="_blank">林地分布图 ↗</a></nav>
+</div></header>
+<main class="shell"><div class="deck"><span>现场复核　 /　 02</span><span>V15　→　V15.1</span></div>
+<div class="work">
+<aside><div class="cap">同机位对照 <b id="total"></b></div><div id="list"></div></aside>
+<article aria-labelledby="title">
+<div class="bar"><div class="head"><small id="number"></small><h1 id="title"></h1></div><div class="modes"><button id="compare">滑动</button><button id="twice">并排</button><button id="whole">只看新版</button></div></div>
+<div id="stage">
+<div class="frame left"><img id="before" alt="修正前"><label id="a"></label></div>
+<div class="frame right"><img id="after" alt="修正后"><label id="b"></label></div>
+<div id="splitter"><span>‹　›</span></div>
+<input id="slider" type="range" min="0" max="100" value="45" aria-label="对照分界线">
+<div id="loading" hidden>正在读取机位原图</div><div id="error" hidden>没有读到这组照片，请检查相邻文件夹。<button id="retry">重新加载</button></div>
+</div>
+<div class="under"><div id="spec"></div><div class="sources"><a target="_blank" id="linkA">原版大图</a><a target="_blank" id="linkB">新版大图</a></div></div>
+<div class="foot"><p id="caption" aria-live="polite"></p><div class="pager"><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div></div>
+<div id="switch" hidden><strong>修正版水闸</strong><button id="closed">闭闸</button><button id="open">开闸</button><button id="both">开闭对照</button></div>
+</article></div>
+<section id="evidence"><div class="deck"><span>模型回读　 /　 复核数据</span><a href="#">回到对照 ↑</a></div>
+<div class="facts">@@DATA@@</div>
+<p class="note">两张图采用相同的相机矩阵、焦距、画幅与采样设置。拖动照片比较细节，或切换到并排模式。旧版中缺少对应照片的机位已用原工程补拍。城门、地形和植被布局属于场景设计。</p>
+<div class="links"><a href="report.md" target="_blank">修正记录</a><a href="water.md" target="_blank">净空表</a><a href="biomes/heatmap.svg" target="_blank">林地热力图</a><a href="comparison.json" target="_blank">机位核对清单</a><a href="pairs.html" target="_blank">全部并排查看</a></div>
+</section></main>
+<script id="data" type="application/json">@@ROWS@@</script>
+<script>@@JS@@</script>
+</body></html>

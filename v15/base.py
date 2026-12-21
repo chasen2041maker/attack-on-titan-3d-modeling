@@ -14,6 +14,8 @@ from west import residents
 from quay.river.channel import Channel, TAIL_DEPTH
 from quay.river.outflow import _section
 from city.outskirts.river import MARGIN
+from quay.river.shutter import configure
+from reach.patina import weather
 
 
 def clip(c, key, model):
@@ -57,9 +59,12 @@ class District(City):
 def build(m4, folder, mode):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     d = District(m4, folder, mode == "walk", 8)
+    if not d.walk:
+        weather(d.palette)
     d.tag = "base-" + mode
 
     d.waterway()
+    configure(d)
     d.street()
     d.gates()
     d.artillery()

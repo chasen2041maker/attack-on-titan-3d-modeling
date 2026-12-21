@@ -1,10 +1,10 @@
-"""复用原桥、西码头及三条船。沿石岸铺阶口、污迹和护栏。"""
+"""复用原桥和西码头并改用三艘无桅驳船。沿石岸铺阶口、污迹和护栏。"""
 
 from math import ceil, sin, cos
 from aotgen.core.geometry import Mesh, seeded
 from aotgen.layout import finish
 from aotgen.layout.street_height import BASE
-from aotgen.layout.waterfront_boats import boats
+from .barges import boats
 from aotgen.layout.waterfront_bridge import build_bridge
 from aotgen.layout.waterfront_canal import build_wharf, _bank_fence
 from aotgen.layout.waterfront_height import (
@@ -40,8 +40,8 @@ def landmarks(spec, seed, lod):
             z = -RISER * (i + 1)
             plane(liner, "quay", x, start, x + step, end, z - 0.003)
     yield "SM_WharfLiner", liner
-    for key, mesh, _ in boats(spec, seed, lod):
-        if key == "PR_Lighter03":
+    for key, mesh in boats(spec, seed, lod):
+        if key in ("PR_Lighter03", "PR_Mooring03"):
             # 原来的第三条船与新货台相交，只沿东岸北移，保持甲板和系缆的相对位置。
             mesh.verts = [(x, y + BOAT_SHIFT, z) for x, y, z in mesh.verts]
         finish.assign(key, mesh)

@@ -4,6 +4,8 @@ from math import pi, sin, cos, tau
 from aotgen.core.geometry import Mesh, seeded
 from aotgen.layout.waterfront_height import WATER_Z
 
+from .shutter import blade, spandrel
+
 LIFT_RATIO = 0.68
 CHAIN_OFFSET = 1.071
 CHAIN_Y = -2.433
@@ -145,7 +147,7 @@ def _gate(m, c):
         )
         m.box("iron", (hoist, -1.808, 4.143), (0.206, 1.439, 0.202), 0.014)
         m.box("iron", (hoist, -2.423, 4.143), (0.367, 0.33, 0.264), 0.02)
-    # 叶板升到拱下而非垂到水面。下缘 z=3.52，中央净高相对常水位超过五米。
+    # 保留提升机构的固定面梁，闸叶在面梁后面的闸槽内升降。
     width = 2 * offset - 1.56
     for j in range(6):
         m.box("wood", (0, -1.027, 3.695 + 0.338 * j), (width, 0.327, 0.337), 0.016)
@@ -157,7 +159,7 @@ def _gate(m, c):
         if not m.lod:
             for z in (3.65, 4.582, 5.412):
                 m.cyl("band", (x, -1.392, z), (x, -1.461, z), 0.058, 8)
-    # 侧孔关闭，中央航道开启，旅客可看见靠水部分的深色潮线和抱箍。
+    # 侧孔关闭，中央通航状态由独立闸叶控制。
     for side in (-1, 1):
         w = c.shape.whalf - offset - 1.1
         x = side * (offset + 0.674 + w / 2)
@@ -312,7 +314,13 @@ def _houses(m, c):
 
 
 def lock(channel, seed, lod):
-    for kind, builder in [("Lift", _gate), ("Gallery", _gallery), ("Watch", _houses)]:
+    for kind, builder in [
+        ("Lift", _gate),
+        ("Gallery", _gallery),
+        ("Watch", _houses),
+        ("Blade", blade),
+        ("Spandrel", spandrel),
+    ]:
         name = "SM_Sluice_" + kind
         m = Mesh(seeded(seed, name), lod)
         builder(m, channel)

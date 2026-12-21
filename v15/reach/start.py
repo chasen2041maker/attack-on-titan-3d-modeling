@@ -15,10 +15,11 @@ def main():
     sys.path.insert(0, str(root.parent))
     try:
         if scene["walk_only"]:
-            from walk import controls, route
+            from walk import controls, route, gate_panel
 
             controls.HIGH_KEYS.update(route.FIELDS)
             controls.register(model, root)
+            gate_panel.register()
         else:
             from walk.detail import open_detail
 

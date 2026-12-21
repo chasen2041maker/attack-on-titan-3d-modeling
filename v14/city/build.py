@@ -23,7 +23,7 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def prepare(m4, compact, folder):
+def prepare(m4, compact, folder, *, restrained=False):
     folder.mkdir(exist_ok=True, parents=True)
     if any(folder.iterdir()):
         raise FileExistsError("请指定新目录")
@@ -40,6 +40,11 @@ def prepare(m4, compact, folder):
         json.dumps(props, separators=(",", ":")), encoding="utf8"
     )
     lots, report = homes.prepare(plan)
+    if restrained:
+        from west.homes.storefronts import revise
+        from inside.rooms.layout import SITES
+
+        report = revise(lots, {entry[0] for entry in SITES}, report)
     if len(lots) != 966 or report["unique_ratio"] < 0.9:
         raise ValueError("立面不足")
     for key, record in (("facades", report), ("west_lots", lots)):

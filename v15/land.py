@@ -9,14 +9,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "v14"))
 sys.path.insert(2, str(Path(__file__).resolve().parents[1] / "v13/tools"))
 
-from math import ceil, cos, sin
+from math import ceil
 from aotgen.core.geometry import Mesh, seeded
 from clay.build import specification
 from city.outskirts import palette, rampart
 from avenue import surfaces
 from quay.river.channel import Channel
 from catalog import store
-from reach import ground, relief, design, instances
+from reach import ground, relief, design, instances, soil, horizon
+from reach.patina import weather
 
 
 def wings(s, seed):
@@ -33,40 +34,6 @@ def wings(s, seed):
                 ring = [prev[i], pts[i], pts[i + 1], prev[i + 1]]
                 m.face(color, ring[::sign])
             prev = pts
-    return m
-
-
-def hills(seed):
-    from math import tau
-
-    m = Mesh(seeded(seed, "Spurs"), 2)
-    previous = None
-    for k in range(23):
-        row = []
-        for j in range(390):
-            a = j * tau / 390
-            t = k / 22
-            radius = 1415 + 563 * t
-            x = radius * cos(a)
-            y = radius * sin(a)
-            z = -22 + t**1.19 * (
-                109
-                + 27 * cos(a * 5 + 0.73)
-                + 20 * sin(a * 12)
-                + 10 * sin(a * 27 + 0.043 * k)
-                + 3 * cos(a * 52 - 0.068 * k)
-                + 1.3 * sin(a * 106)
-            )
-            row.append((x, y, z))
-        if previous:
-            for i in range(len(row)):
-                key = "distant"
-                m.poly(
-                    key,
-                    [previous[i - 1], row[i - 1], row[i], previous[i]],
-                    [(0, 1, 2), (0, 2, 3)],
-                )
-        previous = row
     return m
 
 
@@ -119,6 +86,10 @@ def assemble(m4, folder, mode):
         record(folder / "walk", "exterior", exterior)
     record(folder, "layout-" + mode, plant.items)
     mats = materials(m4, folder, walk)
+    if not walk:
+        soil.tint(mats, folder, c)
+        horizon.skywash(mats["distant"])
+        weather(mats)
     collection = bpy.data.collections.new("Landscape_" + mode)
     bpy.context.scene.collection.children.link(collection)
     print("PLANTS", len(plant.items), flush=True)
@@ -128,7 +99,7 @@ def assemble(m4, folder, mode):
         ("South", south),
         ("Reach", relief.stream(c, seed, walk)),
         ("Wings", wings(c.shape, seed)),
-        ("Spurs", hills(seed)),
+        ("Spurs", horizon.hills(seed, walk)),
     ):
         obj = store(
             collection,
@@ -138,16 +109,25 @@ def assemble(m4, folder, mode):
             model,
         )
         obj["basis"] = "推断"
-        if key == "Spurs":
-            obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+        if key in {"Spurs", "North", "South"}:
+            horizon.soften(obj.data)
         summary[key] = len(obj.data.polygons)
         print("GEOMETRY", key, len(model.faces), flush=True)
     maps = surfaces.embed(walk)
+    if not walk:
+        maps[soil.FILE]["source"] = "V15.1"
     spread = instances.load(collection, folder, plant.items, walk)
     record(
         folder,
         "land-" + mode,
-        dict(geometry=summary, population=spread, maps=maps, shots=plant.shots),
+        dict(
+            geometry=summary,
+            population=spread,
+            maps=maps,
+            shots=plant.shots,
+            mountain_ridges_m=[row[0] for row in horizon.RIDGES],
+            mask_px_m=0 if walk else soil.DENSITY,
+        ),
     )
     bpy.context.view_layer.update()
     bpy.context.preferences.filepaths.save_version = 0

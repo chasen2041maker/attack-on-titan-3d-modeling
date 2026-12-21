@@ -12,6 +12,7 @@ sys.path.insert(2, str(Path(__file__).resolve().parents[1] / "v13/tools"))
 
 import pasture
 import woodland
+from reach.scrub import shrub
 import farmstead
 from aotgen.core.block_assets import _geo
 from avenue import surfaces
@@ -64,6 +65,8 @@ def models():
                     if kind == "hedge"
                     else pasture.patch(kind, i, lod),
                 )
+        for i in range(3):
+            yield "scrub", i, lod, shrub(i, lod)
         for kind in farmstead.KINDS:
             for i in range(3):
                 yield kind, i, lod, farmstead.build(kind, i, lod)

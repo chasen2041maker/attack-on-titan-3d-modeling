@@ -1,4 +1,4 @@
-"""墙体构造层。以同一放样坐标排石、勒脚、施工缝、泄水口与压顶。"""
+"""墙体构造层。以同一放样坐标排石、勒脚、施工缝与压顶。"""
 
 from math import ceil, cos, sin, pi
 
@@ -28,22 +28,8 @@ def _cornices(m, s, a, b, back):
         if m.lod == 0 or abs(x) < 55:
             for z in (14.04, 25.89, 37.75):
                 m.box("curb", (x, -0.07, z), (pitch - 0.021, 0.204, 0.104), 0)
-        if i % 4 == 1:
-            _drain(m, x, s.top)
     if back:
         rotate_back(m, start, s.thickness, (a + b) * 0.5)
-
-
-def _drain(m, x, top):
-    m.box("wall", (x, -0.039, top / 2), (0.31, 0.33, top - 3), 0)
-    m.box("stone", (x, -0.185, 1.19), (0.88, 0.63, 2.45), 0)
-    m.box("curb", (x, -0.268, 2.47), (0.94, 0.65, 0.175), 0)
-    m.box("stone", (x, -0.20, top - 1.97), (0.85, 0.72, 1.61), 0)
-    m.box("dark", (x, -0.593, top - 2.01), (0.5, 0.1, 0.54), 0)
-    m.box("curb", (x, -0.64, top - 2.31), (0.81, 1.36, 0.14), 0)
-    if not m.lod:
-        for dx in (-0.316, 0.316):
-            m.box("stone", (x + dx, -0.70, top - 2.146), (0.14, 1.18, 0.20), 0)
 
 
 def _ashlar(m, x0, x1, z0, z1):
@@ -88,7 +74,7 @@ def _blocks(m, a, b, z, h):
 
 
 def facing(s, arc, lod):
-    """近门两面均排独立砌石，远处分段泄水，弧墙终点让出拼接剖面。"""
+    """近门两面均排独立砌石，弧墙终点让出拼接剖面。"""
     key = "KW_ArcFacing" if arc else "KW_MariaFacing"
     m = fresh(key, lod)
     limit = s.end - 2.4 if arc else s.near - 2.4

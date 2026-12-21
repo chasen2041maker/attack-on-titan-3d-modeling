@@ -3,7 +3,7 @@
 from math import sin, cos, hypot, exp, asin, pi, ceil
 from aotgen.core.geometry import Mesh, seeded
 from avenue.streets.pavement import ROAD_MIN_Y, ROAD_MAX_Y
-from city.outskirts.fields import _avenue, ROAD, TRACKS, _panel, _tone, LIP
+from city.outskirts.fields import _avenue, ROAD, TRACKS, _panel, LIP
 from city.outskirts.river import shore, BANK, bend, level
 from quay.river.channel import TAIL_DEPTH, SAMPLES
 from quay.river.outflow import _blend
@@ -54,7 +54,9 @@ def upland(c, x, y):
     # 农庄使用同一块缓台，地基四周留出回坡，步道绕到台前。
     mix = 1 - _blend(0, 44, plateau(x, y, FARM, 35, 34))
     height = height * (1 - mix) + mix * 12.25
-    return LIP + base * height
+    # 在可达区域之外收坡，防止高地的截面露在后面的山脊前。
+    edge_falloff = 1 - _blend(1235, NORTH_END, y)
+    return LIP + base * height * edge_falloff
 
 
 def south_x(d):
@@ -76,27 +78,21 @@ def downland(c, x, y):
         * _blend(0, 101, c.shape.center - y)
         * (0.32 + 0.68 * _blend(4, 77, lane))
     )
-    mix = 1 - _blend(0, 59, plateau(x, y, CAMP, 31, 28))
-    return LIP + v * relief * (1 - mix) + mix * 7.9
+    return LIP + v * relief
 
 
-def _road(m, a, b):
+def _road(m, a, b, wild=False):
     for k, key in enumerate(TRACKS):
+        if wild:
+            key = "track" if key == "track" else "sward"
         _panel(m, key, [a[k], a[k + 1], b[k + 1], b[k]])
 
 
-def _land(m, prev, row, j, zone):
+def _land(m, prev, row):
     for k in range(len(row) - 1):
         a, b = prev[k : k + 2]
         d, e = row[k : k + 2]
-        tone = _tone(j // 2, k // 2, zone) if k > 1 else "sward"
-        if hypot(a[0] - OAK[0], a[1] - OAK[1]) < 47 + 11 * sin(
-            a[0] * 0.064 + a[1] * 0.11
-        ):
-            tone = "sward"
-        if plateau(*a[:2], FARM, 34, 24) < 1 or plateau(*a[:2], CAMP, 20, 20) < 0.1:
-            tone = "ride"
-        _panel(m, tone, [a, b, e, d])
+        _panel(m, "sward", [a, b, e, d])
 
 
 def _interval(start, end, max_step):
@@ -145,7 +141,7 @@ def north(c, seed, walk):
             if last[0][0][1] >= ROAD_MAX_Y:
                 _road(m, last[0], left)
             for i, strip in enumerate((west, inner, east), 1):
-                _land(m, last[i], strip, j, i)
+                _land(m, last[i], strip)
         last = left, west, inner, east
     return m
 
@@ -209,9 +205,9 @@ def south(c, seed):
         wings = [_wing(c, r, d) for d in (-1, 1)]
         if last:
             if j > 1:
-                _road(m, last[0], road)
+                _road(m, last[0], road, wild=True)
             for i, strip in enumerate(wings, 1):
-                _land(m, last[i], strip, j, 4 + i)
+                _land(m, last[i], strip)
                 a, b = last[i][-1], strip[-1]
                 _panel(m, "sward", [a, b, (b[0], c.north, LIP), (a[0], c.north, LIP)])
         last = road, *wings

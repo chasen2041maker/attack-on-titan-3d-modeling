@@ -19,6 +19,8 @@ MIN_RATIO = 0.9
 
 def _business(lot):
     kind = lot["archetype"]
+    if lot.get("street_display") is False:
+        return "residence"
     return "display" if kind in SHOPS else kind
 
 

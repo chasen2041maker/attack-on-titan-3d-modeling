@@ -13,11 +13,11 @@ HERE = Path(__file__).resolve().parent
 
 
 def stage(m4, compact, folder):
-    prepare(m4, compact, folder)
+    prepare(m4, compact, folder, restrained=True)
     runtime = folder / "walk"
     (runtime / "route.py").rename(runtime / "base_route.py")
     (runtime / "detail.py").rename(runtime / "display.py")
-    for file in ("start", "route", "ground", "material"):
+    for file in ("start", "route", "ground", "material", "gate_panel"):
         shutil.copyfile(HERE / "reach" / (file + ".py"), runtime / (file + ".py"))
     shutil.copyfile(HERE / "reach" / "detail.py", runtime / "detail.py")
     shutil.copyfile(HERE / "reach" / "Start-Preview.cmd", folder / "Start-Preview.cmd")

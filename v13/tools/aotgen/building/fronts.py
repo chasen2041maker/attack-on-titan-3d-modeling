@@ -3,6 +3,7 @@
 from math import cos, sin, pi
 
 from aotgen.core.geometry import Mesh, ZERO
+from aotgen.building import quiet
 
 
 class StudyMesh(Mesh):
@@ -104,7 +105,10 @@ def door(m, x, y, w, raised, archway, wide):
         m.cyl("iron", (x - 0.35, y + 0.08, 1.08), (x - 0.35, y + 0.177, 1.08), 0.065, 8)
 
 
-def window(m, x, y, bottom, width, height, style, shop=False):
+def window(m, x, y, bottom, width, height, style, shop=False, *, wall_bay=None):
+    hinged = wall_bay is not None and style in (1, 2) and not shop
+    if hinged:
+        width = min(width, (wall_bay - quiet.BAY_CLEARANCE) / 2)
     m.openings.append(("display" if shop else "window", width, height))
     z = bottom + height / 2
     m.box("glass", (x, y + 0.019, z), (width, 0.055, height))
@@ -116,15 +120,17 @@ def window(m, x, y, bottom, width, height, style, shop=False):
         (width + 0.28, 0.29, 0.106),
     )
     m.box("wood", (x, y + 0.072, z), (0.055, 0.082, height + 0.05))
+    if hinged:
+        quiet.shutters(m, x, y, z, width, height)
     if m.lod == 1:
-        if style == 1:
+        if style == 1 and not hinged:
             m.box("wood", (x - width * 0.58, y + 0.08, z), (width * 0.30, 0.09, height))
         return
     for s in (-1, 1):
         m.box("trim", (x + s * width / 2, y + 0.071, z), (0.078, 0.16, height + 0.07))
         if style == 3 or shop:
             m.box("wood", (x + s * width * 0.247, y + 0.062, z), (0.034, 0.056, height))
-        if style in (1, 2) and not shop:
+        if style in (1, 2) and not shop and not hinged:
             # 半开的木板向外折，扇面不会穿过墙。
             angle = (0.11 if style == 1 else 1.14) * s
             sw = width * 0.36
@@ -188,14 +194,14 @@ def storefront(m, x, y, w, awning):
         m.beam("wood", (a, y + 0.05, 2.03), (a, y + 1.11, 2.37), 0.056, bevel=0)
 
 
-def trim_floor(m, y, z, h, w, n, pattern, overhang):
+def trim_floor(m, y, z, h, w, n, pattern, overhang, restrained=False):
     m.box("wood", (0, y + 0.07, z + h - 0.064), (w - 0.012, 0.17, 0.20))
     if m.lod == 2:
         return
     for i in range(n + 1):
         x = (w - 0.18) * (i / n - 0.5)
         m.box("wood", (x, y + 0.056, z + h / 2), (0.143, 0.151, h - 0.08))
-        if overhang and not m.lod:
+        if overhang and not m.lod and (not restrained or i in (0, n)):
             m.beam(
                 "trim",
                 (x, y + 0.088, z + h - 0.65),
@@ -209,9 +215,11 @@ def trim_floor(m, y, z, h, w, n, pattern, overhang):
     m.box("wood", (0, y + 0.04, z + 0.775), (w - 0.016, 0.123, 0.108))
     for i in range(n):
         x = w * ((i + 0.5) / n - 0.5)
-        if pattern == 2:
+        if pattern == 2 and restrained:
+            quiet.short_brace(m, x, y, z, w / n, 1 if i % 2 else -1)
+        elif pattern == 2:
             brace(m, x, y, z, w / n, h, pattern)
-        elif i in (0, n - 1):
+        elif i in (0, n - 1) and (not restrained or i == (n - 1 if int(z) % 2 else 0)):
             s = 1 if i == 0 else -1
             a = (i / n - 0.5) * w + 0.15 * s if s > 0 else w * 0.5 - 0.15
             m.beam(
@@ -223,7 +231,7 @@ def trim_floor(m, y, z, h, w, n, pattern, overhang):
                 0,
             )
     if overhang:
-        for i in range(n * 2 + 1):
+        for i in range(0, n * 2 + 1, 2 if restrained else 1):
             x = (w - 0.31) * (i / (2 * n) - 0.5)
             m.box(
                 "wood", (x, y + 0.159, z + h - 0.103), (0.118, overhang + 0.28, 0.156)
@@ -234,7 +242,8 @@ def ground(m, lot, design):
     w = lot["frontage_m"]
     n = design["bays"]
     kind = lot["archetype"]
-    commercial = kind in ("shop_house", "workshop")
+    commercial = lot.get("street_display", kind in ("shop_house", "workshop"))
+    featured = lot.get("quiet_avenue", False)
     public = kind == "guild_hall"
     large = kind == "warehouse"
     for i in range(n):
@@ -244,8 +253,17 @@ def ground(m, lot, design):
         elif commercial:
             storefront(m, x, 0, w / n, design["awning"])
         else:
-            window(m, x, 0, 0.86, min(1.27, w / n - 0.51), 1.55, design["style"])
-    if m.lod or not commercial:
+            window(
+                m,
+                x,
+                0,
+                0.86,
+                min(1.27, w / n - 0.51),
+                1.55,
+                design["style"],
+                wall_bay=w / n if featured else None,
+            )
+    if (m.lod and not (m.lod == 1 and featured)) or not commercial:
         return
     x = (w - 0.61) * 0.5
     m.beam("iron", (x, 0.062, 2.81), (x, 1.072, 2.81), 0.062, bevel=0)
@@ -256,6 +274,8 @@ def ground(m, lot, design):
         m.cyl("wood", (x - 0.061, 0.65, 2.327), (x + 0.061, 0.65, 2.327), 0.317, 12)
     else:
         m.box("wood", (x, 0.65, 2.321), (0.113, 0.723, 0.49))
+    if featured:
+        quiet.mark(m, x, design["round"], lot["seed"])
 
 
 def upper(m, lot, design, level, z, h, y):
@@ -270,6 +290,15 @@ def upper(m, lot, design, level, z, h, y):
         if i == 1 and level == 1 and design["blind"]:
             continue
         width = min(1.23, w / n - 0.66)
-        window(m, a, y, z + 0.85, width, 1.47, style)
+        window(
+            m,
+            a,
+            y,
+            z + 0.85,
+            width,
+            1.47,
+            style,
+            wall_bay=w / n if lot.get("quiet_avenue") else None,
+        )
         if lot["archetype"] == "guild_hall" and not m.lod:
             arch(m, a, y, z + 2.32, width, "glass")
